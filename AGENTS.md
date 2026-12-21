@@ -5,7 +5,7 @@ astronomers think. Findings target the Flywheel problem "Mapping the Universe" (
 `2a1283d1-0b15-488a-84bf-0670285be93c`).
 
 ## Roles
-- One coordinator plus three Claude Opus 5.5 (high) sub-agents, each owning one directory under `programs/`.
+- One coordinator plus three Claude Opus 5.6 (high) sub-agents, each owning one directory under `programs/`.
 - `programs/lensing`: isolated black holes and neutron stars from joint astrometric and photometric lensing.
 - `programs/planets`: planets at the astrometric noise floor around the nearest stars, white dwarfs and close binaries.
 - `programs/dynamics`: stellar encounters with the Sun and the low-acceleration gravity test with wide binaries.
