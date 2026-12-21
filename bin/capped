@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Run a heavy job without risking the machine: hard memory cap, no swap, low priority.
+# Usage: bin/capped command args...     e.g. MEM=5G bin/capped .venv/bin/python job.py
+set -euo pipefail
+free_gb=$(df --output=avail -BG /home | tail -1 | tr -dc 0-9)
+[ "$free_gb" -lt 60 ] && { echo "refusing: only ${free_gb}G disk left (floor 60G)"; exit 1; }
+export OMP_NUM_THREADS=${OMP_NUM_THREADS:-1} OPENBLAS_NUM_THREADS=${OPENBLAS_NUM_THREADS:-1} MKL_NUM_THREADS=${MKL_NUM_THREADS:-1}
+exec systemd-run --user --scope -q -p MemoryMax="${MEM:-7G}" -p MemorySwapMax=0 nice -n 10 "$@"

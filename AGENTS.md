@@ -1,0 +1,56 @@
+# Exploring the Universe
+
+Search public survey archives (above all Gaia DR4 epoch data, released 2026-12-02) for discoveries that would change what
+astronomers think. Findings target the Flywheel problem "Mapping the Universe" (root node
+`2a1283d1-0b15-488a-84bf-0670285be93c`).
+
+## Roles
+- One coordinator plus three Claude Opus 5.5 (high) sub-agents, each owning one directory under `programs/`.
+- `programs/lensing`: isolated black holes and neutron stars from joint astrometric and photometric lensing.
+- `programs/planets`: planets at the astrometric noise floor around the nearest stars, white dwarfs and close binaries.
+- `programs/dynamics`: stellar encounters with the Sun and the low-acceleration gravity test with wide binaries.
+- `programs/allsky`: streaming engine over the bulk epoch data, shared.
+
+## Environment
+- Python: `.venv/bin/python` (3.12). Install with `uv pip install --python .venv/bin/python <pkg>`.
+- Machine: 16 cores, 31 GB RAM, no GPU, about 100 MB/s downlink. It cannot be rebooted remotely.
+- Run every heavy job through `bin/capped` (`MEM=7G` default per agent, never above 9G). Use at most 5 processes per agent.
+- `data/` is git-ignored scratch. Keep at least 60 GB of disk free.
+
+## Shared code (`gdr4/`)
+- `tap.tap(q)`, `tap.tap_async(q)`: Gaia archive ADQL to pandas, cached on disk.
+- `epochs.fetch(ids, product)`: DataLink epoch products (50 sources per anonymous request), cached one parquet per source.
+  Products include EPOCH_ASTROMETRY, EPOCH_PHOTOMETRY, EPOCH_PHOTOMETRY_CCD, EPOCH_PARAMETERS_RVS_SINGLE, EPOCH_IMAGE, EPOCH_SPECTRUM_RVS.
+- `epochs.load(source_id)`: clean transit-binned along-scan astrometry. Time is Julian years from J2017.5 TCB.
+- `fit.linear`, `fit.orbit_scan`, `fit.deflect`, `fit.magnification`: 5/7/9-parameter, Kepler and dark-lens models.
+- Fix bugs in shared code when found, keep signatures stable, and say so in your report.
+
+## Gaia DR4 facts that matter
+- Along-scan model: `w = sin(th)*(da + t*pmra) + cos(th)*(dd + t*pmdec) + parallax_factor_al*plx`. Reference epoch J2017.5.
+- Barycentric time is `obs_time_tcb + obs_time_bary_corr` (ns since J2010.0 TCB). SkyMapper centroids are unreliable; drop them.
+- The DPAC binary pipeline did not use epochs before 2014-11-29. The epoch data contain them.
+- Baseline 2014-07-25 to 2020-01-20. Scan-angle signals and scanning-law aliases (63 d and harmonics) create false periods.
+- Bulk Parquet: `https://cdn.gea.esac.esa.int/Gaia/gdr4/...`; listing at `https://gaia-dr4.eu-1.cdn77-storage.com/?prefix=Gaia/gdr4/&delimiter=/`.
+  `Golden_sample/EpochAstrometryGoldenSample` holds raw epochs for every G < 16 star (3.5 TB, 12,435 files, columns readable by range request).
+- Files are split by HEALPix level 2 region (`source_id >> 55`, base pixel in hex then two base-4 digits).
+- Already saturated by published work: dormant black hole binaries (OpenOrbit arXiv:2612.30798, DPAC 2612.04279), photometric
+  microlensing (DPAC 2612.04044, 2612.06217), DPAC planet candidates (2612.15775), stars within 10 pc (2612.03619).
+
+## Evidence standard
+- Positive control first: recover a known object with the same code before searching for a new one.
+- Every claim needs an injection-recovery or null-permutation false-alarm rate that includes the look-elsewhere effect.
+- Try to kill your own candidate: scan-angle systematics, blends, neighbours, duplicated sources, wrong noise model, prior literature
+  (SIMBAD, VizieR, arXiv through today, and the existing Flywheel nodes).
+- Separate measured values from inference. Never fabricate or round in your favour. A calibrated null is a valid result.
+
+## Outputs
+- `programs/<name>/LOG.md`: dated running log, dead ends included, so a fresh agent can resume from it alone.
+- `nodes/<slug>/`: publish-ready package with `node.json` (parent_ids, title, summary, tag_ids), `content.md`, `verify.py`
+  (re-derives every headline number from public data), figures and tables.
+
+## Do not
+- Publish or write anything to Flywheel or any other external service. Reads are fine.
+- Put personal details (names, email, account data) in requests, files or outputs.
+- Commit to git from a sub-agent. The coordinator commits.
+- Run uncapped jobs, kill processes you did not start, or touch files outside this repository.
+- Use em dashes in any text.
