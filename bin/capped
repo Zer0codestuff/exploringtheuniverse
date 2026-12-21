@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
-# Run a heavy job without risking the machine: hard memory cap, no swap, low priority.
+# Run a heavy job without risking the machine: per-job memory cap, no swap, low priority, and a shared
+# slice that caps ALL capped jobs together at 18 GB and 14 cores. Exceeding a cap kills only the job.
 # Usage: bin/capped command args...     e.g. MEM=5G bin/capped .venv/bin/python job.py
 set -euo pipefail
 free_gb=$(df --output=avail -BG /home | tail -1 | tr -dc 0-9)
 [ "$free_gb" -lt 60 ] && { echo "refusing: only ${free_gb}G disk left (floor 60G)"; exit 1; }
 export OMP_NUM_THREADS=${OMP_NUM_THREADS:-1} OPENBLAS_NUM_THREADS=${OPENBLAS_NUM_THREADS:-1} MKL_NUM_THREADS=${MKL_NUM_THREADS:-1}
-exec systemd-run --user --scope -q -p MemoryMax="${MEM:-7G}" -p MemorySwapMax=0 nice -n 10 "$@"
+systemctl --user set-property --runtime etu.slice MemoryMax=18G MemorySwapMax=0 CPUQuota=1400% 2>/dev/null || true
+exec systemd-run --user --scope -q --slice=etu.slice -p MemoryMax="${MEM:-7G}" -p MemorySwapMax=0 nice -n 10 "$@"

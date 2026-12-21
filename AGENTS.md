@@ -14,7 +14,7 @@ astronomers think. Findings target the Flywheel problem "Mapping the Universe" (
 ## Environment
 - Python: `.venv/bin/python` (3.12). Install with `uv pip install --python .venv/bin/python <pkg>`.
 - Machine: 16 cores, 31 GB RAM, no GPU, about 100 MB/s downlink. It cannot be rebooted remotely.
-- Run every heavy job through `bin/capped` (`MEM=7G` default per agent, never above 9G). Use at most 5 processes per agent.
+- Run every heavy job through `bin/capped` (`MEM=7G` default, never above 9G). All capped jobs share an 18 GB, 14-core slice; a job over its cap is killed alone. Use at most 5 processes per agent.
 - `data/` is git-ignored scratch. Keep at least 60 GB of disk free.
 
 ## Shared code (`gdr4/`)
@@ -30,6 +30,8 @@ astronomers think. Findings target the Flywheel problem "Mapping the Universe" (
 - Barycentric time is `obs_time_tcb + obs_time_bary_corr` (ns since J2010.0 TCB). SkyMapper centroids are unreliable; drop them.
 - The DPAC binary pipeline did not use epochs before 2014-11-29. The epoch data contain them.
 - Baseline 2014-07-25 to 2020-01-20. Scan-angle signals and scanning-law aliases (63 d and harmonics) create false periods.
+- Local mirror of all 226 existing Flywheel nodes for novelty checks: `data/flywheel_all.md` (search by name, ID or topic).
+  Text of key DR4 papers and the arXiv DR4 listing: `data/papers/`.
 - Bulk Parquet: `https://cdn.gea.esac.esa.int/Gaia/gdr4/...`; listing at `https://gaia-dr4.eu-1.cdn77-storage.com/?prefix=Gaia/gdr4/&delimiter=/`.
   `Golden_sample/EpochAstrometryGoldenSample` holds raw epochs for every G < 16 star (3.5 TB, 12,435 files, columns readable by range request).
 - Files are split by HEALPix level 2 region (`source_id >> 55`, base pixel in hex then two base-4 digits).
