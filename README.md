@@ -28,6 +28,7 @@ A search for new astronomy in public survey archives, above all the raw epoch da
 | [More than half of the known stellar passes within a parsec disappear](nodes/dr4-stellar-flybys/content.md) | yes |
 | [No home star for the interstellar objects 1I, 2I and 3I](nodes/interstellar-objects-no-home-star/content.md) | yes |
 | [Asteroid Polyhymnia is ordinary rock, not superheavy matter](nodes/ultradense-asteroids-are-rock/content.md) | yes |
+| [Hidden comets are rare in the asteroid belt](nodes/no-hidden-comets-in-main-belt/content.md) | yes |
 
 ### Planets
 | Result | Checked |

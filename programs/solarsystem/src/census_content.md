@@ -4,9 +4,9 @@ About a dozen or two objects in the asteroid belt are known to grow tails again 
 Many more could be active without showing it: near the Earth, some asteroids without any visible coma are pushed by forces that sunlight cannot explain ("dark comets",
 [Seligman et al. 2023](https://arxiv.org/abs/2212.08115)). Escaping gas acts like a weak rocket, and the orbit records it even when no telescope sees the gas.
 
-**We measured the sideways push on {{mb}} main-belt asteroids and found none above the threshold. At 95 percent confidence, at most 1 in {{pol}} asteroids of the outer belt (beyond 2.82 au, where ice should
-survive) and 1 in {{pl}} of the whole belt is pushed like the known main-belt comet 238P/Read.** This is a limit, not a detection.
-It assumes that a larger asteroid leaks in proportion to its surface. If every body leaked only the same few hundredths of a kg/s to one side as 238P, large asteroids would hide it, and the outer-belt limit would be a weak 1 in {{gol}}.
+**If a hidden comet leaks from the same share of its surface as the known main-belt comet 238P/Read, at most 1 in {{pol}} asteroids of the outer belt (beyond 2.82 au, where ice should survive) is one, and at most 1 in {{pl}} of the
+whole belt (95 percent confidence).** If it leaks only the same few hundredths of a kg/s to one side as 238P, large asteroids hide it, and the outer-belt limit is a weak 1 in {{gol}}. We measured the sideways push on {{mb}} main-belt asteroids
+and found no convincing case: this is a limit, not a detection.
 
 ![Left: strength of the sideways force in the data and in sign-flipped data, with known objects. Right: upper limit on the share of asteroids that lose gas to one side.](figure1.png)
 
@@ -26,7 +26,9 @@ For every asteroid one fit joins Gaia DR4 positions (2014 to 2020) with ground a
 forces that fall with the square of the solar distance: radial, sideways (A2) and normal. A2 is the sensitive one, because a sideways push changes the orbital period and the shift grows with time squared.
 
 - {{good}} asteroids pass the quality cuts, {{mb}} of them in the main belt.
-- Largest |A2| in the main belt: {{zmax}} sigma. In data where the signs of whole Gaia visits and station seasons are flipped at random: {{znull}} sigma. Candidates above 6.5 sigma: {{cand}}.
+- One main-belt asteroid lies above 6.5 sigma: (401878) with {{zmax}}. A single Gaia transit of August 2018 makes it: from raw data A2 is {{rej0}} with it and {{rej1}} without it. The rule that a candidate must survive the loss of any one Gaia visit
+  was fixed beforehand, so it is rejected.
+- The next largest value is {{z2}} sigma. In data where the signs of whole Gaia visits and station seasons are flipped at random the largest is {{znull}}.
 - The threshold was fixed on the flipped data of the first 5 percent of the sample.
 
 **The method finds what it should, without being told.** Ranking all {{good}} asteroids by |A2| (units of 10^-13 au/day^2; near-Earth objects are in the ranking but not in the limits):
@@ -36,10 +38,12 @@ forces that fall with the square of the solar distance: radial, sideways (A2) an
 {{table}}
 
 2001 ME1 was shown in 2026 to be a covertly active comet from images of a solar observatory ([arXiv:2601.00060](https://arxiv.org/abs/2601.00060)). The others drift because of sunlight (Yarkovsky effect), except Phaethon, which is known to be active.
+(401878), rejected above, holds rank 3 and the near-Earth asteroid (141498) rank 7: 2002 EZ16 has no JPL value, but -0.142 +/- 0.020 is an ordinary Yarkovsky drift for its 0.7 km.
 The last two lie below 6.5 sigma, so they would not have been called candidates; they count as controls because their values agree with JPL.
 
-**A hidden mass would also show.** We removed known asteroids from the model and searched for sudden kicks. Psyche (2.4 x 10^19 kg) is pointed to by {{h16}} asteroids above the detection threshold, Kalliope (7.8 x 10^18 kg) by {{h22}},
-Eugenia (6 x 10^18 kg) by {{h45}}, Lutetia (1.6 x 10^18 kg) by {{h21}}. An unknown body on a belt orbit with more than about 10^19 kg, 1 percent of Ceres, would not have been missed.
+**A hidden mass would also show.** We removed known asteroids from the model and searched for sudden kicks. Above the detection threshold, Psyche (2.4 x 10^19 kg) is pointed to by {{h16}} asteroids, Iris (1.5 x 10^19) by {{h7}},
+Hebe (1.2 x 10^19) by {{h6}}, Thisbe (0.9 x 10^19) by {{h88}}, but Camilla (1.2 x 10^19), in the thinly sampled outer belt, by {{h107}}. An unknown body heavier than Psyche, 2.5 percent of Ceres, would very likely not
+have been missed out to about 3 au, and in the inner belt the limit is about 1.5 x 10^19 kg. Beyond 3 au Camilla shows that even 10^19 kg can hide.
 
 ## Inferred
 
@@ -61,11 +65,12 @@ Eugenia (6 x 10^18 kg) by {{h45}}, Lutetia (1.6 x 10^18 kg) by {{h21}}. An unkno
 - Activity in short bursts is diluted over the 30 years. The search for single kicks covers this only for strong events.
 - The sample is made of asteroids bright enough for Gaia, median {{Dmed}} km. Known main-belt comets are mostly smaller than 1 to 2 km. If hidden comets exist only below that size, this census would hardly see them.
 - Diameters come from infrared data or from brightness and a typical albedo; densities are assumed (1.7 g/cm3 beyond 2.7 au, 2.3 inside). A 30 percent error in diameter shifts the kg/s scale by a factor of about 2.
-- The mean A2 is not exactly zero but varies slowly with the orbit, by up to 0.3 of the error of a single asteroid, because of errors in ground astrometry. This is too small to matter for a 6.5 sigma search, but it forbids reading averages directly.
+- Errors of ground astrometry leave a smooth false A2 that varies with the orbit, about 1 x 10^-14 au/day^2 (rms). The smallest push that counts here is {{lim}} x 10^-12 au/day^2 for the median asteroid, {{ratio}} times larger, so the pattern does not
+  change the census limit. It does forbid reading averages of A2 directly.
 - (7121), (35353) and (10359) show short irregular shifts that no quality cut removes. They have no lasting force and look like satellites or irregular shapes. They are not counted as comets and were not followed up.
 - **Independent check.** `verify.py` shares no code with the main fit. From raw public data it gives the last column of the table; for 20 random main-belt asteroids A2 scatters by {{rrms}} sigma (largest {{rmax}}), and an artificial 10 sigma force comes back
   at {{inj}} percent. For 2001 ME1 it differs from JPL by {{me}} of its own standard errors: the outgassing of a real comet does not follow our simple distance law, so that error is too small.
 
 ## Files
 
-`verify.py` (about 8 minutes from raw data; `--table` recomputes ranking and limits in seconds), `census.csv.gz` (all {{rows}} asteroids: forces, errors, flipped-data values), `check_targets.csv`, `perturbers.csv`.
+`verify.py` (about 10 minutes from raw data; `--table` recomputes ranking and limits in seconds), `census.csv.gz` (all {{rows}} asteroids: forces, errors, flipped-data values), `check_targets.csv`, `perturbers.csv`.

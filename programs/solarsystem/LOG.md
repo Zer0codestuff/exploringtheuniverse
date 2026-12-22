@@ -256,3 +256,48 @@ the combined value is above 4 sigma, and (2) to (4) are below 2 sigma. Otherwise
 - Zenodo 25466873 check, plan (written before running): its archive ships A2 for the 51,389 asteroids with a DR4 axis, not for all 26,616 family members. So: (i) their selection and statistic (families of 50 or more, centre = brightest
   member, inner third dropped, X = side x expected force, constants per family and G slice) on their own A2 for the members with an axis; (ii) the same on our A2 for all members of the first 14 bins; each with the
   background control (non-family asteroids in the same boxes, same statistic), before and after the smooth correction fitted on non-family asteroids.
+
+### 2026-12-22 23:55 All 20 bins: final ranking settled by hand, hidden mass control
+- 199,698 asteroids, 198,604 ranked, 195,239 good main belt. Main belt |A2|: one object above 6.5, (401878) with 7.5; next largest below 5.5. Null maximum 5.31.
+- **(401878) rejected by the frozen leave-one-out rule**: one single Gaia transit (2018.619) makes it. A2 -3.80 +- 0.48 becomes 0.18 +- 0.62 without it. The same for 80392 (2018.610), 252478 (2018.612), 171174 (2018.603), 232412 (2018.669)
+  and 115334 (2017.632): each has one isolated transit there that carries the lever arm. Not a bad day of Gaia: in 522,000 transits no quarter-day has a raised scatter (`gaiadays.py`), so these are wrong single transits.
+- Recovered blind, now with 20 bins: 139359 rank 1, 17511 rank 2 (0.179 +- 0.019, JPL 0.18), 141531, 152637 (-0.209 +- 0.027, JPL -0.22), 86667, 86666, Phaethon, 10115 (-0.087, JPL -0.083).
+- (141498) 2002 EZ16: A2 -0.142 +- 0.019, stable (-0.147 +- 0.037 without 2025-2028, the weakest case). Diameter 0.74 km (assumed in Greenberg+2020): A2 x D = -0.105, half of Bennu, so ordinary Yarkovsky for a rock of normal density.
+  Prior art: Greenberg+2020 (arXiv:1708.05513) lists it with a weak drift; no value in the JPL table. An improvement of a known weak case, not a new class.
+- (5732): A2 0.69 +- 0.11, but 0.47 +- 0.24 without 1998-2001. Diameter of several km, so it would be far above Yarkovsky; it rests on the old LINEAR-era data. Not claimed.
+- Hidden mass: with all bins Psyche (2.4e19 kg) is pointed to by 90 asteroids above the detection threshold, Iris 22, Hebe (1.24e19) 9, Thisbe (8.8e18) 6, Kalliope 2, Eugenia 2, Lutetia 1, **Camilla (1.16e19) 0**.
+  So the earlier statement "above 1e19 kg would not be missed" is wrong for the outer belt. Safe: above 1.5e19 kg (Iris) in the inner belt, above 2.4e19 kg (Psyche, 2.92 au) out to about 3 au; no control beyond.
+
+### 2026-12-22 23:57 Which ground data make the smooth false A2 (`sysmap.py refit 5`, 17,577 non-family asteroids; Gaia plus the named part of the ground data)
+lambda = share of the joint pattern (1 = all): all 0.97 +- 0.04; DR4 only 0.12 +- 0.07 (all 92,388); before 2010 0.85 +- 0.06; after 2010 0.98 +- 0.05; after 2018 0.83 +- 0.06; RA only 0.87 +- 0.04; Dec only 1.32 +- 0.09;
+Pan-STARRS 1.19 +- 0.06; LINEAR 1.26 +- 0.10; Catalina 0.62 +- 0.09; ATLAS -0.17 +- 0.13; others 0.58 +- 0.06; **Dec > 15: 1.60 +- 0.07; Dec < -5: -0.23 +- 0.07**; Gaia star catalogues 0.81 +- 0.06, older catalogues 0.87 +- 0.06.
+- So: not the star catalogue, not one survey, not one epoch. It depends on where in the sky the asteroid was observed. Size: A2 of 1e-14 is about 6 mas after 15 years at 2.5 au, far below the known station errors (20 to 100 mas).
+- Open: errors of ground positions with declination and season, or an error of the force model that all surveys see. **Discriminating test (written before running)**, `sysbias.py`: solve all position offsets as functions of survey, 5-year epoch,
+  declination and right ascension from half of the asteroids (even numbers), with the orbit AND A2 of every asteroid free, so that the offsets do not know the pattern. Apply them to the other half (odd numbers).
+  If the pattern vanishes there, it is position error and the offsets are the correction; if it stays, the force model is suspect.
+- Zenodo 25466873 (`zenfam.py`): their own published A2 of 33,449 non-family asteroids has a smooth pattern too (rms 70e-16, held-out chi2 gain 1,420; projection on our pattern 0.45 +- 0.02). Their side test on the 10,907 family members
+  with an axis: 0.12 +- 0.07 (families resampled 0.10); the same test on background asteroids in the same boxes: 0.27 +- 0.06 (0.09); difference -0.14 +- 0.14. On our A2 with their full selection (27,878 members): family 0.40 +- 0.08, background 0.34 +- 0.08.
+  So a family side signal of that size is not specific to families. Their full sample of 26,616 has no public A2, so their 0.11 +- 0.04 itself is not tested. Their spin result survives: 0.261 +- 0.028 becomes 0.216 +- 0.027 after removing the pattern.
+
+### 2026-12-23 00:25 Both nodes refreshed with 20 bins
+- `ultradense-asteroids-are-rock`: cleanverify exit 0 (750 s). Polyhymnia 0.27 +- 0.20 e18 kg, 3.3 +- 2.5 g/cm3 (1,469 test asteroids); raw check 0.05 +- 0.36. Controls rms 1.12 (errors enlarged by it). Against SiMDA A and B: rms 1.37, of which one body,
+  Thisbe 8.78 +- 0.11 against 7.27 +- 0.14 (Fuentes-Munoz+2025: 8.76, so the catalogue value looks wrong); without it 0.68. Text and node.json updated after the clean check, verify.py and data unchanged.
+- `no-hidden-comets-in-main-belt`: 20 bins, limits 1 in 6,600 (outer) and 1 in 52,000 (belt) for the active fraction of 238P, 1 in 38 (outer) for its gas production. verify.py now also rejects (401878) from raw data
+  (-2.4 +- 0.7 with, 0.6 +- 0.7 without the transit of 2018.62) and checks 7 known objects. cleanverify running.
+- `sysbias.py` running through `chainD.sh` (solve, merge, apply; logs `data/solarsystem/sb_*.log`).
+
+### 2026-12-23 00:45 The false force is position error: the correction removes it in asteroids it never saw (partial, 12 of 20 bins applied)
+- `bin/cleanverify no-hidden-comets-in-main-belt`: exit 0 (487 s). Both nodes are ready.
+- `sysbias.py merge`: 99,290 even-numbered asteroids, chi2 gain 1,617,249 for the offsets of 20 station groups, 5 epochs, 7 declination knots and 4 right ascension terms. Table `data/solarsystem/sb_merge.log`.
+  1. Declination: Pan-STARRS F51 +46 mas at Dec -45, 0 near the zenith (Dec 5 to 20), -42 at +55; F52 the same; Catalina +-20. Sign and zero point are those of atmospheric refraction between asteroids and reference stars of other colour.
+  2. Right ascension: a term in cos(RA), -158 mas LINEAR, -174 Haleakala-NEAT/644 1995-2003, -154 (699), Catalina -37 before 2020 and -2 after, ATLAS -20 (2015-2020) and -45 to -63 (2020-2027), Pan-STARRS 0.
+     Suspected cause: proper motions of the reference stars not applied; their mean is the reflex of the Sun's motion, which goes as cos(RA) and grows with time. Not proven yet.
+- `sbtest.py`, odd-numbered asteroids (independent, 20,015 non-family): held-out chi2 gain of the smooth pattern 453 before, -4 after; projection on the old pattern 0.76 +- 0.03 before, 0.20 +- 0.03 after. So about three quarters is gone at least;
+  the force model is not the cause of the main part. Final numbers when all bins are applied.
+
+### 2026-12-23 00:55 Cause found: star proper motions left out by ATLAS (now) and Catalina with UCAC4 (2013 to 2017), plus refraction in Pan-STARRS
+- `pmtest.py` predicts the position error over the sky from the mean proper motion of Gaia stars (G 13 to 17, 768 cells) times the time since the catalogue epoch, and fits one factor k (1 = proper motions missing, 0 = applied).
+  ATLAS north 0.92, ATLAS south 0.95, Catalina with UCAC4 0.85 (G96) and 0.90 (703), LINEAR with USNO-A2 0.80 after the Eggl correction (epoch 1980 assumed), ZTF 0.50, PTF 0.71; Catalina with Gaia DR2 0.06 and -0.07, Pan-STARRS -0.01 to 0.03.
+  RA and Dec agree separately for ATLAS (0.94, 0.79) and Catalina UCAC4 (0.84, 0.92). Formal errors 0.01 to 0.02; the true error is larger because the mean field stands in for the stars really used.
+- ATLAS cos(RA) amplitude year by year: -16 mas (2018.8), -32 (2020.0), -36, -44, -46 (2022.9), -58, -57, -67 (2025.9). It grows by about 5 to 7 mas per year and still does.
+- Residual table: `data/solarsystem/fam/resid.py` -> `data/solarsystem/sb/resid.npz` (1.95 million normal points of 8,370 odd asteroids).
