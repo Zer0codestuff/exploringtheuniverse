@@ -3,10 +3,11 @@ Mass: M_Ks relation of Mann+2019 (weakly metallicity dependent) for 4.6 < M_Ks <
 import sys, glob, os; sys.path.insert(0, '.'); sys.path.insert(0, 'programs/planets/src'); import numpy as np, pandas as pd; from gdr4 import tap
 from scipy.interpolate import RegularGridInterpolator
 H = 'data/planets/halo/'
+def SEL(): return pd.concat([pd.read_parquet(H + 'sel.parquet'), pd.read_parquet(H + 'sel2.parquet').assign(added=True)], ignore_index=True).drop_duplicates('source_id')
 def aux():
-    f = H + 'aux.parquet'
+    f = H + 'aux2.parquet'
     if os.path.exists(f): return pd.read_parquet(f)
-    ids = pd.read_parquet(H + 'sel.parquet').source_id.values; R = []
+    ids = SEL().source_id.values; R = []
     for k in range(0, len(ids), 1500):
         q = ','.join(map(str, ids[k:k + 1500]))
         R.append(tap.tap(f"select n.source_id, t.ks_m, t.ks_msigcom, t.j_m, t.ph_qual, n.angular_distance from gaiadr3.tmass_psc_xsc_best_neighbour as n join gaiadr3.tmass_psc_xsc_join as x on x.clean_tmass_psc_xsc_oid=n.clean_tmass_psc_xsc_oid join gaiadr1.tmass_original_valid as t on t.designation=x.original_psc_source_id where n.source_id in ({q})"))
@@ -23,7 +24,7 @@ def mist():
     return [RegularGridInterpolator(([5., 12.5], zs, mg), X, bounds_error=False, fill_value=None) for X in (T, Cc)]
 def mann(mk): x = mk - 7.5; return 10 ** np.polyval([-2.13e-4, 1.42e-4, 7.87e-3, -8.43e-4, -.208, -.642], x)
 if __name__ == '__main__':
-    g = pd.read_parquet(H + 'sel.parquet').drop_duplicates('source_id').merge(aux(), on='source_id', how='left'); m = g.mh_gspspec_calib.where((g.mh_gspspec_upper - g.mh_gspspec_lower) < .6); g['feh'], g['fsrc'] = m, np.where(m.notna(), 'gsp', '')
+    g = SEL().merge(aux(), on='source_id', how='left'); m = g.mh_gspspec_calib.where((g.mh_gspspec_upper - g.mh_gspspec_lower) < .6); g['feh'], g['fsrc'] = m, np.where(m.notna(), 'gsp', '')
     for c, n in (('mh_xgboost', 'xp'),):
         k = g.feh.isna() & g[c].notna(); g.loc[k, 'feh'] = g[c][k]; g.loc[k, 'fsrc'] = n
     print(g.groupby(['cls', 'fsrc']).size().unstack()); k = m.notna() & g.mh_xgboost.notna(); print('gsp-xp', (m - g.mh_xgboost)[k].describe().round(2).to_dict()); k &= g.cls.eq('halo'); print('halo gsp-xp', (m - g.mh_xgboost)[k].describe().round(2).to_dict())

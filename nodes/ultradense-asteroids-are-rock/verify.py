@@ -11,8 +11,9 @@ GMSUN, GMP = 132712440041.279419, {1: 22031.868551, 2: 324858.592, 399: 398600.4
 G = 6.6743e-20; NAME = {33: "Polyhymnia", 675: "Ludmilla", 152: "Atala", 1686: "De Sitter"}
 def get(url, fn, tries=4, **kw):
     if not os.path.exists(K + fn):
+        me = kw.pop("method", "GET")
         for i in range(tries):
-            try: r = requests.request(kw.pop("method", "GET"), url, timeout=300, **kw); r.raise_for_status(); open(K + fn, "wb").write(r.content); time.sleep(.3); break
+            try: r = requests.request(me, url, timeout=300, **kw); r.raise_for_status(); open(K + fn, "wb").write(r.content); time.sleep(.3); break
             except requests.RequestException as e: err = e; time.sleep(5 * (i + 1))
         else: raise err
     return K + fn
@@ -60,8 +61,10 @@ def direction(path, t, xo, E, lens):
     return u, D, Y
 # ---------- observations
 def gaia(n):
-    q = f"select o.transit_id,o.epoch,o.ra,o.dec,o.ra_error_systematic es,o.dec_error_systematic ed,o.ra_dec_correlation_systematic cs,o.ra_error_random er,o.dec_error_random dr,o.ra_dec_correlation_random cr,o.position_angle_scan pa,o.x_gaia_geocentric gx,o.y_gaia_geocentric gy,o.z_gaia_geocentric gz from gaiadr4.sso_observation o join gaiadr4.sso_source s on o.source_id=s.source_id where s.number_mp={n} order by o.epoch"
-    d = pd.read_csv(get("https://gea.esac.esa.int/tap-server/tap/sync", f"gaia_{n}.csv", method="POST", data=dict(REQUEST="doQuery", LANG="ADQL", FORMAT="csv", QUERY=q))); return d[np.isfinite(d.epoch)]
+    tap = lambda q, f: pd.read_csv(get("https://gea.esac.esa.int/tap-server/tap/sync", f, method="POST", data=dict(REQUEST="doQuery", LANG="ADQL", FORMAT="csv", QUERY=q)))
+    sid = tap(f"select source_id from gaiadr4.sso_source where number_mp={n}", f"src_{n}.csv").source_id.iloc[0]
+    d = tap(f"select transit_id,epoch,ra,dec,ra_error_systematic as es,dec_error_systematic as ed,ra_dec_correlation_systematic as cs,ra_error_random as er,dec_error_random as dr,ra_dec_correlation_random as cr,position_angle_scan as pa,x_gaia_geocentric as gx,y_gaia_geocentric as gy,z_gaia_geocentric as gz from gaiadr4.sso_observation where source_id={sid} order by epoch", f"gaia_{n}.csv")
+    return d[np.isfinite(d.epoch)]
 OBSC = {}
 def ground(n):
     if not OBSC:
@@ -70,9 +73,13 @@ def ground(n):
             except ValueError: pass
     f = K + f"mpc_{n}.json"
     if not os.path.exists(f): r = requests.request("GET", "https://data.minorplanetcenter.net/api/get-obs", json=dict(desigs=[str(n)], output_format=["OBS_DF"]), timeout=300); r.raise_for_status(); open(f, "w").write(r.text); time.sleep(.5)
-    d = pd.DataFrame(json.load(open(f))[0]["OBS_DF"]); d = d[d.stn.isin([c for c, v in OBSC.items() if v[1]])]; d["mjd"] = pd.to_datetime(d.obstime, format="ISO8601", utc=True).dt.tz_localize(None).to_numpy("datetime64[us]").astype("int64") / 8.64e10 + 40587
-    for c in ("ra", "dec"): d[c] = pd.to_numeric(d[c], errors="coerce")
-    d = d[np.isfinite(d.ra) & (d.mjd > 55197 + T0 + 60) & (d.mjd < 55197 + T1 - 10)]; return d.sort_values("mjd")
+    o = []
+    for r in json.load(open(f))[0]["OBS_DF"]:
+        for l in str(r["obs80"]).split("\n"):   # MPC 80-column format; CCD positions from the ground only
+            if len(l) < 80 or l[14] in "SsRrVvXx" or int(l[15:19]) < 1995 or not OBSC.get(l[77:80], (0, 0))[1]: continue
+            try: day = float(l[23:32]); o.append((erfa.cal2jd(int(l[15:19]), int(l[20:22]), int(day))[1] + day % 1, 15 * (float(l[32:34]) + float(l[35:37]) / 60 + float(l[38:44]) / 3600), (float(l[45:47]) + float(l[48:50]) / 60 + float(l[51:56]) / 3600) * (-1 if l[44] == "-" else 1), l[77:80]))
+            except ValueError: pass
+    d = pd.DataFrame(o, columns=["mjd", "ra", "dec", "stn"]).drop_duplicates(["mjd", "stn"]); return d[(d.mjd > 55197 + T0 + 60) & (d.mjd < 55197 + T1 - 10)].sort_values("mjd")
 S1 = {"F51": .05, "F52": .05, "W84": .06, "T05": .13, "T08": .13, "M22": .13, "W68": .13, "I41": .12, "G96": .2, "V06": .2, "703": .35, "704": .6, "645": .1, "568": .1, "309": .1, "691": .25, "644": .3, "699": .5, "608": .4}
 def fit(n, body, others, E, P):
     big = [1, 2, 3, 4, 7, 10, 15, 16, 31, 48, 52, 65, 87, 88, 107, 451, 511, 532, 704]; ps = [p for p in dict.fromkeys([body] + big + others) if p != n]; A = [E.small(p) for p in ps]; L = min(len(a) for a in A)

@@ -4,8 +4,8 @@ k = inflation of the catalogue errors (1.05 to 1.3 according to the DR4 astromet
 import sys, numpy as np, pandas as pd
 sys.path[:0] = ["programs/clusters/src"]; from scipy.optimize import minimize; from sklearn.mixture import GaussianMixture
 T = pd.read_parquet("data/clusters/gcorb.parquet").set_index("name"); KM = 4.74047
-def load(n, gmax=18.0, gmin=11., clean=True):
-    q = T.loc[n]; d = pd.read_parquet(f"data/clusters/dm/{n}.parquet"); d = d[d.phot_g_mean_mag.between(gmin, gmax) & d.bp_rp.notna() & d.pmra.notna()].copy(); a0, d0 = np.radians(q.ra), np.radians(q.dec); a, b = np.radians(d.ra.values), np.radians(d.dec.values)
+def load(n, gmax=18.0, gmin=11., clean=True, pre=""):
+    q = T.loc[n]; d = pd.read_parquet(f"data/clusters/dm/{pre}{n}.parquet"); d = d[d.phot_g_mean_mag.between(gmin, gmax) & d.bp_rp.notna() & d.pmra.notna()].copy(); a0, d0 = np.radians(q.ra), np.radians(q.dec); a, b = np.radians(d.ra.values), np.radians(d.dec.values)
     tr = lambda a, b: (np.stack([-np.sin(a), np.cos(a), 0 * a], -1), np.stack([-np.sin(b) * np.cos(a), -np.sin(b) * np.sin(a), np.cos(b)], -1), np.stack([np.cos(b) * np.cos(a), np.cos(b) * np.sin(a), np.sin(b)], -1))
     e, no, r = tr(a0, d0); E, N, R = tr(a, b); V = KM * q.D * (q.pmra * e + q.pmdec * no) + q.rv * r; ex, ey = E @ V / KM / q.D, N @ V / KM / q.D
     x, y = R @ e, R @ no; z = R @ r; d["r"] = np.arctan2(np.hypot(x, y), z) * q.D * 1e3; ph = np.arctan2(x, y); d["ph"] = ph                       # pc; position angle

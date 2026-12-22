@@ -2,7 +2,7 @@
 observed like the real one (depth, bulk motion, real errors, same number of stars), then dmjeans.run. dmmock.py make seed -> hidden Md50 in mocks/<seed>.key ; dmmock.py fit seeds"""
 import sys, os, json, numpy as np, pandas as pd
 sys.path[:0] = ["programs/clusters/src"]; from numba import njit, prange; import dmjeans as J, dmprof as M
-G = 4.30091e-6; KMS = 1.0227  # kpc units; 1 km/s = 1.0227e-3 kpc/Myr
+MS = {"NGC_3201": 1.6e5}; G = 4.30091e-6; KMS = 1.0227  # kpc units; 1 km/s = 1.0227e-3 kpc/Myr
 @njit(cache=True, fastmath=True)
 def amw(x, y, z):
     R2 = x * x + y * y; B = np.sqrt(z * z + .28 ** 2); D = (R2 + (3 + B) ** 2) ** -1.5 * 4.30091e-6 * 6.8e10; r = np.sqrt(R2 + z * z) + 1e-9; h = 4.30091e-6 * (5e9 / (r * (r + .5) ** 2) + 9.5e11 / (np.log(1 + 13.) - 13 / 14.) * (np.log(1 + r / 16.) - (r / 16.) / (1 + r / 16.)) / r ** 3)
@@ -22,7 +22,7 @@ def frame(q):
     from astropy.coordinates import SkyCoord, Galactocentric; import astropy.units as U; from kin import GC
     s = SkyCoord(ra=q.ra * U.deg, dec=q.dec * U.deg, distance=q.D * U.kpc, pm_ra_cosdec=q.pmra * U.mas / U.yr, pm_dec=q.pmdec * U.mas / U.yr, radial_velocity=q.rv * U.km / U.s).transform_to(GC); return np.array([s.x.value, s.y.value, s.z.value]), np.array([s.v_x.to_value("km/s"), s.v_y.to_value("km/s"), s.v_z.to_value("km/s")])
 def make(name, seed, choices=(0, 0, 3e4, 1e5, 2e5, 5e5), n=26000, T=2500., dt=.1, md=None):
-    r = np.random.default_rng(seed); q = M.T.loc[name]; d, _ = M.load(name, 18.); pn, _, _ = J.density(d, q); md = float(r.choice(choices)) if md is None else md; Ms = 1.6e5; rg = J.rg; rt = q.rJnow; Me = Ms * J.mstar(q, pn, 1., rt) + md * np.minimum(rg / 50, 4.) ** 2
+    r = np.random.default_rng(seed); q = M.T.loc[name]; d, _ = M.load(name, 18.); pn, _, _ = J.density(d, q); md = float(r.choice(choices)) if md is None else md; Ms = MS.get(name, .85 * q.M); rg = J.rg; rt = q.rJnow; Me = Ms * J.mstar(q, pn, 1., rt) + md * np.minimum(rg / 50, 4.) ** 2
     v = J.nu(pn, rg, rt); y = v * rg ** 2; c = np.r_[0, np.cumsum(.5 * (y[1:] + y[:-1]) * np.diff(rg))]; c /= c[-1]; R = np.interp(r.uniform(size=n), c, rg); g = J.G * Me / rg ** 2; z = v * g; s2 = np.r_[np.cumsum((.5 * (z[1:] + z[:-1]) * np.diff(rg))[::-1])[::-1], 0] / v.clip(1e-30); sg = np.sqrt(np.interp(R, rg, s2)); u = r.normal(size=(n, 3)); e = r.normal(size=(n, 3)); e /= np.linalg.norm(e, axis=1)[:, None]; phi = -np.r_[np.cumsum((.5 * (g[1:] + g[:-1]) * np.diff(rg))[::-1])[::-1], 0]; ve = np.sqrt(-2 * (np.interp(R, rg, phi) - np.interp(rt, rg, phi)).clip(max=0)); U = u * sg[:, None]; sp = np.linalg.norm(U, axis=1); U *= np.minimum(1, .95 * ve / sp)[:, None]
     c0, u0 = frame(q); ns = int(T / dt); c, w = c0.copy(), -u0.copy(); X = np.zeros((1, 3)) + 50; run(X, X * 0, c, w, Me, J.LG[0] + np.log(1e-3), J.LG[1] - J.LG[0], ns, dt, 0.); w = -w; X = c + e * R[:, None] * 1e-3; V = w + U; run(X, V, c, w, Me, J.LG[0] + np.log(1e-3), J.LG[1] - J.LG[0], ns, dt, 0.); err = np.linalg.norm(c - c0) * 1e3
     # observe: transform relative positions and velocities to the sky at the true place
@@ -41,6 +41,6 @@ def polar(o, q):
 if __name__ == "__main__":
     name = sys.argv[2]
     for s in sys.argv[3].split(","):
-        if sys.argv[1] == "make": make(name, int(s))
+        if sys.argv[1] == "make": make(name, int(s), md=float(os.environ["MD"]) if "MD" in os.environ else None)
         else:
             q = M.T.loc[name]; o = polar(pd.read_parquet(f"data/clusters/dm/mocks/{name}_{s}.parquet"), q); O, p, tab, pn = J.run(name, k=1.15, data=(o, q), verbose=False, steps=1200); a = O["darkfree"]; print(s, "s1d outer", np.sqrt((p.sr ** 2 + p.st ** 2) / 2).tail(4).round(2).tolist(), f"M {a['M'][1]:.3g} chi2 stars {O['stars']['chi2']:.1f}/{O['ndata']} dark {a['Md50'][2]/1e3:.0f} [{a['Md50'][1]/1e3:.0f}, {a['Md50'][3]/1e3:.0f}] 95% < {a['Md50'][4]/1e3:.0f}", flush=True)

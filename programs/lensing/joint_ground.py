@@ -6,11 +6,13 @@ import sys, os, numpy as np, pandas as pd, importlib.util
 R = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); os.chdir(R); sys.dont_write_bytecode = True
 f = importlib.util.spec_from_file_location("V", "nodes/position-led-microlensing-dr4/verify.py"); V = importlib.util.module_from_spec(f); f.loader.exec_module(V)
 from scipy.optimize import least_squares
+SYS = {"ZTF g": float(os.environ["SYSG"]), "ZTF r": float(os.environ["SYSR"])} if "SYSG" in os.environ else {}
 def setup(s, skip=()):
     o = f"data/lensing/auto/{s}"; a = pd.read_csv(o + "/astrometry.csv"); g = pd.read_csv(o + "/gaia_g.csv"); z = pd.read_csv(o + "/ground.csv.gz"); st = pd.read_csv(o + "/stars.csv").iloc[0]; P = []; P.append(dict(lab="Gaia G", t=g.t.values, E=g.pE.values, N=g.pN.values, y=1e3 * (g.mag.median() - g.mag.values), e=1e3 * g.err.values, cam=np.ones((len(g), 1)), free=False))
     for lab, x in z.groupby("series"):
         if lab in skip: continue
         cam = pd.get_dummies(x.camera).values.astype(float); cam = cam[:, cam.sum(0) > 8]; y = x.star.values.astype(float); k = np.isfinite(y) & (cam.sum(1) > 0); t = x.t.values[k]; E, N = V.sun(t, st.ra, st.dec); P.append(dict(lab=lab, t=t, E=E, N=N, y=-y[k], e=np.full(k.sum(), 1.4826 * np.median(np.abs(np.diff(y[k]))) / 1.414) / np.sqrt(np.minimum(x.n.values[k], 4)), cam=cam[k], free=lab.startswith("ASAS")))
+        if SYS and lab in SYS: P[-1].update(sys=SYS[lab], s18=t < 1.4)
     if os.path.exists(o + "/extra.csv") and "extra" not in skip:
         x = pd.read_csv(o + "/extra.csv").dropna(); x = x.groupby("series").filter(lambda q: len(q) > 5); E, N = V.sun(x.t.values, st.ra, st.dec); P.append(dict(lab="SkyMapper+NEOWISE", t=x.t.values, E=E, N=N, y=-x.star.values, e=x.err.values, cam=pd.get_dummies(x.camera).values.astype(float), free=False))
     t = a.t.values; S, C = np.sin(a.scan_angle.values), np.cos(a.scan_angle.values); A = dict(t=t, S=S, C=C, E=a.pE.values, N=a.pN.values, X=np.column_stack([S, C, a.parallax_factor, t * S, t * C]), w=a.w.values, e=a.sigma.values); return A, P
@@ -20,7 +22,10 @@ def phot(q, fs, P, sh):
     for p in P:
         m = amp(q, p["t"], p["E"], p["N"])[0]; h = fs
         if p["free"]: h = fs * sh[i]; i += 1
-        y = p["y"] - 2500 * np.log10(h * (m - 1) + 1); W = p["cam"] / p["e"][:, None] ** 2; b = (W * y[:, None] * p["k"][:, None]).sum(0) / ((W * p["k"][:, None]).sum(0) + 1e-12); out.append((y - p["cam"] @ b) / p["e"])
+        y = p["y"] - 2500 * np.log10(h * (m - 1) + 1); W = p["cam"] / p["e"][:, None] ** 2; b = (W * y[:, None] * p["k"][:, None]).sum(0) / ((W * p["k"][:, None]).sum(0) + 1e-12); v = y - p["cam"] @ b
+        if p.get("sys"):                                                                       # season-wide zero-point error of ZTF in 2018, Gaussian prior, solved together with the camera levels
+            c = p["cam"] - 0.; a = p["s18"] * 1.; iv = p["k"] / p["e"] ** 2; aw = a - c @ ((c * (iv * a)[:, None]).sum(0) / ((c * iv[:, None]).sum(0) + 1e-12)); o = (aw * iv * v).sum() / ((aw * iv * a).sum() + 1 / p["sys"] ** 2); v = v - aw * o; v = np.r_[v / p["e"]]; j = np.argmax(p["k"]); v[j] = np.sign(v[j] or 1) * np.hypot(v[j], o / p["sys"]); out.append(v); continue
+        out.append(v / p["e"])
     return out
 def astro(q, fs, A, far):
     m, x, y, z = amp(q, A["t"], A["E"], A["N"]); c = fs * m / (fs * m + 1 - fs); k = c * (z + 3) / (z + 2) - 1 if not far else c / (z + 2); D = (A["S"] * x + A["C"] * y) * k; X = np.column_stack([A["X"], D]) / A["e"][:, None]; b = np.linalg.lstsq(X, A["w"] / A["e"], rcond=None)[0]; return A["w"] / A["e"] - X @ b, b, X
@@ -39,6 +44,6 @@ def main(s, mode, nlive=400, skip=()):
     def ll(x):
         q, fs, sh = un(x); r, b, X = astro(q, fs, A, far); iv = np.linalg.inv(X.T @ X)[-1, -1]; c = r @ r + sum(((v * p["k"]) ** 2).sum() for v, p in zip(phot(q, fs, P, sh), P)); return -.5 * c + .5 * np.log(iv) - (0 if b[-1] > 0 else 50), np.array([b[-1], iv ** .5, b[2], r @ r, c])
     n = dynesty.NestedSampler(ll, lambda v: lo + v * (hi - lo), len(lo), nlive=nlive, sample="rwalk", walks=30, blob=True, rstate=np.random.default_rng(1)); n.run_nested(dlogz=.3, print_progress=False); Z = n.results; p = np.exp(Z.logwt - Z.logz[-1]); g = np.random.default_rng(2); i = g.choice(len(p), 20000, p=p / p.sum()); X = Z.samples[i]; B = Z.blob[i]; th = np.abs(B[:, 0] + B[:, 1] * g.normal(size=len(i))); pi = np.hypot(X[:, 3], X[:, 4])
-    d = pd.DataFrame(X, columns=["t0", "lntE", "u0", "piE_E", "piE_N"] + ["fs"] * blend + ["sh%d" % j for j in range(nf)]); d["thE"] = th; d["piE"] = pi; d["M"] = th / 8.144 / pi; d["mu"] = th / np.exp(d.lntE); d["plx"] = B[:, 2]; d["pi_rel"] = th * pi; d["chi2"] = B[:, 4]; tag = mode + ("" if not skip else "_no" + "".join(x.split()[-1] for x in skip)); d.to_parquet(f"data/lensing/auto/{s}/joint_{tag}.parquet"); f = lambda x: "%.3f (%.3f to %.3f; 95%% %.3f to %.3f)" % tuple(np.quantile(x, [.5, .16, .84, .025, .975]))
+    d = pd.DataFrame(X, columns=["t0", "lntE", "u0", "piE_E", "piE_N"] + ["fs"] * blend + ["sh%d" % j for j in range(nf)]); d["thE"] = th; d["piE"] = pi; d["M"] = th / 8.144 / pi; d["mu"] = th / np.exp(d.lntE); d["plx"] = B[:, 2]; d["pi_rel"] = th * pi; d["chi2"] = B[:, 4]; tag = mode + ("_sys" if SYS else "") + ("" if not skip else "_no" + "".join(x.split()[-1] for x in skip)); d.to_parquet(f"data/lensing/auto/{s}/joint_{tag}.parquet"); f = lambda x: "%.3f (%.3f to %.3f; 95%% %.3f to %.3f)" % tuple(np.quantile(x, [.5, .16, .84, .025, .975]))
     print("  lnZ %.1f, best chi2 %.1f" % (Z.logz[-1], Z.blob[:, 4].min())); [print("  %-7s %s" % (c, f(d[c]))) for c in ["thE", "piE", "piE_E", "piE_N", "u0", "M", "mu", "pi_rel", "plx"] + ["fs"] * blend + ["sh%d" % j for j in range(nf)]]; print("  P(M<1.1) %.4f P(M<1.4) %.4f P(M>2.2) %.4f P(M>3) %.4f P(M>5) %.4f; source mu, plx included; u0>0 share %.2f" % (*[(d.M < x).mean() for x in (1.1, 1.4)], *[(d.M > x).mean() for x in (2.2, 3, 5)], (d.u0 > 0).mean()), flush=True)
 if __name__ == "__main__": main(int(sys.argv[1]), sys.argv[2], int(sys.argv[3]) if len(sys.argv) > 3 else 400, sys.argv[4].split(",") if len(sys.argv) > 4 else ())
