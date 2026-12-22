@@ -14,7 +14,20 @@ def getdl(ids):
     else: print('ERR', len(ids), err, flush=True); return 0
     for s, g in d.groupby('source_id'): r = parse(g); np.savez_compressed(f'{W}/{s}.npz', tid=np.array([x[0] for x in r], 'int64'), m=np.array([x[1:] for x in r], 'f8'))
     return d.source_id.nunique()
-def parse(d): d = d.copy(); d['g_class'] = 0; return EG.parse(d)     # faint stars: window classes 1 and 2 are one-dimensional, same 18 samples
+P_ = EG.P
+def parse(d):
+    """one row per window: fov row strip gate th xa sa xc sc bg nc + up to 18 along-scan samples (12 for G > 16, padded with nan); 1D windows are binned on board over 12 pixels, so their sky is 12 pixels x 4.42 s"""
+    R_ = []
+    for r in d.itertuples():
+        na, nc = P_(r.n_samp_al).astype(int), P_(r.n_samp_ac).astype(int); s, xa, sa, ha, g, bg, xc, sc = (P_(v) for v in (r.af19_samples, r.sample_pos_al, r.sample_size_al, r.scan_pos_angle, r.gates, r.background, r.sample_pos_ac, r.sample_size_ac)); n = (na * nc)[1:]
+        if len(na) != 10 or n.sum() != len(s): continue
+        o = np.r_[0, np.cumsum(n)]
+        for k in range(1, 10):
+            if na[k] not in (12, 18): continue
+            q = s[o[k - 1]:o[k]].reshape(na[k], nc[k]); B_ = bg[min(k, len(bg) - 1)] * (nc[k] if nc[k] > 1 else 12 * 4.42)
+            if not np.isfinite(q).all() or not np.isfinite(xa[k] + sa[k] + B_): continue
+            R_.append([r.transit_id, 1 + ((int(r.transit_id) >> 15) & 3), r.ccd_row, k, g[k], np.radians(ha[k]), xa[k], sa[k], xc[k], sc[k], B_, nc[k], *q.sum(1), *[np.nan] * (18 - na[k])])
+    return R_
 def getbulk(ids):
     X = EG.findex(sorted({EG.region(i) for i in ids})); J = {}
     for s in ids:
@@ -32,11 +45,11 @@ def getbulk(ids):
 if act == 'get':
     ids = [int(s) for s in L.source_id if not os.path.exists(f'{W}/{s}.npz')]; t = time.time(); print(len(ids), 'to fetch', flush=True)
     if grp.startswith('ucd'):
-        with ThreadPoolExecutor(4) as ex: print(sum(ex.map(getdl, [ids[i:i + 8] for i in range(0, len(ids), 8)])))
+        with ThreadPoolExecutor(3) as ex: print(sum(ex.map(getdl, [ids[i:i + 8] for i in range(0, len(ids), 8)])))
     else: getbulk(ids)
     print('DONE', f'{time.time()-t:.0f}s'); sys.exit()
 
-import epimg_fit as EF; EF.O = W; from epimg_fit import load, key, val, der, der2, basis, NB; from ucdblind import *
+import epimg_fit as EF; EF.O = W; from epimg_fit import key, val, der, der2, basis, NB; from ucdblind import *
 g = cat(); T = pd.read_parquet(TR, filters=[('sid', 'in', L.source_id.tolist())]); PC = {}
 def track(sid, P0, M):
     """relative separation vector (E, N) in mas as a function of time for an equal pair of total mass M on the fitted orbit; None if no orbit"""
@@ -48,9 +61,13 @@ def pos(o, t):
     x = np.cos(E) - o['e']; y = np.sqrt(1 - o['e'] ** 2) * np.sin(E); A, B, F_, G = o['ti']; return B * x + G * y, A * x + F_ * y
 
 have = [s for s in L.source_id if os.path.exists(f'{W}/{s}.npz')]; refs = [s for s in have if L.role[L.source_id == s].iloc[0] == 'ref']; tar = [s for s in have if s not in set(refs)]
+def load(s):
+    z = np.load(f"{W}/{s}.npz"); m = z["m"]; y = m[:, 11:] - m[:, 9:10]; w = np.isfinite(y); ns = w.sum(1); y = np.where(w, y, 0.); x = m[:, 5:6] + m[:, 6:7] * np.arange(18)[None]; pk = y.argmax(1); ok = (pk > 1) & (pk < ns - 2) & (y.max(1) > 0); v = np.where(w, np.maximum(y, 0) + 1.3 * np.maximum(m[:, 9:10], 0) + m[:, 10:11] * 20., 1e12)
+    d = dict(t=(EF.ephem.tcb(z["tid"]) - EF.ephem.TREF) / EF.ephem.YR, tid=z["tid"], fov=m[:, 0].astype(int), row=m[:, 1].astype(int), k=m[:, 2].astype(int), gate=m[:, 3], th=m[:, 4], x=x, y=y, v=v); c = np.clip(y, 0, None) * (abs(np.arange(18)[None] - pk[:, None]) < 3); d["x0"] = (x * c).sum(1) / c.sum(1); d["A"] = c.sum(1) * 1.1
+    return {a: b[ok] for a, b in d.items()}
 def ld(s):
     try: d = load(s)
-    except Exception: return None
+    except Exception as e: return None
     if len(d['t']) < 60: return None
     k = d['gate'] == 0; d = {a: b[k] for a, b in d.items()}; d['sid'] = np.full(k.sum(), s); d['K'] = key(d); return d
 D = [d for d in map(ld, refs + tar) if d is not None and len(d['t']) > 60]; Z = {k: np.concatenate([d[k] for d in D]) for k in D[0]}; isR = np.isin(Z['sid'], refs); print(len(set(Z['sid'][isR])), 'references', isR.sum(), 'windows;', len(set(Z['sid'][~isR])), 'targets', (~isR).sum(), 'windows', flush=True)

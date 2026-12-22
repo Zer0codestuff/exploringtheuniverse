@@ -237,3 +237,18 @@
   Centre: 0 found, 95% < 7 to 13, needed 38 to 74 (20 to 43 with survey masses only). Range: supply 3.9 to 6.4; centre 0 (limit 4 to 8) except the HST centre (8 found, limit 18, needed 39). Leo: ln L disc fitted 19.1, disc 437-537 12.6, centre 437-537 13.5, centre 300-400 21.2.
   Star by star: sum ln(disc/centre) 4.5 (3.1 to 15.6 over the models), centre sets reach it in 0.04%; only HVS 10 rejects the centre (p 0.035).
 - Goal D: all 96 parent chunks are there (20:00). Next `dc200.py select`.
+- **GOAL D: SAMPLE CHANGED BEFORE ANY MASS WAS SEEN (22 Dec, about 20:45).** Check on the 100 pc census: of its 120 dark companions with P > 5 yr, NONE is in the DPAC acceleration list; 107 have a DR4 orbit (null ruwe in `gaia_source`), 13 have no binary solution and ruwe 6 to 43. So the acceleration list (3,140 selected stars) is the wrong place for heavy companions; it holds weak signals. No epoch of the 100 to 200 pc sample has been fitted.
+  New sample: FGK dwarfs (M_G 3 to 8.2, G < 16, 100 to 200 pc; 377,884 parents, 6.58 times the 57,413 within 100 pc) that DR4 solved as a binary (50,187 with null ruwe) or left without solution at high ruwe. DR4 orbits only preselect (long period, large amplitude); all masses come from my epoch fits, same cuts as at 100 pc.
+- **GOAL D PREDICTIONS, written before the masses.** Counts at 100 pc, dark, mass measured, P 5 to 20 yr, times 6.58 (the injections show no loss of efficiency from 100 to 200 pc):
+  | companion [Msun] | 100 pc | predicted at 100 to 200 pc | 95% range from the small counts |
+  |---|---|---|---|
+  | 0.45 to 0.55 | 9 | 59 | 27 to 112 |
+  | 0.55 to 0.70 | 29 | 191 | 128 to 274 |
+  | 0.70 to 0.85 | 2 | 13 | 2 to 48 |
+  | 0.85 to 1.20 | 0 (but 3 to 6 expected from the field white dwarf masses, about 5% of all) | 5 to 20 | 0 to 24 |
+  | 1.20 to 1.40 (heaviest white dwarfs and light neutron stars) | 1 | 7 | 0.2 to 37 |
+  | 1.40 to 2.3 (neutron stars; surprise if more than 5 lie above 1.6) | 1 | 7 | 0.2 to 37 |
+  | 2.3 to 5 (the gap) | 0 | 0 to 1 if the gap is real | < 24 |
+  If neutron stars dominate above 1.2: pile-up at 1.2 to 1.5, few above 1.6. If the 1.2 to 1.4 objects were the tail of the white dwarfs, 0.85 to 1.2 must hold several times more objects than 1.2 to 1.4. Host mass errors of 5 to 8% spread a pile-up at 1.35 by about 0.08.
+  Eccentricity test: threshold frozen earlier (light 0.55 to 0.80, heavy 0.95 to 2.0, matched in period and host mass); prediction: heavy more eccentric, difference of the means 0.1 to 0.2.
+- Goal D selection (`dcsel2.py`): all 100 pc dark companions with P > 5 yr and M > 0.45 have a DR4 orbit whose period agrees with mine (0.94 to 1.04) and amplitude A = a0/plx/P^(2/3) > 0.34. So: DR4 orbit with P > 4 yr and A > 0.30, 3,143 of 377,884 parents (still mostly ordinary stars). Epochs are being fetched, then `dc200.py fit`.

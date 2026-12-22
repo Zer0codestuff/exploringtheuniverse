@@ -19,10 +19,14 @@ The published value was doubted long ago, so this node does not claim to be the 
 - The planetary ephemeris EPM2021 fits a much smaller mass, (0.06 +/- 0.14) x 10^18 kg, from the pull on Mars and spacecraft.
 - An unrefereed 2023 analysis of close approaches gave (1.03 +/- 0.40) x 10^18 kg.
 - (675) Ludmilla (74 g/cm3 in 2012) was corrected to 4.0 +/- 1.9 g/cm3 in 2019, and most of the others have also been revised since.
+- [Fuentes-Munoz et al. (2025)](https://doi.org/10.3847/1538-3881/ae0cc9), the largest set of asteroid masses from close encounters, measured 16 of the 66 bodies treated here: 15 have
+  ordinary densities, and (235) Carolina 8.7 +/- 2.6 g/cm3 (ours: 5.5 +/- 2.4). It gives no measured mass for Polyhymnia, Atala, Mombasa or Ludmilla: the first three enter with a mass assumed from size and spectral class, Ludmilla with a starting value from JPL.
+  De Sitter is not listed. Our solution leaves the masses of all 66 bodies free.
 - [Rubin and Burbine (2026)](https://pmc.ncbi.nlm.nih.gov/articles/PMC12913343/) argued against exotic matter from composition, without a new mass.
 
 Still, the [SiMDA catalogue](https://astro.kretlow.de/simda/catalog/) (read on 22 December 2026) lists 75.32 +/- 9.72 g/cm3 as its only value for Polyhymnia, and 21 main-belt asteroids above 8 g/cm3.
-New here: a direct measurement from deflected asteroids, for the whole list at once, checked on bodies of known mass and with two independent codes.
+New here: a direct measurement from deflected asteroids of the most extreme cases (Polyhymnia, Ludmilla, Atala, Mombasa, De Sitter), and of the whole list in one solution, checked on bodies of known
+mass and with two independent codes. For the 16 bodies measured in 2025 this is a confirmation: the two sets agree with an rms difference of 0.9 standard errors.
 
 ## Measured
 

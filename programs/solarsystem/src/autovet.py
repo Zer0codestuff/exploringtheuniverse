@@ -11,12 +11,13 @@ def variants(d,p):
     for a in range(1995,2027,3): yield f'years {a}-{a+3}',dict(gkeep=p.gk&~((h/365.25+2010>=a)&(h/365.25+2010<a+3)),trkeep=p.tk)
     yield 'free masses',dict(gkeep=p.gk,trkeep=p.tk,massfac=10.)
 def main(zc=4.5,sc=30.):
-    c,g,K=load(); q=c[c.good]; q=q[(q.zA1.abs()>zc)|(q.zA2.abs()>zc)|(q.zA3.abs()>zc)|(q.k_S>sc)]; o=[]; cur=None
+    c,g,K=load(); L=pd.read_csv('programs/solarsystem/ranking.csv').drop_duplicates('num').set_index('num').stat; q=c[c.good&c.num.isin(L.index)].drop_duplicates('num'); o=[]; cur=None   # objects and statistic of rank.py; cur=None
     for r in q.sort_values(['rep','bin']).itertuples():
         if cur!=(r.rep,r.bin): J.JD='data/solarsystem/rep/' if r.rep else 'data/solarsystem/joint/'; B=J.Bin(r.bin); cur=(r.rep,r.bin)
-        d=B.get(int(np.flatnonzero(B.rec[:,1]==r.num)[0])); p=J.fit(d); z=np.array([r.zA1,r.zA2,r.zA3]); test='K' if r.k_S>sc and r.k_S>np.abs(z).max()**2 else 'A%d'%(np.abs(z).argmax()+1); s0=None; w=[]
+        d=B.get(int(np.flatnonzero(B.rec[:,1]==r.num)[0])); p=J.fit(d); z=np.array([r.zA1,r.zA2,r.zA3]); test={'impulse':'K','impulse3':'K3'}.get(L[r.num],L[r.num]); s0=None; w=[]
         def stat(q):
             q.scale_gaia(p.f)
+            if test=='K3': k=J.scan(q,[r.k3_t])[0]; return np.sqrt(max(0,k[4]))
             if test=='K': k=J.scan(q,[r.k_t])[0]; return k[2]/k[3] if k[3]>0 else 0
             j=int(test[1])-1; a,e,_,_=q.solve(q.Ang[:,j:j+1]); return a[-1]/e[-1]/K[test]
         s0=stat(J.Prob(d,gkeep=p.gk,trkeep=p.tk))

@@ -49,10 +49,15 @@ def row(s):
         for f in F:
             x = pd.read_parquet(f"{R}/data/lensing/{d}/{f}", filters=[("source_id", "==", int(s))])
             if len(x) and np.isfinite(x.p_c.iloc[0]): return x.iloc[0]
-def run(s):
+def export(s):
+    """Gaia tables of one star: astrometry.csv, gaia_g.csv."""
     import store, lc, ofit, ephem, chan_a, indep_fit as I
-    o = f"{O}/{s}"; h = row(s); d, src = store.load(h.file); i = int(h.i); v, bad = chan_a.star(d, i); tp, m = chan_a.clean(*lc.get([int(s)])[int(s)], bad); ra, de = src.ra0[i], src.dec0[i]; V = ofit.visits(v, 0.); red = max(1., h.p_ca / (h.s_nt - 10)); t, th, y, e, _, fw, pE, pN = V[:8]; E, N = ephem.factors(tp * ephem.YR + ephem.TREF, ra, de); noise = h.p_noise * max(1., h.p_cp / (h.nph - 4)) ** .5
+    o = f"{O}/{s}"; os.makedirs(o, exist_ok=True); h = row(s); d, src = store.load(h.file); i = int(h.i); v, bad = chan_a.star(d, i); tp, m = chan_a.clean(*lc.get([int(s)])[int(s)], bad); ra, de = src.ra0[i], src.dec0[i]; V = ofit.visits(v, 0.); red = max(1., h.p_ca / (h.s_nt - 10)); t, th, y, e, _, fw, pE, pN = V[:8]; E, N = ephem.factors(tp * ephem.YR + ephem.TREF, ra, de); noise = h.p_noise * max(1., h.p_cp / (h.nph - 4)) ** .5
     a = pd.DataFrame(dict(source_id=int(s), t=t, scan_angle=th, w=y, sigma=np.hypot(e * red ** .5, .02), parallax_factor=fw, pE=pE, pN=pN)); gg = pd.DataFrame(dict(source_id=int(s), t=tp, mag=m, err=np.hypot(noise, .0005), pE=E, pN=N)); a.to_csv(o + "/astrometry.csv", index=False); gg.to_csv(o + "/gaia_g.csv", index=False)
+    return a, gg, h, ra, de
+def run(s):
+    import indep_fit as I
+    o = f"{O}/{s}"; a, gg, h, ra, de = export(s)
     g = pd.read_csv(o + "/stars.csv").drop_duplicates("source_id").set_index("source_id"); q = g.loc[int(s)]; col = q.col if np.isfinite(q.col) else 1.; vm = q.gm + .0270 - .0142 * col + .2156 * col ** 2 - .0143 * col ** 3; gm = vm + .35 * (col - .3) + .02; L, sh = [], []
     def add(T, lab, share):
         P = pd.DataFrame(T); P = P[P[int(s)].notna()]; P = P.loc[:, P.notna().mean() > (.5 if lab[0] == "A" else .4)]; P = P[[int(s)] + [c for c in P if c != int(s)]]; cam = P.index.get_level_values(0).values.astype(str); M = P.values * 1e3

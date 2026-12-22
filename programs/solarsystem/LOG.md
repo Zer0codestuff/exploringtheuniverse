@@ -154,3 +154,32 @@ Not chosen: gravity tests (planetary ranging wins by orders of magnitude for Q2,
 - Claimed masses injected into the raw data are recovered by verify.py at 97 to 103 percent. `bin/cleanverify` passes in 12.4 minutes.
 - Rebuild order when all bins are in: `ultra.py`, `mknode_ultra.py`, `data/solarsystem/mkv.py`, then cleanverify, then the numbers in content.md and node.json.
 - `limits2.py` -> `limits_mbc.csv`: census limits in units of the measured JPL forces of the main-belt comets 238P and 358P.
+
+### 2026-12-22 20:30 Gravity tests with all asteroids: forecast, then dropped
+- `grav.py` fits, per asteroid, small drifts of the orbit (GR precession, solar J2, Gdot, star frame spin, extra belt mass, dark density) from the stored partials. Test on 2,012 asteroids of bin 0, scaled to 200,000.
+  Errors marginalise over the other parameters. Published limits from memory of the ephemeris literature (Genova+2018, Fienga+ INPOP, Pitjeva+), order of magnitude only.
+
+| Quantity | Forecast 1 sigma, 200,000 asteroids | Published | Decision |
+|---|---|---|---|
+| GR perihelion precession, fraction | 1.3e-3, so PPN beta 4e-3 | beta about 2e-5 to 7e-5 | drop, 100 times worse |
+| PPN gamma | only through the same precession, 2e-3 | 2.3e-5 (Cassini) | drop |
+| Drift of GM Sun, per yr | 6e-13, and 3.7 sigma systematic already in 1 percent of the data | about 1e-13 | drop |
+| Yukawa, range 1 to 3 au | alpha 5e-11 to 9e-11; 1e-9 at 0.1 au; 6e-10 at 10 au | about 1e-10 near 1 au (Mars ranging) | equal at best, systematics larger; drop |
+| Equivalence principle, C against S towards the Sun | 2e-10 statistical; measured C -2.1e-9, S -4.4e-9, flipped data up to 1e-9 | 1e-13 (lunar laser ranging) | drop: centre-of-light shifts act like a radial force |
+| Mass hidden in the belt | 1.5e-11 solar masses | 1e-11 (ephemerides) | drop |
+| Dark density | 1e-19 g/cm3 | about 1e-20 to 1e-19 | drop |
+
+- GR itself: extra precession 0.010 +- 0.013 of the GR value from 2,012 asteroids. Consistent, but not competitive.
+
+### 2026-12-22 21:00 Blind ranking, vetting and unseen masses (11 bins, 99,322 asteroids)
+- `rank.py` -> `ranking.csv`: all asteroids, five statistics, probability from the pooled sign-flip null, multiplied by asteroids x statistics. **Blind controls**: rank 1 of 99,322 is (139359) 2001 ME1
+  (A2 -2.30 +- 0.24, JPL -2.40; found to be a covertly active comet in SOHO images, arXiv:2601.00060). (141531) 0.22 +- 0.03 (JPL 0.24), (86667) 0.10 (0.13), (86666) -0.21 (-0.21) and
+  Phaethon -0.065 +- 0.011 (-0.063) come out among the first 16: Yarkovsky drifts and an active asteroid recovered without being asked for.
+- `autovet.py` now takes objects and statistic from ranking.csv. Main-belt objects near the top die by leaving out one visit (115334, 80392, 171174, 179344 ...). (5732) depends on the years 1998 to 2001.
+  Survivor (7121): three-component impulse 135 (7.8 sigma in the worst case), but no force (A2 0.3 +- 0.5): its Gaia residuals swing by 5 mas (8 km) in 2016.4 to 2017.0 and are quiet in 2015.
+  Suspect: satellite or very irregular body, not a push. Not followed up. (35353) and (10359) look alike.
+- `hide.py`: a known body is removed from the model and must be found by the blind impulse scan. Hidden Psyche (2.4e19 kg) is pointed to by 40 asteroids above the detection threshold (11 bins),
+  Kalliope (7.8e18) by 2, Eugenia (6e18) by 1, Lutetia (1.6e18) by 1. All 20 bins will double this: an unseen body above about 1e19 kg (1 percent of Ceres) on a belt orbit would not be missed.
+- Stacking residual accelerations on a grid in space: forecast on paper. A bound body moves around the Sun in 4 yr, so the grid must be in orbits, not places. Only flybys wider than the orbit uncertainty
+  (0.2 au) can be stacked, which keep a few percent of the mass information (error about 1.5e18 kg instead of 0.2e18), and 1e5 to 1e6 templates need 7 sigma: the limit is again 1e19 kg. No gain over the scan. Dropped.
+- When all bins are done, `chainC.sh` runs final, rank, autovet, limits, limits2, masses, node data and hide.

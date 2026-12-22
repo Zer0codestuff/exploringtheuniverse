@@ -6,7 +6,7 @@ CEN, D0, PM0, RV0 = (81.28, -69.78), 49.6, (1.858, .385), 262.2; GC = SkyCoord(*
 CL = [(100, 200), (200, 300), (300, 400), (400, 500), (500, 800)]; E = [[4, 6, 9, 14, 30], [240, 300, 400, 600, 1000, 2000], [0, 5, 10, 20, 40, 80, 180]]; SH = tuple(len(e) - 1 for e in E); EFF = .92
 
 # ---------- data
-def tap(q, name, tries=8):
+def tap(q, name, tries=20):
     """asynchronous query of the Gaia archive, kept in cache/"""
     f = CA + name + ".parquet"
     if os.path.exists(f): return pd.read_parquet(f)
@@ -18,13 +18,13 @@ def tap(q, name, tries=8):
                 if time.time() - t0 > 900: raise RuntimeError("slow")
             if p != "COMPLETED": raise RuntimeError(p)
             d = pd.read_csv(io.BytesIO(requests.get(a + "/results/result", timeout=300).content)); assert "source_id" in d; d.to_parquet(f); return d
-        except Exception as e: time.sleep(10 + 10 * k); err = e
+        except Exception as e: time.sleep(min(20 + 20 * k, 180)); err = e
     raise RuntimeError(f"{name}: {err!r}")
 def pull(field):
     """blue stars within 30 deg of the LMC, or of the mirror point (Galactic latitude reversed: same solar motion and halo, no LMC)"""
     c = GC.icrs if field == "lmc" else SkyCoord(l=GC.l, b=-GC.b, frame="galactic").icrs; px = hp.query_disc(8, hp.ang2vec(c.ra.deg, c.dec.deg, lonlat=True), np.radians(30), nest=True); S = 2**35 * 4**9; cut = "and (pmra-1.91)*(pmra-1.91)+(pmdec-0.23)*(pmdec-0.23) > 0.25" if field == "lmc" else ""
     q = lambda p: tap(f"select source_id, ra, dec, parallax, parallax_error, pmra, pmra_error, pmdec, pmdec_error, phot_g_mean_mag, bp_rp, ruwe, ipd_frac_multi_peak, visibility_periods_used from gaiadr4.gaia_source where source_id >= {p*S} and source_id < {(p+1)*S} and bp_rp < 0.03 and phot_g_mean_mag < 19.5 and phot_g_mean_mag > 12.5 and pmra_error < 0.4 and parallax < 4*parallax_error + 0.02 {cut}", f"{field}_{p}")
-    with ThreadPoolExecutor(3) as ex: d = pd.concat(list(ex.map(q, px)), ignore_index=True)
+    with ThreadPoolExecutor(2) as ex: d = pd.concat(list(ex.map(q, px)), ignore_index=True)
     d["field"] = field; return d
 def vec(l, b): l, b = np.radians(l), np.radians(b); return np.c_[np.cos(b) * np.cos(l), np.cos(b) * np.sin(l), np.sin(b)], np.c_[-np.sin(l), np.cos(l), 0 * l], np.c_[-np.sin(b) * np.cos(l), -np.sin(b) * np.sin(l), np.cos(b)]
 n0, e_l, e_b = vec(np.array([GC.l.deg]), np.array([GC.b.deg])); _c = SkyCoord(*CEN, unit="deg", pm_ra_cosdec=PM0[0] * u.mas / u.yr, pm_dec=PM0[1] * u.mas / u.yr).galactic; n0 = n0[0]; VL = RV0 * n0 + K * D0 * (_c.pm_l_cosb.value * e_l[0] + _c.pm_b.value * e_b[0])
@@ -82,4 +82,4 @@ class Fit:
         for k in ns:
             F.append(em(h, T, 4000, k * t / t.sum())[1])
             if F[-1] > min(F) + 6: break
-        F = np.array(F); i = F.argmin(); return ns[i], np.interp(F[i] + 2.71, F[i:], ns[i:len(F)])
+        F = np.array(F); i = F.argmin(); f.gain = F[0] - F[i]; return ns[i], np.interp(F[i] + 2.71, F[i:], ns[i:len(F)])

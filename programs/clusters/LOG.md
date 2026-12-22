@@ -271,3 +271,12 @@ Dark halos: Yasin, Mamon & Vitral 2612.27219 (NGC 6397 with DR3: halo not requir
 - Error inflation measured on the clusters (`src/dmk.py`, bright against faint giants at equal radius): <= 1.15 for NGC 3201, 5272, 4590, 6752, 5904; 1.25 (1.10 to 1.45) NGC 5024; 1.8 (1.5 to 2.05) NGC 7078; 2.1 (1.65 to 2.5) omega Cen: crowding. NGC 7078 and omega Cen are therefore not clean for this test.
 - Suspect for the excess of omega Cen and NGC 6397: light stars lie further out than the giants (mass segregation), or crowding errors. Test: let the stellar mass be stretched freely (prior 0.5 instead of 0.15 in ln size), `jeans18spr.log`.
 - The Gaia archive answers "503 overloaded" since 19:00; the node downloads from the bulk files instead (5 s for NGC 3201).
+
+## Round 3b (20:00): age or birth mass? Stars of dissolved clusters
+Prior work: 2610.30264 (Oct 2026, simulations) predicts that companions survive in streams of low density clusters, from chemical mass-transfer products, and proposes binary counts in streams as a probe; 2611.33658 one CEMP-s binary in GD-1; 2401.02476 one CH star in 300S; 2510.02247 binaries only as jitter in GD-1. No direct companion rate of stream stars found. So the direct test with orbits is new, the idea that streams keep pairs is published as a prediction.
+Data: STREAMFINDER atlas (Ibata+ 2024, 87 streams, 24,540 stars; machine readable table from the journal), 1,043 stars with G0 < 16, 550 with velocities. Epochs from the local all-sky store. Same statistic, thresholds and injections as before.
+GROUPS, fixed before any epoch of these stars was tested:
+- LIGHT: streams without a living parent cluster and not from a dwarf galaxy (Ibata+ Table 1, stellar mass 2e4 Msun or less), old and metal-poor ([Fe/H] < -1.0).
+- HEAVY: streams or tails of living globular clusters (NGC 288, 1261, 1851, 2298, 2808, 5466, 6101, 6397, 7089, 7099, 7492, M5, M92, Gjoll = NGC 3201, Fjorm = M68, Fimbulthul and Fimbulthul-S = omega Cen).
+- DWARF (reported, not used): Orphan, LMS-1, Indus, Jhelum, Kwando, C-12, New-26. Pal 5 is light (birth mass near 5e4) but at 20 kpc.
+PREDICTIONS. If AGE is the cause: LIGHT = HEAVY = 0.16 of the halo field rate (plus field contamination). If BIRTH MASS (or density) is the cause: LIGHT near 1, HEAVY 0.16 plus contamination. Decision statistic: likelihood ratio between rate 1 and 0.16 for LIGHT with the contamination c of the lists, c from the velocities; and the LIGHT/HEAVY ratio, which is free of the selection bias of the atlas against pairs with disturbed proper motions.
