@@ -1,23 +1,19 @@
-import os, sys, glob, numpy as np, matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
+import os, sys, numpy as np, matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
 sys.path[:0] = ["programs/dynamics", "."]
-import cdnraw as C; from gdr4 import fit
+import cdnraw as C, resimg as R; from gdr4 import fit
 b = C.load(510911618569239040); f = fit.linear(b, 2); p, v = f["p"], ("#257de0", "#191919", "#666666"); plt.rcParams.update({"font.size": 10, "axes.edgecolor": "#9c9c9c", "axes.labelcolor": "#191919", "xtick.color": "#666666", "ytick.color": "#666666"})
-fig, ax = plt.subplots(1, 2, figsize=(11, 4.2), gridspec_kw=dict(width_ratios=[1, 1.15]))
-# normal points: remove parallax, position and the 2017.5 motion, then solve a 2D offset per time window
-s, c = np.sin(b.th.values), np.cos(b.th.values); t = b.t.values; w = b.w.values - fit.design(b, 1) @ np.array([p[k] for k in ("ra", "dec", "plx", "pmra", "pmdec")]); r = f["res"]; e = np.hypot(b.s.values, .09)
-ed = np.quantile(t, np.linspace(0, 1, 9)); ed[-1] += 1; T = []
+fig, ax = plt.subplots(1, 3, figsize=(15.5, 4.5), gridspec_kw=dict(width_ratios=[.86, 1, 1.15])); a = ax[0]
+z = R.get(510911618569239040); im = np.where(R.RR < 95, np.nan, z["f"]) / 10 ** (.4 * (25.6874 - 8.905)) * 1e4; cm = plt.get_cmap("Blues").copy(); cm.set_bad("#efefef"); h = a.imshow(im, origin="lower", extent=[-1530, 1530, -1530, 1530], cmap=cm, vmin=0, vmax=np.nanmax(im)); a.set_xlim(480, -480); a.set_ylim(-480, 480)
+a.plot(0, 0, marker="*", ms=13, color=v[1]); g = np.array([p["accra"], p["accdec"]]); g = g / np.hypot(*g); a.annotate("", g * 175, g * 25, arrowprops=dict(arrowstyle="-|>", color=v[1], lw=1.6)); a.text(-60, 60, "HD 7977\n(light subtracted)", color=v[1], ha="left", va="bottom", fontsize=9); a.text(-255, -205, "companion", color=v[1], ha="right", va="top", weight="bold")
+a.text(465, -455, "arrow: direction of the measured pull", color=v[2], fontsize=8.5); a.set_xlabel("RA offset, east left [mas]"); a.set_ylabel("Dec offset [mas]"); a.set_title("The pull points at a faint star", loc="left", color=v[1], weight="bold")
+s, c = np.sin(b.th.values), np.cos(b.th.values); t = b.t.values; r = f["res"]; e = np.hypot(b.s.values, .09); ed = np.quantile(t, np.linspace(0, 1, 9)); ed[-1] += 1; T = []
 for i in range(8):
     k = (t >= ed[i]) & (t < ed[i + 1]); A = np.c_[s[k], c[k]] / e[k, None]; q = np.linalg.lstsq(A, r[k] / e[k], rcond=None)[0]; Cc = np.sqrt(np.diag(np.linalg.inv(A.T @ A))); T.append([t[k].mean(), q[0] + .5 * p["accra"] * t[k].mean() ** 2, Cc[0]])
-T = np.array(T); print(np.round(np.c_[T, (T[:, 1] - .5 * p["accra"] * T[:, 0] ** 2) / T[:, 2]], 2)); x = np.linspace(t.min(), t.max(), 200); a = ax[0]
-a.axhline(0, color="#9c9c9c", lw=1); a.plot(2017.5 + x, .5 * p["accra"] * x ** 2, color=v[0], lw=2); a.errorbar(2017.5 + T[:, 0], T[:, 1], T[:, 2], fmt="o", ms=8, color=v[0], mec="white", mew=1.5, elinewidth=1.5)
-a.text(2020.05, .06, "constant velocity (single star)", color=v[2], ha="right"); a.text(2017.5, -1.05, "acceleration\n$-0.51 \\pm 0.03$ mas/yr²", color=v[1], ha="center")
-a.set_ylabel("RA offset from straight-line motion [mas]"); a.set_title("The star curves on the sky", loc="left", color=v[1], weight="bold"); a.set_ylim(-2.3, .45)
-a = ax[1]; bins = np.logspace(-2.2, 1.2, 60)
-for n, col, lab, lw in (("base2", v[0], "with the 1991 Tycho-2 position", 2.2), ("nt_b2*", v[2], "Gaia epochs only", 1.6)):
-    d = np.concatenate([np.load(z)["dp"] for z in glob.glob(f"data/dynamics/hd7977_{n}.npz")]); h, _ = np.histogram(d, bins, density=False); h = h / h.max(); a.stairs(h, bins, color=col, lw=lw, fill=n == "base2", alpha=.9 if n == "base2" else 1, label=lab)
-a.axvspan(.011, .064, color="#efefef", zorder=0); a.text(.0265, .9, "published before DR4\n0.011 to 0.064 pc", ha="center", va="top", color=v[1], fontsize=9)
-a.plot([.62, .62], [0, 1.05], color=v[1], lw=1, ls="--"); a.text(.57, .72, "DR4 catalogue motion\nread at face value", ha="right", color=v[1], fontsize=9); a.text(1.85, .06, "1.8 pc", color="white", ha="center", weight="bold")
-a.set_xscale("log"); a.set_xlim(.007, 15); a.set_ylim(0, 1.25); a.set_yticks([]); a.set_xticks([.01, .1, 1, 10], ["0.01", "0.1", "1", "10"]); a.set_xlabel("closest distance to the Sun, about 2.8 Myr ago [pc]"); a.set_ylabel("relative probability"); a.legend(frameon=False, loc="upper left", ncols=2, fontsize=9)
-a.set_title("Systemic motion puts the flyby far away", loc="left", color=v[1], weight="bold")
-for a in ax: a.spines[["top", "right"]].set_visible(False)
-fig.tight_layout(); fig.savefig("nodes/hd7977-no-close-flyby/figure1.png", dpi=170, facecolor="white")
+T = np.array(T); x = np.linspace(t.min(), t.max(), 200); a = ax[1]; a.axhline(0, color="#9c9c9c", lw=1); a.plot(2017.5 + x, .5 * p["accra"] * x ** 2, color=v[0], lw=2); a.errorbar(2017.5 + T[:, 0], T[:, 1], T[:, 2], fmt="o", ms=8, color=v[0], mec="white", mew=1.5, elinewidth=1.5)
+a.text(2020.15, .16, "constant velocity (single star)", color=v[2], ha="right"); a.text(2017.5, -1.05, "acceleration\n$-0.51 \\pm 0.03$ mas/yr²", color=v[1], ha="center"); a.set_ylabel("RA offset from straight-line motion [mas]"); a.set_title("The star curves on the sky", loc="left", color=v[1], weight="bold"); a.set_ylim(-2.3, .45)
+a = ax[2]; bins = np.logspace(-2.2, 1.2, 70)
+for n, col, lab, lw in (("notyc", v[0], "companion's position and motion used", 2.2), ("novelty", v[2], "companion's motion ignored", 1.6)): d = np.load(f"data/dynamics/hd7977c_{n}.npz")["d"]; h, _ = np.histogram(d, bins); h = h / h.max(); a.stairs(h, bins, color=col, lw=lw, fill=n == "notyc", alpha=.9 if n == "notyc" else 1, label=lab)
+a.axvspan(.011, .064, color="#efefef", zorder=0); a.text(.0265, .92, "published before DR4\n0.011 to 0.064 pc", ha="center", va="top", color=v[1], fontsize=9); a.plot([.62, .62], [0, 1.05], color=v[1], lw=1, ls="--"); a.text(.57, .5, "DR4 catalogue motion\nread at face value", ha="right", color=v[1], fontsize=9); a.text(2.5, 1.06, "2.5 pc", color=v[0], ha="center", weight="bold")
+a.set_xscale("log"); a.set_xlim(.007, 15); a.set_ylim(0, 1.32); a.set_yticks([]); a.set_xticks([.01, .1, 1, 10], ["0.01", "0.1", "1", "10"]); a.set_xlabel("closest distance to the Sun, about 2.8 Myr ago [pc]"); a.set_ylabel("relative probability"); a.legend(frameon=False, loc="upper left", fontsize=9, borderaxespad=.2); a.set_title("The pair as a whole passed far away", loc="left", color=v[1], weight="bold")
+for a in ax[1:]: a.spines[["top", "right"]].set_visible(False)
+fig.tight_layout(); fig.savefig("nodes/hd7977-no-close-flyby/figure1.png", dpi=150, facecolor="white")

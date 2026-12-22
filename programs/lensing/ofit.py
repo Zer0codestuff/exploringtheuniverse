@@ -9,7 +9,7 @@ R = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from scan import qr, solve, FLOOR
 from refine import lens_vec
 import ephem
-_E = None
+_E = None; GF = .003                                                               # floor of the Gaia G errors, mag (0.0005 for the bright channel A)
 def earth(t, ra, de):
     """Parallax factors (east, north) of the geocentre at Julian years from J2017.5; same sign convention as ephem.factors."""
     global _E
@@ -117,7 +117,7 @@ def prep(v, ph, og, ra, de):
     """v: [t th w s x fw pE pN]; ph: Gaia (t, mag, err); og: OGLE (t, I, err). Errors rescaled later."""
     t, th, w, s, x, fw, pE, pN = v; S, C = np.sin(th), np.cos(th); W = 1 / np.sqrt(s ** 2 * np.maximum(x, 1) + FLOOR ** 2); X = np.array([S, C, fw, t * S, t * C])
     f = lambda m, e, m0: (10 ** (-.4 * (m - m0)), 10 ** (.4 * (m - m0)) / (.921034 * e))
-    to, mo, eo = og[:3]; I0 = np.median(mo) if len(mo) else 18.; fo, wo = f(mo, np.hypot(eo, .003), I0); oE, oN = earth(to, ra, de); tg, mg, eg = ph; G0 = np.median(mg) if len(mg) else 18.; fg, wg = f(mg, np.hypot(eg, .003), G0); tw = tg - np.ceil(np.maximum(tg - 2.56, 0)) + np.ceil(np.maximum(-2.94 - tg, 0)); gE, gN = ephem.factors(tw * ephem.YR + ephem.TREF, ra, de) if len(tg) else (tg, tg)   # whole-year wrap for shifted light curves
+    to, mo, eo = og[:3]; I0 = np.median(mo) if len(mo) else 18.; fo, wo = f(mo, np.hypot(eo, .003), I0); oE, oN = earth(to, ra, de); tg, mg, eg = ph; G0 = np.median(mg) if len(mg) else 18.; fg, wg = f(mg, np.hypot(eg, GF), G0); tw = tg - np.ceil(np.maximum(tg - 2.56, 0)) + np.ceil(np.maximum(-2.94 - tg, 0)); gE, gN = ephem.factors(tw * ephem.YR + ephem.TREF, ra, de) if len(tg) else (tg, tg)   # whole-year wrap for shifted light curves
     ko = np.zeros(len(to), np.int64)
     if len(og) > 3 and og[3]:
         for j, (a, b, c) in enumerate(og[3]): e = earth(a, ra, de); to = np.r_[to, a]; fo = np.r_[fo, b]; wo = np.r_[wo, 1 / c]; oE = np.r_[oE, e[0]]; oN = np.r_[oN, e[1]]; ko = np.r_[ko, np.full(len(a), j + 1, np.int64)]

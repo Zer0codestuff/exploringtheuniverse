@@ -1,12 +1,12 @@
 """Nested sampling posterior (multi-modal safe) of one event under a blend mode: nest.py ev|source_id mode [nlive]. Replaces mc.py, whose walkers do not mix between the u0 > 0 and u0 < 0 solutions.
-Flat priors: t0 within 0.25 yr and ln tE within 1 of the best fit, u0 in +-2, piE_E and piE_N in +-1. theta_E (flat, positive) and the blend offset (normal prior, 200 mas) are marginalised analytically, fluxes and the five astrometric terms profiled. Errors scaled to reduced chi2 >= 1, visit noise at its best value."""
+Flat priors: t0 within 0.25 yr and ln tE within 1 of the best fit, u0 in +-2 (+-5 when the best fit has |u0| > 1.2), piE_E and piE_N in +-1. theta_E (flat, positive) and the blend offset (normal prior, 200 mas) are marginalised analytically, fluxes and the five astrometric terms profiled. Errors scaled to reduced chi2 >= 1, visit noise at its best value."""
 import sys, os, numpy as np, pandas as pd
 R = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); sys.path[:0] = [R, R + "/programs/allsky", R + "/programs/lensing"]
 import mc, ofit
 def sample(ev, mode, nlive=500, seed=1):
     import dynesty; from scipy.stats import truncnorm
-    D, S, m = mc.setup(ev); b = ofit.fit(D, S, 1, m, mode=0.); sc = [max(1, np.sqrt(b[c] / max(b[n] - k, 1))) if b[n] else 1. for c, n, k in (("co", "nO", 7), ("cg", "nG", 2), ("ca", "nA", 8))]; p = ofit.fit(D, S + [b["q"]], 1, m, mode=mode); A = mc.arrays(D, m, sc); N = len(A[4][0]) + len(A[5][0]) + len(A[3]); q0 = p["q"]
-    def pt(u): return np.array([q0[0] + .5 * (u[0] - .5), q0[1] + 2 * (u[1] - .5), 4 * (u[2] - .5), 2 * u[3] - 1, 2 * u[4] - 1])
+    D, S, m = mc.setup(ev); b = ofit.fit(D, S, 1, m, mode=0.); sc = [max(1, np.sqrt(b[c] / max(b[n] - k, 1))) if b[n] else 1. for c, n, k in (("co", "nO", 7), ("cg", "nG", 2), ("ca", "nA", 8))]; p = ofit.fit(D, S + [b["q"]], 1, m, mode=mode); A = mc.arrays(D, m, sc); N = len(A[4][0]) + len(A[5][0]) + len(A[3]); q0 = p["q"]; UM = 2. if abs(q0[2]) < 1.2 else 5.                 # prior half width of u0, wider for weak events
+    def pt(u): return np.array([q0[0] + .5 * (u[0] - .5), q0[1] + 2 * (u[1] - .5), 2 * UM * (u[2] - .5), 2 * u[3] - 1, 2 * u[4] - 1])
     def ll(x):
         q = np.array([x[0], x[1], x[2], np.arctan2(x[3], x[4]), np.log(max(np.hypot(x[3], x[4]), 1e-4))]); r = np.empty(N); vm = np.zeros(4); vm[2] = mode; f = ofit.res(q, *A, 1., r, vm); c = (r * r).sum(); return (-.5 * c + vm[3], np.array([f[4], f[5], f[0] / (f[0] + f[1]), f[2] / (f[2] + f[3] + 1e-30), vm[0], vm[1]])) if np.isfinite(c) else (-1e10, np.zeros(6))
     s = dynesty.NestedSampler(ll, pt, 5, nlive=nlive, sample="rwalk", walks=40, bound="multi", blob=True, rstate=np.random.default_rng(seed)); s.run_nested(dlogz=.1, print_progress=False); r = s.results; g = np.random.default_rng(seed); w = np.exp(r.logwt - r.logz[-1]); i = g.choice(len(w), 20000, p=w / w.sum()); X = r.samples[i]; B = r.blob[i]

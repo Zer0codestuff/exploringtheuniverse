@@ -1,0 +1,2 @@
+star,windows,chi2_single,chi2_pair,gain_per_window,best_pair_mas,q_value,twin_separation_mas,injected_at_mas,gain_injected_twin,gain_injected_10pct,gain_injected_3pct,residual_image_limit_dG_60-150_mas,residual_image_limit_dG_150-300_mas,residual_image_limit_dG_300-600_mas,residual_image_limit_dG_600-1000_mas
+HD 9986,389,3088.0,3048.0,0.1,29.7,1.0,208,221,2264.1,87.0,6.1,5.4 mag (rank 6/25),6.8 mag (rank 5/25),8.3 mag (rank 8/25),8.2 mag (rank 5/25)

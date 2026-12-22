@@ -1,0 +1,10 @@
+"""Image elongation test for faint hosts: ipd_gof_harmonic_amplitude (image shape against scan angle) and ipd_frac_multi_peak of the detections, all single 25 pc M dwarfs, and known pairs at 40 to 130 mas."""
+import sys; sys.path.insert(0, '.'); from gdr4.tap import tap; import pandas as pd, numpy as np
+O = 'programs/planets/out/'; d = pd.read_parquet(O + 'occ_det.parquet').set_index('sid'); b = pd.read_parquet(O + 'b25k.parquet').drop_duplicates('sid').set_index('sid'); q = b[(b.C > 2.3) & (b.lfap > -2) & (b.G > 11.5) & (b.rms1 < 2.2 * b.se)]; ids = list(d.index) + list(q.index); L = []
+for k in range(0, len(ids), 400): L.append(tap(f"select source_id,ipd_gof_harmonic_amplitude as ha,ipd_frac_multi_peak as mp,ipd_gof_harmonic_phase as hp,phot_g_mean_mag as g,bp_rp from gaiadr4.gaia_source where source_id in ({','.join(map(str, ids[k:k + 400]))})"))
+x = pd.concat(L).drop_duplicates('source_id').set_index('source_id').astype(float); x.to_parquet(O + 'hamp.parquet'); s = x.loc[[i for i in q.index if i in x.index]]
+t = pd.read_parquet('data/planets/pairs/gaia_dr4_pairs_c85a558/catalogue/gaia_pairs_control.parquet', columns=['source_id', 'g', 'bp_rp', 'rho', 'dG', 'cls', 'hamp', 'mp', 'parallax']); t = t[(t.cls == 'pair') & (t.g > 11.5)]
+print('single M dwarfs G 11.5 to 16:', len(s), 'amplitude pct 5/50/95/99:', s.ha.quantile([.05, .5, .95, .99]).round(3).tolist())
+for lo, hi in ((40, 60), (60, 90), (90, 130)): y = t[t.rho.between(lo, hi) & (t.dG < .7)]; print(f'random-sample pairs {lo}-{hi} mas, dG < 0.7:', len(y), 'pct 1/5/50:', y.hamp.quantile([.01, .05, .5]).round(3).tolist(), 'below the singles 95%:', round((y.hamp < s.ha.quantile(.95)).mean(), 3))
+for i, r in d.sort_values('M').iterrows():
+    if i in x.index: M = r.M; sep = ((2 * M) * (r.P / 365.25) ** 2) ** (1 / 3) * r.plx; near = s[(s.g - r.G).abs() < .8]; print('%-11s G %.1f M %.2f m %.1f MJ twin sep %3.0f mas  amplitude %.3f (rank %d/%d)  multipeak %d' % (r.gj, r.G, M, r.m / 317.83, sep, x.ha[i], (near.ha > x.ha[i]).sum() + 1, len(near) + 1, x.mp[i]))

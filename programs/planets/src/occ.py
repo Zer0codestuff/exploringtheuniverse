@@ -5,14 +5,16 @@ MJE = 317.83
 def host(b):
     """M dwarfs whose residuals after the best orbit are clean: usable for planet search"""
     k = (b.C > 1.7) & (b.M < .66) & (b.M > .075) & (b.plx > 40) & (b.G < 16) & (b.n >= 22); return b[k], b[k & (b.rms1 < 2.2 * b.se)]
+def sacc(st, i):
+    t, th = st.b.t.values, st.b.th.values; ex = np.column_stack([t ** 2 * np.sin(th), t ** 2 * np.cos(th)]); x2 = Star.__new__(Star); x2.__dict__.update(st.__dict__); x2.X = np.column_stack([st.X, ex]); x2.prior = np.r_[st.prior, np.zeros(2)]; x2.np = st.np + 2; return x2.pg()[1][0].max()
 def one(a):
     s, r, b, nk = a; rng = np.random.default_rng(int(s) % 2 ** 31 + 7); o = []; b = b.reset_index(drop=True)
     for _ in range(nk):
-        P = np.exp(rng.uniform(np.log(50), np.log(1e4))); m = np.exp(rng.uniform(np.log(.1), np.log(13))); e = min(rng.beta(.87, 3.03), .85); inc = np.arccos(rng.uniform(-1, 1)); mu = m * 9.546e-4; aa = mu / (r.mass + mu) * ((r.mass + mu) * (P / 365.25) ** 2) ** (1 / 3) * r.plx
+        P = np.exp(rng.uniform(np.log(50), np.log(2e4))); m = np.exp(rng.uniform(np.log(.1), np.log(13))); e = min(rng.beta(.87, 3.03), .85); inc = np.arccos(rng.uniform(-1, 1)); mu = m * 9.546e-4; aa = mu / (r.mass + mu) * ((r.mass + mu) * (P / 365.25) ** 2) ** (1 / 3) * r.plx
         q = b.copy(); q['w'] = b.w + orb(b, P, e, aa, inc, *rng.uniform(0, 2 * np.pi, 2), rng.uniform())
         try:
-            st = star(s, q, r); _, S, c0 = st.pg(); i = S[0].argmax(); x = (s, r.G, r.C, r.plx, r.mass, st.n, P, m, e, aa, S[0, i], np.nan, np.nan, np.nan)
-            if S[0, i] > 15: f = st.orbit(365.25 / F[i]); x = x[:11] + (f['P'], mass(f['a'], f['plx'], f['P'], r.mass) / ME / MJE, 1e3 * np.sqrt((f['r'] ** 2).mean()))
+            st = star(s, q, r); _, S, c0 = st.pg(); i = S[0].argmax(); x = (s, r.G, r.C, r.plx, r.mass, st.n, P, m, e, aa, S[0, i], np.nan, np.nan, np.nan, np.nan, np.nan)
+            if S[0, i] > 15: f = st.orbit(365.25 / F[i]); x = x[:11] + (f['P'], mass(f['a'], f['plx'], f['P'], r.mass) / ME / MJE, 1e3 * np.sqrt((f['r'] ** 2).mean()), f['e'], sacc(st, i))
             o.append(x)
         except Exception: pass
     return o
@@ -22,4 +24,4 @@ if __name__ == '__main__':
     with Pool(int(os.environ.get('NP', 3))) as p:
         for i, l in enumerate(p.imap_unordered(one, G, chunksize=4)):
             R += l
-            if i % 400 == 0 or i == len(G) - 1: pd.DataFrame(R, columns='sid G C plx M n P m e a S Pf mf rms'.split()).to_parquet(O + 'occ_inj.parquet'); print(i, len(R), flush=True)
+            if i % 400 == 0 or i == len(G) - 1: pd.DataFrame(R, columns='sid G C plx M n P m e a S Pf mf rms ef Sacc'.split()).to_parquet(O + 'occ_inj2.parquet'); print(i, len(R), flush=True)

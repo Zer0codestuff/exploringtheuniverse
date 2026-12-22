@@ -2,8 +2,8 @@
   "parent_ids": [
     "2a1283d1-0b15-488a-84bf-0670285be93c"
   ],
-  "title": "HD 9986 b: a Jupiter-mass planet at 4.2 au around a solar twin, rejected in 2021 as stellar activity, is confirmed by Gaia DR4 epochs",
-  "summary": "The California Legacy Survey found an 8.5-year velocity signal in the solar twin HD 9986 (25.4 pc) and classed it as a false positive caused by stellar activity. Raw Gaia DR4 epochs show the star moving on the sky by the amount that velocity orbit predicts. With the orbit fixed by velocities and only its orientation free, chi2 falls from 78.5 to 48.8; the same orbit fitted to 226 matched control stars never does as well and makes the typical fit worse. Joint fit: 1.07 +/- 0.09 Jupiter masses, 4.20 +/- 0.07 au, eccentricity 0.17 +/- 0.04. Gaia covers 65% of one orbit, so the period rests on the velocities.",
+  "title": "HD 9986: Gaia DR4 epochs support a Jupiter-mass planet at 4.2 au around a solar twin, a signal rejected in 2021 as stellar activity",
+  "summary": "The California Legacy Survey found an 8.5-year velocity signal in the solar twin HD 9986 (25.4 pc) and rejected it as stellar activity. Raw Gaia DR4 epochs show the star moving by the amount that orbit predicts: with the velocity orbit fixed, chi2 falls from 78.5 to 48.8, and none of 226 control stars reaches that gain. Gaia epoch images exclude a luminous binary. Joint fit: 1.07 +/- 0.08 Jupiter masses, 4.20 +/- 0.07 au, e = 0.17. Gaia covers 65% of one orbit and cannot test the phase: about 40% of wrong phases fit as well.",
   "tag_ids": [
     "9ce0e8f0-3d9f-4676-ae9c-bf19519b7cdb"
   ]

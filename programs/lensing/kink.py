@@ -1,0 +1,13 @@
+"""One star: visit-level comparison of a velocity kink (5p + dv after t0), a position step, jerk, 4th and 5th order polynomials, Kepler, two field-of-view split, and a plot. kink.py source_id file"""
+import sys, os, numpy as np, pandas as pd
+R = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); sys.path[:0] = [R, R + "/programs/allsky", R + "/programs/lensing"]
+import store, chan_a, chan_b, ofit, refine, scan, lc
+sid, nm = int(sys.argv[1]), sys.argv[2]; d, s = store.load(nm); i = int(np.where(s.source_id.values == sid)[0][0]); v, bad = chan_a.star(d, i); print(s.iloc[i].to_dict()); V = ofit.visits(v, 0.); t, th, w, e, _, fw = V[:6]; S, C = np.sin(th), np.cos(th); X = np.array([S, C, fw, t * S, t * C]); f = lambda E: tuple(np.round(chan_b.vlike(np.vstack([X] + E), w, e), 2))
+print("5p", f([]), "acc", f([t ** 2 * S, t ** 2 * C]), "jerk", f([t ** k * z for k in (2, 3) for z in (S, C)]), "4th", f([t ** k * z for k in (2, 3, 4) for z in (S, C)]), "5th", f([t ** k * z for k in (2, 3, 4, 5) for z in (S, C)]), "harm", f([np.cos(2 * th), np.sin(2 * th), np.cos(3 * th), np.sin(3 * th)]), "acc+harm", f([t ** 2 * S, t ** 2 * C, np.cos(2 * th), np.sin(2 * th)]))
+T = np.linspace(t[0] + .1, t[-1] - .1, 220); K = [(*f([np.maximum(t - a, 0) * S, np.maximum(t - a, 0) * C]), a) for a in T]; J = [(*f([(t > a) * S, (t > a) * C]), a) for a in T]; B = [(*f([(t > a) * S, (t > a) * C, np.maximum(t - a, 0) * S, np.maximum(t - a, 0) * C]), a) for a in T]; print("kink", min(K), "step", min(J), "both", min(B))
+W = 1 / np.sqrt(v[3] ** 2 * np.maximum(v[4], 1.) + scan.FLOOR ** 2); ck, k, _, _ = refine.kepler(v[0], np.sin(v[1]), np.cos(v[1]), v[5], v[2], W, np.ones((1, len(v[0])), np.bool_), 5., 0.); Q = np.empty((9, len(t))); refine.kep_cols(t, S, C, len(t), k[0], k[1], k[2], Q); print("kepler", f(list(Q[5:])), k, "chi2", ck, len(v[0]))
+a = min(K)[2]; Xk = np.vstack([X, np.maximum(t - a, 0) * S, np.maximum(t - a, 0) * C]); g = 1 / np.sqrt(e ** 2 + min(K)[1] ** 2); p, *_ = np.linalg.lstsq((Xk * g).T, w * g, rcond=None); cv = np.linalg.inv((Xk * g) @ (Xk * g).T); print("kink fit", np.round(p, 3), "+-", np.round(np.sqrt(np.diag(cv)), 3))
+import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
+p5, *_ = np.linalg.lstsq((X * g).T, w * g, rcond=None); fig, ax = plt.subplots(3, 1, figsize=(11, 9), sharex=True); ax[0].errorbar(t, w - p5 @ X, 1 / g, fmt="k."); ax[0].plot(t, p @ Xk - p5 @ X, "r+"); ax[1].errorbar(t, w - p @ Xk, 1 / g, fmt="k."); z = lc.get([sid]).get(sid)
+if z is not None: ax[2].plot(z[0], z[1], "k."); ax[2].invert_yaxis()
+ax[0].set_title(f"{sid}: residual to 5p, kink (red)"); plt.tight_layout(); plt.savefig(f"{R}/data/lensing/plots/kink_{sid}.png", dpi=70)

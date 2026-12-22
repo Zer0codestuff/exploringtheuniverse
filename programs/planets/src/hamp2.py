@@ -1,0 +1,13 @@
+"""Own image-elongation amplitude from epoch image-fit quality: ln(chi per transit) = c + A cos 2(th - phi) + field offsets; A for every 25 pc star; validated on known pairs and on DR4's own amplitude."""
+import sys; sys.path.insert(0, 'programs/planets/src'); import pandas as pd, numpy as np
+O = 'programs/planets/out/'; t = pd.concat([pd.read_parquet(O + f, columns=['sid', 'tid', 't', 'th', 'chi', 'fov', 'wc']) for f in ('tr25f.parquet', 'tr25m.parquet')]).drop_duplicates(['sid', 'tid']); t = t[np.isfinite(t.chi) & (t.chi > 0)]; R = []
+for s, g in t.groupby('sid'):
+    if len(g) < 22: continue
+    X = np.column_stack([np.cos(2 * g.th), np.sin(2 * g.th), g.fov == g.fov.min(), g.fov != g.fov.min()]).astype(float); y = np.log(g.chi.values); p, *_ = np.linalg.lstsq(X, y, rcond=None); r = y - X @ p; e = 1.4826 * np.median(abs(r)); C = np.linalg.pinv(X.T @ X); R.append((s, len(g), np.hypot(*p[:2]), np.hypot(*p[:2]) / (e * np.sqrt((C[0, 0] + C[1, 1]) / 2) + 1e-9), np.median(g.chi)))
+R = pd.DataFrame(R, columns='sid n A sig med'.split()).set_index('sid'); R.to_parquet(O + 'hamp2.parquet')
+x = pd.read_parquet(O + 'hamp.parquet'); j = R.join(x, how='inner'); k = j.ha.notna(); print('Spearman of A with DR4 amplitude', round(j.A[k].corr(j.ha[k], method='spearman'), 2), 'n', k.sum())
+P = pd.concat([pd.read_parquet('data/planets/pairs/gaia_dr4_pairs_c85a558/catalogue/' + f, columns=['source_id', 'g', 'bp_rp', 'rho', 'dG', 'cls']) for f in ('gaia_pairs.parquet', 'gaia_pairs_control.parquet')]).drop_duplicates('source_id').set_index('source_id'); P = P[(P.cls == 'pair') & (P.dG < 1)]; q = R.join(P, how='inner'); b = pd.read_parquet(O + 'b25k.parquet').drop_duplicates('sid').set_index('sid'); q = q[q.bp_rp > 1.7]
+S = R.join(b[(b.C > 1.9) & (b.lfap > -2) & (b.rms1 < 2.2 * b.se)][['G', 'C', 'M', 'se']], how='inner'); print('singles', len(S), 'A pct 50/95/99', S.A.quantile([.5, .95, .99]).round(3).tolist(), 'late singles', S.A[S.M < .2].quantile([.5, .95, .99]).round(3).tolist()); print('known red pairs dG < 1:', len(q), 'A min/5/50', q.A.quantile([0, .05, .5]).round(3).tolist(), 'below singles 99%:', (q.A < S.A.quantile(.99)).mean().round(3)); print(q.sort_values('A')[['g', 'rho', 'dG', 'A', 'sig']].head(6).round(2))
+d = pd.read_parquet(O + 'occ_det.parquet').set_index('sid')
+for i, r in d.sort_values('M').iterrows():
+    if i in R.index: n = S[(S.G - r.G).abs() < .8]; print('%-11s G %.1f M %.2f m %5.1f MJ P %5.0f  A %.3f sig %.1f rank %d/%d  med chi %.2f (singles %.2f)' % (r.gj, r.G, r.M, r.m / 317.83, r.P, R.A[i], R.sig[i], (n.A > R.A[i]).sum() + 1, len(n) + 1, R.med[i], n.med.median()))

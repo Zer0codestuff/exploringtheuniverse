@@ -1,0 +1,2 @@
+star,windows,chi2_single,chi2_pair,gain_per_window,best_pair_mas,q_value,twin_separation_mas,injected_at_mas,gain_injected_twin,gain_injected_10pct,gain_injected_3pct,residual_image_limit_dG_60-150_mas,residual_image_limit_dG_150-300_mas,residual_image_limit_dG_300-600_mas,residual_image_limit_dG_600-1000_mas
+GJ 371,400,3720.0,3687.0,0.08,8.2,1.0,58,58,90.9,5.9,0.6,5.5 mag (rank 1/25),7.0 mag (rank 15/25),8.2 mag (rank 4/25),8.1 mag (rank 5/25)

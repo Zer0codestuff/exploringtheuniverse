@@ -1,7 +1,7 @@
 """Export self-contained node data and figures: mknode.py outdir tag [tag...]"""
 import sys, json, os; sys.path.insert(0, 'programs/planets/src'); from final import *
 import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
-NAME = dict(hd9986='HD 9986', gj371='GJ 371', gj362='GJ 362', gj10840='GJ 10840')
+NAME = dict(hd9986='HD 9986', gj371='HD 85488 (GJ 371)', gj362='GJ 362', gj10840='GJ 10840')
 def export(tag, out):
     st, v, M, P0, J, nov = make(tag); b = st.b; k = st.X.shape[1]; d = pd.DataFrame(dict(transit_id=b.tid.astype('int64'), t=b.t, scan_angle=b.th, parallax_factor=b.fw, w=st.y0, sigma=st.e0, fov=b.fov))
     for i in range(5, k): d[f'nuis{i - 4}'] = st.X[:, i]
@@ -29,7 +29,7 @@ def fold(tag, out, fn, nb=8):
             B = np.column_stack([np.sin(b0.th.values[w]), np.cos(b0.th.values[w])]); r0 = res[w] - J.model(q, True)[0][w]; o, C, _, _ = solve(B, r0, st.e0[w]); er = 1e3 * np.sqrt(C[i, i]); x0 = ph[w].mean()
             if er < 90: a.errorbar(x0, np.interp(x0, F, c) + 1e3 * o[i], er, fmt='o', color='k', ms=4, lw=1)
         a.set_xlabel('Orbital phase (P = %.1f d)' % (P * 365.25)); a.set_ylabel(lab); a.axhline(0, color='.8', lw=.8, zorder=0)
-    a = ax[2]; ra, rr = J.parts(q); mv = J.model(q, True)[1]; J.v = pd.DataFrame(dict(t=T, rv=0., e=1., ins='x')); c = J.model(q, True)[1]; J.v = keep; a.plot(F, c, color=C1, lw=1.6); a.errorbar(np.mod(v.t.values / P, 1), mv + rr, np.hypot(v.e.values, 3.5), fmt='o', color='k', ms=4, lw=.8, label='HIRES 2008 to 2014'); a.legend(frameon=False, fontsize=8); a.set_xlabel('Orbital phase'); a.set_ylabel('Radial velocity (m/s)')
+    a = ax[2]; ra, rr = J.parts(q); mv = J.model(q, True)[1]; J.v = pd.DataFrame(dict(t=T, rv=0., e=1., ins='x')); c = J.model(q, True)[1]; J.v = keep; a.plot(F, c, color=C1, lw=1.6); a.errorbar(np.mod(v.t.values / P, 1), mv + rr, np.hypot(v.e.values, 3.5), fmt='o', color='k', ms=4, lw=.8, label='HIRES 2008 to 2021'); a.legend(frameon=False, fontsize=8); a.set_xlabel('Orbital phase'); a.set_ylabel('Radial velocity (m/s)')
     for a in ax: a.spines[['top', 'right']].set_visible(False)
     f.suptitle(f'{NAME[tag]}: star motion with parallax and proper motion removed, and velocities', fontsize=10.5); f.tight_layout(); f.savefig(f'{out}/{fn}.png', dpi=150)
 def fig(tag, out, nb, fn):
@@ -43,7 +43,7 @@ def fig(tag, out, nb, fn):
     if not nov:
         a = ax[2]; jv = {}; 
         J.solve(np.exp(q[0]), 6); Tr = np.linspace(v.t.min() - .3, v.t.max() + .3, 1500); keep = J.v; mv = J.model(q, True)[1]; ra, rr = J.parts(q); J.v = pd.DataFrame(dict(t=Tr, rv=0., e=1., ins='x')); c = J.model(q, True)[1]; J.v = keep; a.plot(2017.5 + Tr, c, color=C1, lw=1.2)
-        for i, (ins, mk_) in enumerate(zip(sorted(v.ins.unique()), 'osD^v')): k = (v.ins == ins).values; a.errorbar(2017.5 + v.t[k], (mv + rr)[k], np.hypot(v.e[k], J.jv[ins]), fmt=mk_, ms=3.5, lw=.7, color=['k', C2, '#7a9e3a', '#8a63a8', '#d29a2f'][i], label={'CLSj': 'HIRES (new)', 'CLSk': 'HIRES (old)', 'HIRES': 'HIRES', 'CARM': 'CARMENES'}.get(ins, 'HARPS ' + ('post' if 'post' in ins else 'pre')))
+        for i, (ins, mk_) in enumerate(zip(sorted(v.ins.unique()), 'osD^v')): k = (v.ins == ins).values; a.errorbar(2017.5 + v.t[k], (mv + rr)[k], np.hypot(v.e[k], J.jv[ins]), fmt=mk_, ms=3.5, lw=.7, color=['k', C2, '#7a9e3a', '#8a63a8', '#d29a2f'][i], label={'CLSj': 'HIRES (new)', 'CLSk': 'HIRES (old)', 'HIRES': 'HIRES', 'CARM': 'CARMENES', 'TKj': 'HIRES', 'TKk': 'HIRES (old)'}.get(ins, 'HARPS ' + ('post' if 'post' in ins else 'pre')))
         a.set_xlabel('Year'); a.set_ylabel('Radial velocity (m/s)'); a.legend(frameon=False, fontsize=7.5)
     for a in ax: a.spines[['top', 'right']].set_visible(False)
     f.suptitle(f'{NAME[tag]}: star motion with parallax and proper motion removed' + ('' if nov else ', and velocities'), fontsize=10.5); f.tight_layout(); f.savefig(f'{out}/{fn}.png', dpi=150)
