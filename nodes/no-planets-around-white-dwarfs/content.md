@@ -53,6 +53,7 @@ This is what engulfment predicts: a red giant clears its inner few au, and survi
 
 ## Limits
 
+- **Sample.** White dwarfs were chosen by position in the colour-magnitude diagram and brightness, not by RUWE or number of matched transits, which DR4 leaves empty for stars it has already solved as binaries. Such stars entered as often as others: 23 of 44 (52%) against 490 of 961 (51%) for G below 16 within 62 pc. The sample is incomplete, but not against stars with companions.
 - We cannot exclude a small planet hidden below our threshold in any of these stars. We show that the published signals have other explanations.
 - **EGGR 199 can be settled with one spectrum.** The lines should be shifted by about -135 km/s, the velocity above plus roughly 25 km/s of gravitational redshift. We found no published value.
 - Occurrence limits assume masses spread evenly in the logarithm, 0.6 solar masses per star, and randomly oriented orbits.

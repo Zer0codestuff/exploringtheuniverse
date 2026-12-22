@@ -347,3 +347,17 @@ Goal: planets at the astrometric noise floor from raw Gaia DR4 epochs. Newest en
   Cause: gaia_source gives stars that DR4 solved as binaries astrometric_matched_transits = 0 (and no RUWE); my written cut "at least 30 transits" removed every one of them (170,596 of 1.46 M in the pool). All halo, thick and thin groups were
   affected. Repair `src/halonull.py`: 458 halo stars that pass the same cuts, plus 340 thick and 265 thin ones drawn with the local odds around each control (transits judged from phot_g_n_obs/9 >= 30). ebsel/ebcsel are fine (17 to 18% null RUWE).
   The class mpoor is not repaired and is left out of the rates. LESSON for everyone: never cut on ruwe or astrometric_matched_transits in DR4 without allowing null/0.
+
+### FROZEN STATISTIC FOR THE HALO TEST (written before the repaired counts were looked at)
+- Honesty note: the FIRST-PASS counts (biased sample, DR4-solved binaries missing) had been seen: halo 0 below 13 M_J, 7 at 13 to 30, 12 at 30 to 80; thick 0/1/10; thin 0/1/5. The repaired counts have not been seen. The rules below use nothing from them.
+- Companion: written cuts (S > 22, S_acc > 15, visit null < 1e-3), fitted P 100 to 2500 d, dark-companion mass. LOW = 5 to 25 M_J, HIGH = 25 to 80 M_J. Boundary 25 M_J = the host-metallicity jump of DPAC 2612.06171 (23 to 28 M_J), not tuned.
+- Rate of a population = (count + Gamma(1/2) prior) / (stars searched x completeness). Completeness = share of isotropic injections (uniform in ln m, ln P, e from Beta 0.87, 3.03) in the same mass and period box detected by the same cuts, in the same stars.
+- Twin guard: count only stars with a colour-magnitude offset dM > -0.35 mag (equal twins sit at -0.75), and multiply the denominator by the share of undetected (S < 15) stars of that population that pass it. Raw counts are always given beside it.
+- Primary number: Q = [halo/thin](LOW) / [halo/thin](HIGH), posterior by sampling. "Planets need metals, brown dwarfs do not" predicts Q well below 1. Report median, 68% and 95%, and P(Q < 1). Control: the same with thick in place of halo.
+- Populations: halo (all), of which GSE (|Lz| < 500, ecc > 0.8, not richer than -0.6), retrograde, Helmi, halo in situ; thick; thin. The accreted census (GSE + retrograde + Helmi) is reported on its own: counts, completeness, rate or 95% limit for 1 to 13, 5 to 25, 25 to 80 M_J.
+- Secondary: pooled over populations, rates in [Fe/H] bins < -1.5, -1.5 to -1, -1 to -0.5, > -0.5.
+- After the counts: vet every companion below 80 M_J one by one (scan-angle test S_sa, both telescopes, residual images, epoch velocities); removals are listed with the reason and the numbers are given before and after.
+- NULL-RUWE AUDIT of the finished nodes (coordinator request): no rate changes. (1) giants-around-smallest-stars: no cut on ruwe/matched transits. DR4-solved stars are searched less often (40% against 88%), because 2/3 of the missing ones lack a
+  BP-RP colour or 22 clean transits (epochs flagged as blended pairs; the 345 missing red stars with colour were rebuilt: none has 22 transits); 42 of 43 DPAC planet candidates in the volume were searched. (2) no-planets-around-white-dwarfs:
+  52% of DR4-solved and 51% of other white dwarfs were in the sample: unbiased. (3) twins node: ultracool and FGK samples come from pre-DR4 catalogues; FGK coverage 77 against 95% at M_G 5 to 6 (EDR3 quality of binaries), no DPAC planet
+  candidate lost inside the limits. One paragraph on this added to each content.md. ebsel/ebcsel fine.

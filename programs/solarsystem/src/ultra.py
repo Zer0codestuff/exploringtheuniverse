@@ -2,10 +2,15 @@
 import sys; sys.path.insert(0,'programs/solarsystem/src')
 import masses as M, numpy as np, pandas as pd, ephem as E, os
 from fm import refmass
-from encspec import SPEC
+from encspec import SPEC as SPEC1
+SPEC=sorted(set(SPEC1)|({235,282,332,767,1428} if os.path.isdir('data/solarsystem/massf2') else set()))
 G=6.6743e-20; f=E.AU**3/86400**2/E.K
 def data():
-    Tf=M.load('data/solarsystem/massf/'); s={int(t[0]) for t in Tf}; Tm=[t for t in M.load() if int(t[0]) not in s]; T=Tf+Tm; k=[not M.quadbad(t) for t in T]; print('targets dropped for under-resolved flybys',len(k)-sum(k)); return [t for t,q in zip(T,k) if q]
+    # forced fits of the second set (all special bodies) replace the first set, which replaces the general bins
+    T=[]; s=set()
+    for d in ('data/solarsystem/massf2/','data/solarsystem/massf/','data/solarsystem/mass/'):
+        a=[t for t in M.load(d) if int(t[0]) not in s] if os.path.isdir(d) else []; T+=a; s|={int(t[0]) for t in a}
+    k=[not M.quadbad(t) for t in T]; print('targets dropped for under-resolved flybys',len(k)-sum(k)); return [t for t,q in zip(T,k) if q]
 def main():
     T=data(); ref=refmass(); F=M.info(T); keep=sorted(a for a,v in F.items() if v[0]<1. or a in SPEC); ix={a:i for i,a in enumerate(keep)}; print(len(T),'targets',len(keep),'bodies solved')
     # weak prior: 300 percent of the reference mass for ordinary bodies, 100 times for the special ones (free)

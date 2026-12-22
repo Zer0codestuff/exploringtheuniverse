@@ -121,6 +121,17 @@ def raw(only=None):
     d = pd.DataFrame(R, columns=["body", "target", "m", "e", "mt", "et"]); claim = {33: (6.20, .74), 675: (12.0, 2.4), 152: (5.43, 1.24), 1686: (6.76, 3.18)}
     for b, g in d.groupby("body"): w = 1 / g.e**2; m, e = (w * g.m).sum() / w.sum(), w.sum()**-.5; e *= max(1., np.sqrt((w * (g.m - m)**2).sum() / max(1, len(g) - 1))); print("%s from %d raw refits: %.2f +- %.2f e18 kg (published %.2f): published value off by %.1f sigma" % (NAME[b], len(g), m, e, claim[b][0], (claim[b][0] - m) / e))
     d.to_csv(K + "raw_check.csv", index=False)
+def table():
+    """solve the shipped normal equations (all test asteroids, one row and column per attracting asteroid, unit: change relative to GMref)"""
+    z = np.load(H + "mass_equations.npz"); n = z["num"]; N = z["N"] + np.diag(1 / z["prior"]**2); d = 1 / np.sqrt(np.diag(N)); C = np.linalg.inv(N * np.outer(d, d)) * np.outer(d, d); x = C @ z["b"]; m = z["GMref"] * (1 + x) / G / 1e18; e = z["GMref"] * np.sqrt(np.diag(C)) / G / 1e18
+    vol = np.pi / 6 * (z["D"] * 1e3)**3; rho = m * 1e15 / vol; er = np.hypot(e * 1e15 / vol, 3 * z["eD"] / z["D"] * rho); c = pd.read_csv(H + "claims.csv").set_index("num"); print("Solved %d masses from %d test asteroids" % (len(n), z["targets"])); hi = 0; ok = 0
+    for a in list(c.index) + [16, 22, 87, 21]:
+        i = int(np.flatnonzero(n == a)[0]); t = "(%d) %-12s %7.3f +- %.3f e18 kg  density %6.2f +- %.2f g/cm3" % (a, z["name"][i], m[i], e[i], rho[i], er[i])
+        if a in c.index: s = (c.m[a] - m[i]) / e[i]; b = (c.m[a] - m[i]) / np.hypot(e[i], c.em[a]); hi += s > 5; ok += rho[i] - 2 * e[i] * 1e15 / vol[i] < 4; t += " | published %.1f g/cm3, %.1f sigma above our mass (our error only), %.1f (both errors)" % (c.rho[a], s, b)
+        print(t)
+    print("%d of %d published masses are more than 5 of our sigma too high; %d of %d densities are consistent with less than 4 g/cm3 (2 sigma)" % (hi, len(c), ok, len(c)))
+    t = pd.read_csv(H + "test_asteroids.csv"); t = t[t.body == 33]; w = 1 / t.error**2; M = (w * t.mass_e18kg).sum() / w.sum(); l = (M * w.sum() - w * t.mass_e18kg) / (w.sum() - w); r = 1e15 / (np.pi / 6 * (z["D"][n == 33][0] * 1e3)**3); print("Polyhymnia from %d test asteroids: %.3f +- %.3f e18 kg; leaving any one out, density %.1f to %.1f g/cm3; heaviest weight %.0f percent (%d)" % (len(t), M, w.sum()**-.5, l.min() * r, l.max() * r, 100 * (w / w.sum()).max(), t.test_asteroid[w.idxmax()]))
 if __name__ == "__main__":
+    table()
     only = [int(sys.argv[sys.argv.index("--body") + 1])] if "--body" in sys.argv else None
     if "--table" not in sys.argv: raw(only)

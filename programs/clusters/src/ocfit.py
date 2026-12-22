@@ -21,7 +21,7 @@ def lnl(R_, o): m = o.ec / o.ef * ((1 - o.fc) * R_ + o.fc); return binom.logpmf(
 def lng(R_, g, rf): return poisson.logpmf(g.kc, g.ec * rf * R_ + g.bc).sum()
 def comb(o):
     """pooled ratio with 68 and 95 percent likelihood interval"""
-    g = np.geomspace(.02, 8, 600); L = np.array([lnl(x, o) for x in g]); L -= L.max(); return g[L.argmax()], *(np.r_[g[L > -.5][[0, -1]], g[L > -1.92][[0, -1]]])
+    o = o[(o.ec > 0) & (o.ef > 0) & o.fc.notna()]; g = np.geomspace(.02, 8, 600); L = np.array([lnl(x, o) for x in g]); L -= L.max(); return g[L.argmax()], *(np.r_[g[L > -.5][[0, -1]], g[L > -1.92][[0, -1]]])
 if __name__ == "__main__":
     sd = R.load(); o, m = oc(sd=sd); g, rf = gc(); o.to_parquet(R.O + "ocfit.parquet"); g.to_parquet(R.O + "gcfit.parquet"); o["age"] = o.age.fillna(1)
     print("clusters x class", len(o), "members", o.n.sum(), "found", o.kc.sum(), "controls", o.nf.sum(), "found", o.kf.sum(), "false", o.bc.sum().round(1), o.bf.sum().round(1), "mean contamination", np.average(o.fc, weights=o.n).round(3)); m1 = m[m.role == 1]; print("share of injected detectable binaries inside the window", (m1.e * m1.keep).sum() / m1.e[m1.keep.notna()].sum())

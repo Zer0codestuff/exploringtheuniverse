@@ -1,0 +1,61 @@
+comet,scaling,strength,sample,N,median_sigma,Neff,f95
+238P,same active fraction,1,all main belt,48872,69.02,3.91e+04,7.673e-05
+238P,same active fraction,1,outer belt (a>2.82),14680,4.355,4985,0.0006018
+238P,same active fraction,1,"outer, D<5 km",6381,6.392,3181,0.000943
+238P,same active fraction,1,dark types,7426,16.27,4662,0.0006435
+238P,same active fraction,1,Themis family,612,3.908,132.6,0.02262
+238P,same active fraction,0.1,all main belt,48872,6.902,2.51e+04,0.0001195
+238P,same active fraction,0.1,outer belt (a>2.82),14680,0.4355,66.1,0.04539
+238P,same active fraction,0.1,"outer, D<5 km",6381,0.6392,58.76,0.05105
+238P,same active fraction,0.1,dark types,7426,1.627,2291,0.001309
+238P,same active fraction,0.1,Themis family,612,0.3908,9.436e-06,3.179e+05
+238P,same active fraction,0.01,all main belt,48872,0.6902,3207,0.0009354
+238P,same active fraction,0.01,outer belt (a>2.82),14680,0.04355,0.0005591,5366
+238P,same active fraction,0.01,"outer, D<5 km",6381,0.06392,0.0005584,5372
+238P,same active fraction,0.01,dark types,7426,0.1627,249.1,0.01204
+238P,same active fraction,0.01,Themis family,612,0.03908,3.394e-08,8.839e+07
+238P,same gas production,1,all main belt,48872,4.121,2.15e+04,0.0001395
+238P,same gas production,1,outer belt (a>2.82),14680,0.09667,30.87,0.09719
+238P,same gas production,1,"outer, D<5 km",6381,0.2497,30.87,0.09719
+238P,same gas production,1,dark types,7426,0.3587,1610,0.001864
+238P,same gas production,1,Themis family,612,0.04608,8.325e-07,3.604e+06
+238P,same gas production,0.1,all main belt,48872,0.4121,8236,0.0003643
+238P,same gas production,0.1,outer belt (a>2.82),14680,0.009667,9.01e-05,3.33e+04
+238P,same gas production,0.1,"outer, D<5 km",6381,0.02497,8.975e-05,3.343e+04
+238P,same gas production,0.1,dark types,7426,0.03587,528.9,0.005672
+238P,same gas production,0.1,Themis family,612,0.004608,2.635e-08,1.139e+08
+238P,same gas production,0.01,all main belt,48872,0.04121,730.2,0.004108
+238P,same gas production,0.01,outer belt (a>2.82),14680,0.0009667,6.006e-07,4.995e+06
+238P,same gas production,0.01,"outer, D<5 km",6381,0.002497,2.657e-07,1.129e+07
+238P,same gas production,0.01,dark types,7426,0.003587,70.58,0.0425
+238P,same gas production,0.01,Themis family,612,0.0004608,2.474e-08,1.213e+08
+358P,same active fraction,1,all main belt,48872,127,4.283e+04,7.004e-05
+358P,same active fraction,1,outer belt (a>2.82),14680,8.013,8680,0.0003456
+358P,same active fraction,1,"outer, D<5 km",6381,11.76,4851,0.0006185
+358P,same active fraction,1,dark types,7426,29.93,5570,0.0005386
+358P,same active fraction,1,Themis family,612,7.19,346.1,0.008669
+358P,same active fraction,0.1,all main belt,48872,12.7,3.052e+04,9.828e-05
+358P,same active fraction,0.1,outer belt (a>2.82),14680,0.8013,283.5,0.01058
+358P,same active fraction,0.1,"outer, D<5 km",6381,1.176,224.1,0.01338
+358P,same active fraction,0.1,dark types,7426,2.993,3024,0.0009922
+358P,same active fraction,0.1,Themis family,612,0.719,0.0047,638.4
+358P,same active fraction,0.01,all main belt,48872,1.27,9209,0.0003258
+358P,same active fraction,0.01,outer belt (a>2.82),14680,0.08013,0.2976,10.08
+358P,same active fraction,0.01,"outer, D<5 km",6381,0.1176,0.2975,10.08
+358P,same active fraction,0.01,dark types,7426,0.2993,633.1,0.004738
+358P,same active fraction,0.01,Themis family,612,0.0719,4.6e-08,6.521e+07
+358P,same gas production,1,all main belt,48872,4.852,2.262e+04,0.0001326
+358P,same gas production,1,outer belt (a>2.82),14680,0.1138,41.33,0.07258
+358P,same gas production,1,"outer, D<5 km",6381,0.2941,41.33,0.07258
+358P,same gas production,1,dark types,7426,0.4224,1732,0.001732
+358P,same gas production,1,Themis family,612,0.05426,3.236e-06,9.27e+05
+358P,same gas production,0.1,all main belt,48872,0.4852,9186,0.0003266
+358P,same gas production,0.1,outer belt (a>2.82),14680,0.01138,0.0005364,5593
+358P,same gas production,0.1,"outer, D<5 km",6381,0.02941,0.000536,5597
+358P,same gas production,0.1,dark types,7426,0.04224,581.3,0.005161
+358P,same gas production,0.1,Themis family,612,0.005426,2.671e-08,1.123e+08
+358P,same gas production,0.01,all main belt,48872,0.04852,883.5,0.003396
+358P,same gas production,0.01,outer belt (a>2.82),14680,0.001138,6.029e-07,4.976e+06
+358P,same gas production,0.01,"outer, D<5 km",6381,0.002941,2.677e-07,1.121e+07
+358P,same gas production,0.01,dark types,7426,0.004224,84.35,0.03556
+358P,same gas production,0.01,Themis family,612,0.0005426,2.477e-08,1.211e+08

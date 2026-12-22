@@ -39,7 +39,7 @@ GJ 11758 b appears new as an orbit. Its false-alarm probability is 2e-5 for that
 
 ## Method
 
-1. **Sample.** M dwarfs with parallax above 40 mas, G below 16 and at least 22 usable transits: 3354 stars. We keep the 2816 whose residuals after the best orbit look like noise.
+1. **Sample.** M dwarfs with parallax above 40 mas, G below 16 and at least 22 usable transits: 3354 stars. We keep the 2816 whose residuals after the best orbit look like noise. The cuts use neither RUWE nor Gaia's count of matched transits, which DR4 leaves empty for stars it has already solved as binaries. Of 43 stars in this volume that Gaia lists as planet candidates, 42 were searched, so known hosts were not lost at this step.
 2. **Search.** Circular-orbit periodogram, then a Kepler fit. Red stars get a correction for a colour-dependent offset between Gaia's telescopes, learned on other stars.
 3. **Cuts.** Stars, detections and injections pass the same ones: signal S above 22, and S above 15 after allowing a free acceleration.
 4. **Hidden binaries.** An equal pair can fake a planet because its light centre barely moves. It also blurs the image differently at each scan, so Gaia's CCDs disagree within a transit. We drop the 5% of stars with the largest disagreement. This catches 40 of 40 catalogued red pairs at 44 to 120 mas [5].
