@@ -24,9 +24,13 @@ COL = "source_id,ra,dec,parallax,parallax_error,pmra,pmdec,pmra_error,pmdec_erro
 def lenses():
     f = O + "/lenses.parquet"
     if os.path.exists(f): return pd.read_parquet(f)
-    ed = np.r_[1000, 60, 45, 38, 33, 29, 26, np.arange(24, 15.9, -.5), np.arange(15.8, 11.9, -.2)].round(2)
-    with ThreadPoolExecutor(4) as ex: D = list(ex.map(lambda i: job(f"SELECT {COL} FROM gaiadr4.gaia_source WHERE parallax>{ed[i + 1]} AND parallax<={ed[i]} AND parallax_over_error>10 AND pm>60"), range(len(ed) - 1)))
-    print("slices", [None if d is None else len(d) for d in D]); d = pd.concat([x for x in D if x is not None]).drop_duplicates("source_id"); d.to_parquet(f); return d
+    W = 2 ** 55
+    def part(lo, w, dep=0):
+        x = job(f"SELECT {COL} FROM gaiadr4.gaia_source WHERE parallax>12 AND parallax_error<0.6 AND phot_g_mean_mag>=15 AND source_id BETWEEN {lo} AND {lo + w - 1}", tries=2)
+        if x is None or len(x) >= 50000: return None if dep > 2 else pd.concat([y for j in range(4) if (y := part(lo + j * w // 4, w // 4, dep + 1)) is not None])
+        return x[(x.parallax > 10 * x.parallax_error) & (np.hypot(x.pmra, x.pmdec) > 60)]
+    with ThreadPoolExecutor(4) as ex: D = list(ex.map(lambda i: part(i * W, W), range(192)))
+    print("slices", [None if d is None else len(d) for d in D]); n = pd.read_parquet("data/planets/eb/near.parquet"); n = n[(n.parallax > 12) & (np.hypot(n.pmra, n.pmdec) > 60) & (n.parallax > 10 * n.parallax_error) & (n.parallax_error < .6)]; d = pd.concat([n] + [x for x in D if x is not None]).drop_duplicates("source_id")[[c for c in COL.split(",") if c not in ("pmra_error", "pmdec_error", "teff", "logg")]].reset_index(drop=True); print("bright", len(n)); assert all(x is not None for x in D); d.to_parquet(f); return d
 def vot(d): return '<?xml version="1.0"?><VOTABLE version="1.3" xmlns="http://www.ivoa.net/xml/VOTable/v1.3"><RESOURCE><TABLE name="t"><FIELD name="lid" datatype="long"/><FIELD name="lra" datatype="double"/><FIELD name="ldec" datatype="double"/><FIELD name="rad" datatype="double"/><DATA><TABLEDATA>' + "".join("<TR><TD>%d</TD><TD>%.9f</TD><TD>%.9f</TD><TD>%.7f</TD></TR>" % t for t in zip(d.source_id, d.ra, d.dec, d.rad)) + "</TABLEDATA></DATA></TABLE></RESOURCE></VOTABLE>"
 Q = "SELECT u.lid,b.source_id AS sid,b.ra AS sra,b.dec AS sdec,b.parallax AS splx,b.parallax_error AS seplx,b.pmra AS spmra,b.pmdec AS spmdec,b.phot_g_mean_mag AS sg,b.bp_rp AS sc,b.ruwe AS sruwe,b.matched_transits AS nt FROM tap_upload.len AS u JOIN gaiadr4.gaia_source AS b ON 1=CONTAINS(POINT(u.lra,u.ldec),CIRCLE(b.ra,b.dec,u.rad))"
 if __name__ == "__main__":

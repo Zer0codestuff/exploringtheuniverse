@@ -20,7 +20,7 @@ def _parse(content):
     head = content[:400].lstrip().lower()
     if head.startswith(b"<"):
         msg = re.sub(rb"<[^>]+>", b" ", content)
-        raise RuntimeError(" ".join(msg.decode(errors="replace").split())[:800])
+        raise RuntimeError(" ".join(msg.decode(errors="replace").split())[-800:])
     return pd.read_csv(io.BytesIO(content), low_memory=False)
 
 

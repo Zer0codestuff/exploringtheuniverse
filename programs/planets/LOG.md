@@ -235,3 +235,12 @@ Goal: planets at the astrometric noise floor from raw Gaia DR4 epochs. Newest en
 - 11:30 **TIC 140659978: TIMING CONFIRMS IT INDEPENDENTLY.** Sinusoid scan of the primary-eclipse times, 50 to 4000 d, peaks at 980 d (Gaia 950). src/nbody.py + src/nbfit.py: three-body fit of
   196 eclipse times, no astrometry used, 40 random starts: best chi2 252 (constant periods 597): m 17.4 M_J, P 1060 d, e 0.71, periastron BTJD 2772. Gaia alone: 15 M_J, 950 d, e 0.62.
   Most of the signal is the companion pulling on the binary (15 M_J gives 96 s peak to peak), light travel is only 10 s. TO DO: convergence, spot noise null, astrometric posterior, joint fit, images.
+- 12:20 JOINT FIT (src/nbjoint.py, three-body timing + raw epochs, 75 starts): chi2 287.9 = timing 251.4 (timing alone 252.1; constant periods 597; 196 times) + astrometry 36.5
+  (alone 34.9; no orbit 111; 71 transits). One orbit: 16.0 M_J, P 948.8 d, e 0.656, i 88.5, node offset 11 deg. Astrometry alone (src/astpost.py): 12.7 +2.9 -2.1 M_J, P 973 +- 44, i 91.4 +- 8.5.
+- WHICH STAR ECLIPSES: a brighter star (G 9.35, TIC 140659980, 159 pc, unrelated) lies 21 arcsec away inside the TESS aperture. Gaia epoch photometry resolves them: the target is 0.400 mag fainter
+  at phase 0.001 and 0.246 at 0.473, the neighbour is constant at the same epochs. So TIC 140659978 IS the binary. 2503.20900 (152 TESS binaries) lists "TIC 140659980", a 37 s signal, and
+  dismisses it as apsidal motion or activity: same eclipses, wrong star, no companion claimed. Comparison objects: KIC 9028474 b (2611.41553, 10.5 M_J, tilt 2.5 deg), BEBOP-4 b (2510.25329, m sin i 20.9), Gaia-14.
+- TILT TREND SURVIVES raw-epoch refit of 7923 orbits (src/tiltfit.py, own calibration, inner orbit in the model): edge-on share 0.75 (ratio 10 to 30), 0.84, 0.71, 0.59, 0.44, 0.38, 0.33, 0.31, 0.29.
+  98% of orbits keep their period and S > 22. The 34 with ratio 2 to 10 are unstable as triples: there the eclipse period must be wrong (the astrometric binary itself eclipses). Must bound the
+  same failure at ratio 10 to 200 with TESS periods (list out/tilt_low.csv). TIC 140659978 residual image clean (below all 9 comparison stars at 60 to 300 mas).
+- Running: nbmcmc.py joint 6000 2 (posterior), nbnull.py 40 3 (random phase offsets between the two data sets).

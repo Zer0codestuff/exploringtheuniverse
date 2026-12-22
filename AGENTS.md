@@ -5,16 +5,18 @@ astronomers think. Findings target the Flywheel problem "Mapping the Universe" (
 `2a1283d1-0b15-488a-84bf-0670285be93c`).
 
 ## Roles
-- One coordinator plus three Claude Opus 5.6 (high) sub-agents, each owning one directory under `programs/`.
-- `programs/lensing`: isolated black holes and neutron stars from joint astrometric and photometric lensing.
-- `programs/planets`: planets at the astrometric noise floor around the nearest stars, white dwarfs and close binaries.
-- `programs/dynamics`: stellar encounters with the Sun and the low-acceleration gravity test with wide binaries.
+- One coordinator plus five Claude Opus 5.6 (high) sub-agents, each owning one directory under `programs/`.
+- `programs/lensing`: isolated dark objects from blind astrometric lensing, and masses of single stars weighed by the shift of background stars.
+- `programs/planets`: planets at the astrometric noise floor, their rates against host mass, and the tilts of planetary and circumbinary orbits.
+- `programs/dynamics`: dark companions on wide orbits, stellar encounters with the Sun, low-acceleration gravity with wide binaries.
+- `programs/solarsystem`: asteroid epoch astrometry: non-gravitational forces, hidden masses, tests of gravity.
+- `programs/clusters`: intermediate-mass black holes and dark mass in star clusters from crowded-field epochs, and ejected fast stars.
 - `programs/allsky`: streaming engine over the bulk epoch data, shared.
 
 ## Environment
 - Python: `.venv/bin/python` (3.12). Install with `uv pip install --python .venv/bin/python <pkg>`.
 - Machine: 16 cores, 31 GB RAM, no GPU, about 100 MB/s downlink. It cannot be rebooted remotely.
-- Run every heavy job through `bin/capped` (`MEM=7G` default, never above 9G). All capped jobs share an 18 GB, 14-core slice; a job over its cap is killed alone. Use at most 5 processes per agent.
+- Run every heavy job through `bin/capped` (`MEM=4G` default, never above 7G). All capped jobs share an 18 GB, 14-core slice; a job over its cap is killed alone. Use at most 3 processes per agent.
 - `data/` is git-ignored scratch. Keep at least 60 GB of disk free.
 
 ## Shared code (`gdr4/`)
