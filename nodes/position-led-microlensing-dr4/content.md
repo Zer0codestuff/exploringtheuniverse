@@ -16,8 +16,8 @@ used in the search, show the brightening that Gaia alone predicts, at the predic
 |---|---|---|---|---|---|---|---|
 | 1823388856154896768 | 15.7 | 519 mmag | 2018.0 | 1.06 +/- 0.08 | 0.50 (0.46 to 0.54) | ZTF: 1.01 +/- 0.01 | confirmed |
 | 5913863963069914368 | 14.3 | 72 mmag | 2017.0 | 1.39 +/- 0.10 | 0.47 (0.43 to 0.52) | ASAS-SN: 1.11 +/- 0.15 | confirmed |
-| 1784457073519965824 | 12.8 | 13 mmag | 2017.7 | 1.24 +/- 0.10 | 1.0 (0.6 to 2.1) | ASAS-SN, ZTF: 1.18 +/- 0.20 | confirmed |
-| 1995583578305878528 | 13.3 | 9 mmag | 2019.4 | 1.20 +/- 0.10 | 0.44 (0.28 to 0.77) | ZTF, ASAS-SN: 0.78 +/- 0.15 | confirmed |
+| 1784457073519965824 | 12.8 | 13 mmag | 2017.7 | 1.24 +/- 0.10 | 1.0 (0.6 to 2.1) | ASAS-SN, ZTF: 1.17 +/- 0.20 | confirmed |
+| 1995583578305878528 | 13.3 | 9 mmag | 2019.4 | 1.20 +/- 0.10 | 0.44 (0.28 to 0.77) | ZTF, ASAS-SN: 0.71 +/- 0.16 | confirmed |
 | 4048964900863796992 | 13.9 | 272 mmag | 2017.8 | 1.06 +/- 0.05 | 0.15 (0.13 to 0.17) | ASAS-SN: 0.93 +/- 0.40 | clear in Gaia, weak from the ground |
 | 6054502667204629760 | 15.0 | 16 mmag | 2017.0 | 2.06 +/- 0.15 | 1.3 (0.8 to 2.8) | 0.67 +/- 0.23 (own node) | strong in Gaia, hint from the ground |
 | 2934883545734923392 | 15.9 | 16 mmag | 2019.2 | 1.78 +/- 0.21 | 0.85 (0.4 to 1.8) | no useful data | candidate |
@@ -58,12 +58,12 @@ passes the forecast test, and a binary orbit fits that one better: none passes b
 ## The ground-based test
 
 For each star we fitted the lens to Gaia alone and computed the brightening it predicts for every night of ASAS-SN and ZTF. The only free numbers are the size of the brightening relative to the forecast and one level per camera. A result of
-1 means the forecast is right, 0 means no brightening. Up to 40 nearby stars of similar brightness got the same fit; their scatter sets the error where it is larger than the formal one.
+1 means the forecast is right, 0 means no brightening. Up to 40 nearby stars of similar brightness got the same fit; their scatter sets the error where it is larger than the formal one. ZTF magnitudes of the four stars confirmed below include the archive's colour term, without which red and blue stars drift apart by 10 to 20 mmag.
 
 - 5913863963069914368: ASAS-SN V gives 1.10 +/- 0.15; none of 25 comparison stars is as high.
 - 1784457073519965824: ASAS-SN V gives 1.19 +/- 0.21; none of 36.
-- 1995583578305878528: ZTF g gives 1.03 +/- 0.27 (none of 26), ZTF r 0.65 +/- 0.19 (none of 25), ASAS-SN g 0.76 +/- 0.53.
-- 1823388856154896768: ZTF started after the peak and follows the predicted decline over 2,430 nightly points in two colours, from half a magnitude down to nothing. It was tested without comparison stars. Fits of single ZTF fields range from 0.99 to 1.08.
+- 1995583578305878528: ZTF g gives 1.07 +/- 0.29 (none of 26 comparison stars is as high), ZTF r 0.53 +/- 0.20 (1 of 25), ASAS-SN g 0.76 +/- 0.53. Together they are 4.4 sigma from no brightening and 1.8 sigma below the forecast, so this is the weakest of the confirmations.
+- 1823388856154896768: ZTF started after the peak and follows the predicted decline over 2,430 nightly points in two colours, from half a magnitude down to nothing. ZTF g gives 1.01 +/- 0.01 and ZTF r 1.00 +/- 0.01; none of 30 comparison stars is as high.
 
 **The date is right too.** We moved the forecast in time by up to two years either way, in steps of 0.1 year, and asked which date the ground-based data prefer. The best shift is zero for ZTF g and r of 1823388856154896768, for ASAS-SN V of
 1784457073519965824 and for ZTF g and r of 1995583578305878528. For ASAS-SN V of 5913863963069914368 it is -0.2 years (-0.3 to -0.1), small against an event that lasts about a year and a half. A second fit with separate code gives the same shifts.
@@ -96,6 +96,7 @@ bluer than that (0.64), 1823388856154896768 has two bumps, and the 1% events are
   positions favour the lens strongly (chi2 22 for 34 visits, against 437 for a brightening neighbour). It is in no MOA alert list of 2016, 2017 or 2019 (archived copies): the nearest
   MOA event is 49 arcmin away, so the star is probably outside the MOA fields.
 - **2934883545734923392 is the weakest.** Its light curve alone fits a smooth curve as well as a lens (chi2 82 and 84), there is no ground-based check, and the lens beats the best orbit only narrowly.
+- **Gaia DR4 lists two of the seven as moving under a companion.** 5913863963069914368 has an orbit of 1627 +/- 216 days in `nss_two_body_orbit`, and 6054502667204629760 a jerk solution in `nss_acceleration_astro`. Such fits see positions only. For the first star our lens beats the best orbit by 7 in log likelihood, and ASAS-SN saw the brightening it forecast, so we keep the lens. Anyone checking these stars will meet those entries first.
 - **Positions alone cannot always exclude an orbit.** For 1823388856154896768, 1995583578305878528 and 2934883545734923392 the lens wins by only 0.4, 2.1 and 3.6 in log likelihood. For the first two, the case rests on positions and brightening together.
 - **An oddity:** ASAS-SN g data of 5913863963069914368, taken after the peak, give 6.9 +/- 2.9 times a forecast of only 5 mmag. The excess is 2 sigma, and we do not understand it.
 - The masses assume a single lens and all the light coming from the lensed star. Light from a blended star would change them.

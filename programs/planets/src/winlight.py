@@ -61,7 +61,14 @@ def pos(o, t):
     for _ in range(40): E -= (E - o['e'] * np.sin(E) - M) / (1 - o['e'] * np.cos(E))
     x = np.cos(E) - o['e']; y = np.sqrt(1 - o['e'] ** 2) * np.sin(E); A, B, F_, G = o['ti']; return B * x + G * y, A * x + F_ * y
 
-_v, _d, _d2 = val, der, der2; ck = lambda f: (lambda c, u: f(c, u) if len(u) <= 40000 else np.concatenate([f(c[a:a + 40000], u[a:a + 40000]) for a in range(0, len(u), 40000)])); val, der, der2 = ck(_v), ck(_d), ck(_d2)
+GR = np.arange(-900., 901.); TB = {}
+def tables(C):                                                     # spline and its derivatives on a 1 mas grid for every instrument configuration
+    c = np.repeat(C, len(GR), 0); u = np.tile(GR, len(C))[:, None]
+    for n, f in (('v', EF.val), ('d', EF.der), ('d2', EF.der2)): TB[n] = f(c, u).reshape(len(C), len(GR)).astype('f8')
+def look(n): 
+    def f(K, u): x = np.clip(np.nan_to_num(u, nan=0.) + 900., 0, 1799.999); j = x.astype(np.int32); r = x - j; T_ = TB[n]; k = K[:, None]; return T_[k, j] * (1 - r) + T_[k, j + 1] * r
+    return f
+val, der, der2 = look('v'), look('d'), look('d2')
 have = [s for s in L.source_id if os.path.exists(f'{W}/{s}.npz')]; refs = [s for s in have if L.role[L.source_id == s].iloc[0] == 'ref']; tar = [s for s in have if s not in set(refs)]
 def load(s):
     z = np.load(f"{W}/{s}.npz"); m = z["m"]; y = m[:, 11:] - m[:, 9:10]; w = np.isfinite(y); ns = w.sum(1); y = np.where(w, y, 0.); x = m[:, 5:6] + m[:, 6:7] * np.arange(18)[None]; pk = y.argmax(1); ok = (pk > 1) & (pk < ns - 2) & (y.max(1) > 0); v = np.where(w, np.maximum(y, 0) + 1.3 * np.maximum(m[:, 9:10], 0) + m[:, 10:11] * 20., 1e12)
@@ -80,19 +87,19 @@ for it in range(7):                                                # line-spread
         i = np.where((Z['K'] == q) & good & isR)[0]
         if len(i) < 60: C[q] = 0; continue
         b = basis(u[i]).reshape(-1, NB); w = w_[i].ravel(); C[q] = np.linalg.solve((b * w[:, None]).T @ b + 1e-4 * w.mean() * np.eye(NB), (b * w[:, None]).T @ Y[i].ravel())
-    c = C[Z['K']]; l_, d1 = val(c, u), der(c, u); X = np.stack([l_, d1, np.ones_like(l_) * .01], -1); N = np.einsum('nij,nik,ni->njk', X, X, w_) + 1e-9 * np.eye(3); p = np.linalg.solve(N, np.einsum('nij,ni,ni->nj', X, w_, Y)[..., None])[..., 0]
-    Z['x0'] -= np.clip(np.nan_to_num(p[:, 1]), -20, 20); Z['A'] *= np.clip(np.nan_to_num(p[:, 0], nan=1.), .8, 1.2); r = np.sqrt((((Y - (X @ p[..., None])[..., 0]) ** 2 * w_)).mean(1)); hv = np.abs(c).sum(1) > 0; good = hv & (r < 3 * np.median(r[hv & isR]) if 1 else hv)
+    tables(C); hvK = abs(C).sum(1) > 0; c = Z['K']; l_, d1 = val(c, u), der(c, u); X = np.stack([l_, d1, np.ones_like(l_) * .01], -1); N = np.einsum('nij,nik,ni->njk', X, X, w_) + 1e-9 * np.eye(3); p = np.linalg.solve(N, np.einsum('nij,ni,ni->nj', X, w_, Y)[..., None])[..., 0]
+    Z['x0'] -= np.clip(np.nan_to_num(p[:, 1]), -20, 20); Z['A'] *= np.clip(np.nan_to_num(p[:, 0], nan=1.), .8, 1.2); r = np.sqrt((((Y - (X @ p[..., None])[..., 0]) ** 2 * w_)).mean(1)); hv = hvK[c]; good = hv & (r < 3 * np.median(r[hv & isR]) if 1 else hv)
 good = hv & (r < 12 * np.median(r[hv & isR]))
 def moments(y, x, x0, A, v, K, inj=None):
     if len(y) > 40000: z = [moments(*[q[a:a + 40000] for q in (y, x, x0, A, v, K)]) for a in range(0, len(y), 40000)]; return np.concatenate([q[0] for q in z]), np.concatenate([q[1] for q in z])
-    c = C[K]; x0 = x0.copy(); A = A.copy()
+    c = K; x0 = x0.copy(); A = A.copy()
     if inj is not None: f, off = inj; y = (1 - f) * y + f * A[:, None] * val(c, x - x0[:, None] - off[:, None])
     for it in range(4):
-        u = x - x0[:, None]; Y = y / A[:, None]; w = A[:, None] ** 2 / (v + (NF * A[:, None]) ** 2); l_ = val(c, u); X = np.stack([l_, der(c, u), der2(c, u) / 2 * 1e3, np.ones_like(l_) * .01], -1); Ni = np.linalg.pinv(np.einsum('nij,nik,ni->njk', X, X, w) + 1e-9 * np.eye(4)); p = np.einsum('nij,nj->ni', Ni, np.einsum('nij,ni,ni->nj', X, w, Y))
-        if it < 3: x0 -= np.clip(p[:, 1] / p[:, 0], -20, 20); A *= np.clip(p[:, 0], .5, 1.5)
+        u = x - x0[:, None]; Y = y / A[:, None]; w = A[:, None] ** 2 / (v + (NF * A[:, None]) ** 2); l_ = val(c, u); X = np.stack([l_, der(c, u), der2(c, u) / 2 * 1e3, np.ones_like(l_) * .01], -1); Ni = np.linalg.inv(np.einsum('nij,nik,ni->njk', X, X, w) + 1e-6 * np.eye(4)); p = np.einsum('nij,nj->ni', Ni, np.einsum('nij,ni,ni->nj', X, w, Y))
+        if it < 3: x0 -= np.nan_to_num(np.clip(p[:, 1] / p[:, 0], -20, 20)); A *= np.nan_to_num(np.clip(p[:, 0], .5, 1.5), nan=1.)
     return 1e3 * p[:, 2] / p[:, 0], 1e3 * np.sqrt(Ni[:, 2, 2])
 A6 = lambda i: [Z[k][i] for k in ('y', 'x', 'x0', 'A', 'v', 'K')]
-Z['q'], Z['eq'] = moments(*A6(slice(None))); km = pd.Series(Z['q'][good & isR]).groupby(Z['K'][good & isR]).median()
+print('template learned', flush=True); Z['q'], Z['eq'] = moments(*A6(slice(None))); km = pd.Series(Z['q'][good & isR]).groupby(Z['K'][good & isR]).median()
 def visits(i, inj=None):
     """windows of one star -> one q per transit (weighted, robust), constant instrument term removed"""
     q, e = (Z['q'][i], Z['eq'][i]) if inj is None else moments(*A6(i), inj=inj); d = pd.DataFrame(dict(q=q, e=e, K=Z['K'][i], tid=Z['tid'][i], t=Z['t'][i], th=Z['th'][i], fov=Z['fov'][i])); d['q'] -= d.K.map(km); d = d[np.isfinite(d.q + d.e)]; m = d.groupby('tid').q.transform('median'); d = d[abs(d.q - m) < 5 * np.hypot(d.e, 40)]
@@ -113,7 +120,11 @@ if __name__ == '__main__':
         E, N_ = pos(o, Z['t'][i]); off = E * np.sin(Z['th'][i]) + N_ * np.cos(Z['th'][i]); inj = slope(visits(i, (.5, off)), o)[0] - a[0]     # an equal second star put on the track of the same windows
         R_ = []                                                    # the same with clean references: what an equal pair would show
         for x in near[:6]: j = IX[x]; E, N_ = pos(o, Z['t'][j]); R_.append(slope(visits(j, (.5, E * np.sin(Z['th'][j]) + N_ * np.cos(Z['th'][j]))), o)[0])
-        return dict(source_id=s, P=o['P'], e=o['e'], sep=o['sep'], a=o['a'], n=a[4], D2sd=a[3], qscat=a[2], ff=a[0], eff=a[1], refmed=np.median(z), refsc=sc, inj=inj, equal=np.nanmedian(R_))
+        ow = []                                                    # and with quiet stars of the target's own population: (blank, injected)
+        if 'cls' in L:
+            for x in [x for x in sorted(RF, key=lambda z: abs(np.log(G_[z] / G_[s]))) if CLS[x][:4] == CLS[s][:4]][:4]: j = IX[x]; E, N_ = pos(o, Z['t'][j]); h = slope(V[x], o); m_ = slope(visits(j, (.5, E * np.sin(Z['th'][j]) + N_ * np.cos(Z['th'][j]))), o); ow += [h[0], h[1], m_[0], m_[1]]
+        return dict(own=' '.join('%.4f' % q for q in ow), source_id=s, P=o['P'], e=o['e'], sep=o['sep'], a=o['a'], n=a[4], D2sd=a[3], qscat=a[2], ff=a[0], eff=a[1], refmed=np.median(z), refsc=sc, inj=inj, equal=np.nanmedian(R_))
+    CLS = dict(zip(L.source_id, L.cls.astype(str))) if 'cls' in L else {}
     out = []; t0 = time.time()
     with Pool(3) as p_:
         for j, r in enumerate(p_.imap_unordered(one, tar, chunksize=2)):

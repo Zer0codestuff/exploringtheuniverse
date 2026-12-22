@@ -2,7 +2,8 @@
 import sys, os, json, numpy as np, pandas as pd, emcee; sys.path[:0] = ["programs/clusters/src"]; import losfit as F, dmjeans as J, dmprof as M; from scipy.optimize import minimize
 PE = np.array([13, 17, 22, 28, 35, 43, 52, 62, 75, 95.]); K0, K1 = 1.15, 2.1
 def pmprof(d, q, pn, dens):
-    R = np.geomspace(10, 180, 40); sz = J.project(J.nu(pn, J.rg, q.rJnow), R)[1]; tab = pd.DataFrame(dict(R=R, sz=sz)); return [J.profile(d, q, k, dens, tab, bins=PE) for k in (K0, K1)]
+    R = np.geomspace(10, 180, 40); sz = J.project(J.nu(pn, J.rg, q.rJnow), R)[1]; tab = pd.DataFrame(dict(R=R, sz=sz)); q = q.copy(); q["rJnow"] = 1.  # the shared profile() merges bins narrower than 5 percent of rJnow: switched off, the fixed edges are used
+    return [J.profile(d, q, k, dens, tab, bins=PE) for k in (K0, K1)]
 def fit(name, x, P, pn, nring=0, steps=2500, use=("los", "pm"), spr=.15, kfix=None):
     q = M.T.loc[name]; rt = q.rJnow; p, L, g0 = F.los_profile(x, nring=nring); ok = p.n >= 6; R1 = p.r.values[ok]; Lk = L[:, ok]; A2 = p.A2.values[ok]; lS = np.log(F.SG); dl = lS[1] - lS[0]; a, b = P; R2 = a.r.values; R = np.r_[R1, R2]; n1 = len(R1)
     mr = [z.sr.values ** 2 for z in P]; mt = [z.st.values ** 2 + z.mt.values ** 2 for z in P]; er = 2 * a.sr.values * np.hypot(a.esr, .02 * a.sr).values; et = np.hypot(2 * a.st * np.hypot(a.est, .02 * a.st), 2 * a.mt * a.est).values

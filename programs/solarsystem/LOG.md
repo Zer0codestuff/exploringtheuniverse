@@ -193,3 +193,66 @@ Not chosen: gravity tests (planetary ranging wins by orders of magnitude for Q2,
   20 random main-belt asteroids: rms 1.02 sigma, largest 2.24. Injected 10 sigma forces come back at 99 to 100 percent.
 - In the pooled ranking Phaethon (5.8 sigma) and 86666 (6.3) are below the 6.5 sigma candidate line; only 2001 ME1, 141531 and 86667 pass it. The first two count as recovered because their values match JPL.
 - Next: when `chainC.sh` ends, rerun `mknode_census.py`, write the text, run cleanverify on both nodes.
+
+### 2026-12-22 22:00 Family clocks: rules written before any look at A2 against position in a family
+**Novelty.** No paper found that dates a family from measured drifts (searches of arXiv and Zenodo to 2026-12-22). DR4 families (2612.04578) and all V-shape ages scale the drift of Apophis or Bennu.
+Zenodo 25466873 already compared the outer and inner sides of families: 0.11 +- 0.04 in its units with 26,616 members (2.7 sigma), 1.96 sigma in its first sample; about 0.07 expected from its spin result; no ages,
+"we do not claim that the spreading of families has been seen". I knew this result before writing these rules, so this is not a fully blind test of the sign. New here would be: ages, one per family and one common scale.
+
+**Forecast** (`famclock.py`, reads only the A2 errors; table `famclock_forecast.csv`). Members: SsODNet family lists and proper elements. Ages and V widths: Spoto+2015 (24 families), Flora 910 Myr (Dykhuis+2014),
+Eos 1274 Myr (2612.04578). Expected drift of a member = (a_proper - a_centre) / published age; no diameter enters except in the cut.
+- Ejection velocities and spin flips (YORP) dilute this. Measured without A2: DR4 spin axes against position x in the V give an alignment eta = 0.97 +- 0.03 (after correcting for 10 percent wrong senses of rotation),
+  0.73 when weighted like the drift statistic. So the present spin still follows the position; the dilution is mild.
+- Combined S/N for 20 bins: 7.8 if the published ages (Bennu drift) are right; 3.5 if the drift is 0.44 of it (Zenodo, DAMIT axes). Families with ideal S/N above 2: Vesta 4.4, Massalia 4.0, Hungaria 4.0, Flora 3.7, Erigone 2.1.
+- The gate (look above 4, close below 3) depends on the assumed drift. Decision: look, because the test asks whether the published ages are right, and that hypothesis gives 7.8. If they are wrong by 2 the data can say so too.
+
+**Statistic (frozen).** kappa = weighted least squares slope of measured drift on expected drift, weights 1/sigma^2, one free constant per family and size half (split at the median diameter of the family).
+kappa = 1: published ages and drift right. kappa = eta x (published age / true age). Per family: age = eta x published age / kappa.
+**Cuts (frozen).** Census quality cuts; members with |x| < 1.2; the namesake removed; measured drift within 5 sigma of zero.
+**Null.** (1) expected drifts permuted among members of the same family and size quarter, 5,000 times; (2) the same statistic on the visit-flipped A2; (3) on A3 (normal force) and A1; (4) on non-family asteroids with the same
+proper a range and sin i within 0.05 and e within 0.05 of the family median (family halos can leak a small positive signal into this one).
+**Samples.** First: bins [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14]. Second, untouched until the first is written down here: the other bins. Claim only if the first is above 3 sigma against null 1, the second has the same sign above 2 sigma,
+the combined value is above 4 sigma, and (2) to (4) are below 2 sigma. Otherwise report the limit on kappa.
+
+### 2026-12-22 22:02 Family clocks, first look under the frozen rules: NOT a detection, the background control fails
+- First sample (14 bins, 27,442 members): kappa 0.85 +- 0.12 (permutation), p 0.0002; A1 -30 +- 26, A3 0.5 +- 1.9. But 60,298 non-family asteroids in the same volumes give 0.58 +- 0.04, and the families scatter
+  about the common value with chi2 57 for 24. By the rules above no claim.
+- Cause (`data/solarsystem/fam/diag.py`, background asteroids only): the mean A2 is not zero but drifts smoothly with the orbit: -63e-16 at 1.9 au, -10e-16 at 2.25, +20e-16 at 2.75, +43e-16 at 2.95; also with
+  eccentricity and inclination. Visit-flipped data show nothing, so it is a common systematic of the positions (Zenodo 25466873 also reports a non-zero mean A2 as an artefact). It is as large as the Yarkovsky force.
+  Consequence for others: any comparison of the two sides of a family without this correction is biased, the 2.7 sigma of the Zenodo family test included. For the census it is small: 0.07 of the error of a single asteroid at 2.95 au, 0.35 for the Hungarias at 1.9 au, where it is worst.
+
+### 2026-12-22 22:04 Family clocks, second rule (written after the first sample failed, before the corrected family values and before any look at the second sample)
+- The systematic is modelled on non-family asteroids only (`famsys.py`): per belt zone, quadratic in a, e, i, H with cross terms, plus node terms (the node matters most: held-out chi2 gain 3,451 against 1,877,
+  so the origin is errors of the ground positions on the sky). Model "+ node, perihelion" chosen by held-out chi2 (the name is wrong: it has node terms only, no perihelion). Six models were tried.
+- Held-out background after correction: 0.105 +- 0.038, the same for the three richest models. Family halo members missing from the lists would give a positive value like this, but so would a remaining systematic. Unknown.
+- **kappa2** = the same slope after subtracting the model from A2. The first sample is now exploratory (the rule was made after seeing it). **Test: second sample (bins not in the first list), once, when they are done:**
+  kappa2 minus the background value of the same sample above 2 sigma, and combined sample above 4 sigma with the background value subtracted and its error added. Quoted range: with and without subtraction, and models 3 to 5.
+- First sample with the second rule (exploratory): kappa2 0.355 +- 0.125 (models 3 to 5: 0.35 to 0.38), minus background 0.25 +- 0.13 (1.9 sigma). Flipped data 0.003 +- 0.113. Families scatter with chi2 46.5 for 24
+  (p 0.004), so there is still an unmodelled error: inflate by 1.4. Published ages with the measured alignment predict 0.73. Most of the raw 0.85 was the systematic. No family has a usable own age.
+- Waiting for the second sample: `MEM=5G bin/capped .venv/bin/python programs/solarsystem/src/famlook2.py second`, then `all`. Run each once.
+
+### 2026-12-22 22:06 Census node text written with fillable numbers
+- `src/census_content.md` (template) and `src/mknode_ctext.py` (fills content.md and node.json from census.csv.gz, JPL file, `cache/raw_check.csv`, `hide.log`). Limits are rounded down, never in our favour. Now filled with 11 bins.
+- Order after `chainC.sh`: `mknode_census.py`, `data/solarsystem/mkverC.py`, `verify.py`, `mknode_ctext.py`, then `bin/cleanverify no-hidden-comets-in-main-belt`. The clean check has not been run yet.
+- Weak point found while writing: if every body had the same gas production as 238P (not the same active fraction), only 50 outer-belt asteroids could show it and the outer-belt limit is 1 in 16. Stated at the top of the node.
+
+### 2026-12-22 22:15 Family clocks: final rule for the untouched bins (requested by the coordinator, written before they are opened; bins 13, 15 to 19 have no family value computed)
+- **Statistic**: family slope minus held-out background slope, correction model "+ node, perihelion" refitted on the background of the sample used (`famlook3.py`). First sample: 0.355 - 0.104 = 0.250.
+- **Error**: whole families are resampled (5,000 times), for the family slope and for the background regions; each error is not allowed below the formal one; added in quadrature. First sample: 0.147 and 0.058, together 0.158,
+  so 0.25 +- 0.16 (1.6 sigma, not the 1.9 quoted earlier). A fitted scatter between families gives tau 0.76 around a mean of 0.67 +- 0.27: the families do not agree with each other.
+- **Attenuation from injection** (drift = published Bennu-scaled drift x cos(obliquity); DR4 axes for 28 percent, a donor at a similar place for the rest; divided by 0.8 for wrong senses; flipped-data noise; full correction).
+  Injected 0, 0.5, 1 times the published drift come back as 0.00, 0.29, 0.58 if only families drift, and -0.01, 0.20, 0.38 if the background asteroids drift too, which is the realistic case (their own drift enters the
+  correction). So the published ages predict 0.38 to 0.58, not 0.73.
+- **Power, stated in advance**: expected error about 0.24 for the new bins and 0.13 for all bins. If the published ages are right, the new bins give 1.6 to 2.4 sigma and all bins 2.9 to 4.4. A failure therefore does NOT
+  show that the published ages are wrong.
+- **Rule**: new bins above 2 sigma AND all bins above 4 sigma, both with these errors. The new bins alone are the only clean number and are quoted first. One run each. If it fails the idea is closed; no third rule.
+
+### 2026-12-22 22:20 The smooth background A2: where does it come from? (written before looking at the DR4-only values)
+- Size: rms 107e-16 au/d2 over 92,388 non-family asteroids, 63 sigma in the joint fit. **Forecast for DR4 positions only**: 14.5 sigma for the whole pattern, so DR4 alone decides.
+- Test (a): lambda = projection of the DR4-only A2 on the joint pattern. 1: the pattern is in the Gaia data or in the real sky. 0: it is made by the ground data. (b) refits with Gaia plus ground data before 2010 only, after 2010 only;
+  RA only, Dec only (a real force must give the same in both); by survey; by declination of the observation. Zenodo 25466873 reports that its mean A2 changes sign between RA and Dec.
+- Limits of the test: the mean Yarkovsky force of the background is real if spins are not balanced between prograde and retrograde; a true pattern of a few 1e-16 is possible.
+- Result (a), `sysmap.py gaia`: lambda from DR4 positions only = 0.12 +- 0.07 (expected 1 if the pattern were in the sky or in Gaia). Bright and faint, all zones: 0.0 to 0.3. **The ground data make the pattern.**
+- Zenodo 25466873 check, plan (written before running): its archive ships A2 for the 51,389 asteroids with a DR4 axis, not for all 26,616 family members. So: (i) their selection and statistic (families of 50 or more, centre = brightest
+  member, inner third dropped, X = side x expected force, constants per family and G slice) on their own A2 for the members with an axis; (ii) the same on our A2 for all members of the first 14 bins; each with the
+  background control (non-family asteroids in the same boxes, same statistic), before and after the smooth correction fitted on non-family asteroids.

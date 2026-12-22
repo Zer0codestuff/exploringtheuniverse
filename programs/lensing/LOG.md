@@ -259,3 +259,4 @@
 - ground_auto.py: start values clipped into the fit bounds (4037703226093688960 failed there; to be rerun).
 - 21:51 CLEAN CHECK of position-led-microlensing-dr4 (one) with the colour term: exit 0 (data/cleanverify/position-led-microlensing-dr4-1222-213014).
 - 21:57 Coordinator order: (1) add 4092881048951298048 to the position-led node, (2) published events: collect piE of both solutions, forecast theta_E precision and masses BEFORE fitting, (3) piE < 0.1, peak 2015-2019 first in the fit queue.
+- 23:50 Resumed after the usage-limit stop (22:15 to 23:50). chan_c and final2 jc finished. Order: expected number of heavy lenses BEFORE reading the jc list; then frozen heavy rule; then 4092881048951298048 into the node; published piE forecast; ASAS-SN after 01:10.
