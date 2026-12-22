@@ -1,0 +1,9 @@
+"""Goal B forecast, no detections read: how many LIGHT stream stars have 16 < G < 17 and what exposure would they have (from injections of G < 16 stars, scaled by signal over error)."""
+import sys; sys.argv = ["x", "expected"]; import numpy as np, pandas as pd, io, contextlib
+with contextlib.redirect_stdout(io.StringIO()): exec(open("programs/clusters/src/strate.py").read())
+d = A.atlas(); T = pd.read_csv("data/clusters/st/streams.csv").set_index("sid"); d["D"] = d.sid.map(T.D); d["feh"] = d.sid.map(pd.to_numeric(A.table().set_index("sid").feh, errors="coerce")); L = d[~d.sid.isin(HEAVY + DWARF) & (d.feh < -1)]
+sig = lambda G: np.sqrt(.12 ** 2 + (.2 * 10 ** (.2 * (G - 15) * 1.15)) ** 2)                       # rough transit error against G, relative scale only
+z = st[(st.grp == "LIGHT")]; z = z.assign(q=1 / z.D / sig(z.G0)); al = st.assign(q=1 / st.D / sig(st.G0)); b = np.quantile(al.q, np.linspace(0, 1, 9)); b[0], b[-1] = 0, 99; m = al.groupby(pd.cut(al.q, b)).x.mean(); print("expected pairs per star against 1/(D sigma):", m.round(3).to_dict())
+for lo, hi in ((0, 16), (16, 16.5), (16.5, 17), (17, 17.5)):
+    w = L[L.G0.between(lo, hi)]; q = 1 / w.D / sig(w.G0); x = m.reindex(pd.cut(q, b)).values.astype(float); print(lo, hi, "stars", len(w), "evolved", (w.G0 - 5 * np.log10(w.D * 100) < 2.8).sum(), "expected at field rate %.1f" % np.nansum(x), "by stream", pd.Series(x, index=w.sid.map(T.name).values).groupby(level=0).sum().sort_values(ascending=False).head(6).round(1).to_dict())
+w = L[L.G0.between(16, 17)].drop_duplicates("dr3"); q = 1 / w.D / sig(w.G0); w = w.assign(x=m.reindex(pd.cut(q, b)).values.astype(float)).sort_values("x", ascending=False); k = w[w.x >= .01]; print("stars with 0.01 or more expected pairs:", len(k), "carry %.1f of %.1f" % (k.x.sum(), w.x.sum())); k[["dr3", "sid", "G0", "c0", "D", "x", "ra", "dec", "plx", "pmra", "pmdec"]].to_parquet("data/clusters/st/want17.parquet")

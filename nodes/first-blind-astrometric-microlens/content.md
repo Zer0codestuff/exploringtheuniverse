@@ -60,6 +60,7 @@ The four agree with each other (chi2 4.6 for 3 degrees of freedom). If the red e
 | No lens | chi2 234.7 for 53 visits, against 29.8 with a lens |
 | A faint neighbour that brightened (moves the blended image, no lensing) | 156.5 |
 | Any binary orbit, period from 11 days | 47.5, with six more free parameters than the lens |
+| Gaia DR4's own reading (`nss_acceleration_astro`, `JerkColour`) | motion that speeds up unevenly, as if pulled by a companion. It uses positions only; the brightening is not explained by it |
 | Leave out any one visit | gain in chi2 stays above 150; Einstein radius 1.98 to 2.10 mas |
 | 773 quiet stars seen in the same visits | flat to 0.6 mmag, so the brightening belongs to this star |
 | Same search on reflected light curves (a star that fades cannot be a lens) | 0 of 6 pass; 2 of 5 real stars pass |

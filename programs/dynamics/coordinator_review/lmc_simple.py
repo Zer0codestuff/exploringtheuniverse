@@ -1,4 +1,6 @@
-"""Model-light check of the LMC runaway result: do the outward stars point back to one centre within their errors? Free position and motion of the centre."""
+"""WITHDRAWN. Model-light check of the LMC runaway result: do the outward stars point back to one centre within their errors?
+The comparison with "errors" is wrong: it ignores the unknown depth of each star. The LMC moves at about 440 km/s across the sky, so a star 10% nearer or farther seems to move
+45 km/s sideways (6 to 9 deg at 300 km/s), more than the proper motion errors. See lib/direct.py of the node for the correct version, which is much weaker."""
 import numpy as np, pandas as pd
 from scipy.optimize import minimize
 H = "nodes/lmc-hypervelocity-stars-from-disc/"; o = pd.read_csv(H + "outward_stars.csv"); K = 4.74047 * 49.6

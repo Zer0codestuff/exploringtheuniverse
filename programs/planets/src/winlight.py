@@ -55,12 +55,13 @@ g = cat(); T = pd.read_parquet(TR, filters=[('sid', 'in', L.source_id.tolist())]
 def track(sid, P0, M):
     """relative separation vector (E, N) in mas as a function of time for an equal pair of total mass M on the fitted orbit; None if no orbit"""
     r = g.loc[sid]; b = T[T.sid == sid].drop_duplicates('tid').reset_index(drop=True); st = ustar(sid, b, r, cal=True, floor=FL, clip=7.); q = st.orbit(P0); P, e, ph = q['P'], q['e'], q['ph']; A, B, F_, G = q['p'][-4:]; a = q['a']; s = q['plx'] * (M * (P / 365.25) ** 2) ** (1 / 3) / a
-    return dict(P=P, e=e, ph=ph, ti=np.array([A, B, F_, G]) * s, sep=a * s, chi=q['chi'], S=st.pg()[1][0].max(), n=st.n, a=a)
+    return dict(P=P, e=e, ph=ph, ti=np.array([A, B, F_, G]) * s, sep=a * s, chi=q['chi'], n=st.n, a=a)
 def pos(o, t):
     M = np.mod(2 * np.pi * (t * 365.25 / o['P'] - o['ph']), 2 * np.pi); E = M + o['e'] * np.sin(M)
     for _ in range(40): E -= (E - o['e'] * np.sin(E) - M) / (1 - o['e'] * np.cos(E))
     x = np.cos(E) - o['e']; y = np.sqrt(1 - o['e'] ** 2) * np.sin(E); A, B, F_, G = o['ti']; return B * x + G * y, A * x + F_ * y
 
+_v, _d, _d2 = val, der, der2; ck = lambda f: (lambda c, u: f(c, u) if len(u) <= 40000 else np.concatenate([f(c[a:a + 40000], u[a:a + 40000]) for a in range(0, len(u), 40000)])); val, der, der2 = ck(_v), ck(_d), ck(_d2)
 have = [s for s in L.source_id if os.path.exists(f'{W}/{s}.npz')]; refs = [s for s in have if L.role[L.source_id == s].iloc[0] == 'ref']; tar = [s for s in have if s not in set(refs)]
 def load(s):
     z = np.load(f"{W}/{s}.npz"); m = z["m"]; y = m[:, 11:] - m[:, 9:10]; w = np.isfinite(y); ns = w.sum(1); y = np.where(w, y, 0.); x = m[:, 5:6] + m[:, 6:7] * np.arange(18)[None]; pk = y.argmax(1); ok = (pk > 1) & (pk < ns - 2) & (y.max(1) > 0); v = np.where(w, np.maximum(y, 0) + 1.3 * np.maximum(m[:, 9:10], 0) + m[:, 10:11] * 20., 1e12)
@@ -83,6 +84,7 @@ for it in range(7):                                                # line-spread
     Z['x0'] -= np.clip(np.nan_to_num(p[:, 1]), -20, 20); Z['A'] *= np.clip(np.nan_to_num(p[:, 0], nan=1.), .8, 1.2); r = np.sqrt((((Y - (X @ p[..., None])[..., 0]) ** 2 * w_)).mean(1)); hv = np.abs(c).sum(1) > 0; good = hv & (r < 3 * np.median(r[hv & isR]) if 1 else hv)
 good = hv & (r < 12 * np.median(r[hv & isR]))
 def moments(y, x, x0, A, v, K, inj=None):
+    if len(y) > 40000: z = [moments(*[q[a:a + 40000] for q in (y, x, x0, A, v, K)]) for a in range(0, len(y), 40000)]; return np.concatenate([q[0] for q in z]), np.concatenate([q[1] for q in z])
     c = C[K]; x0 = x0.copy(); A = A.copy()
     if inj is not None: f, off = inj; y = (1 - f) * y + f * A[:, None] * val(c, x - x0[:, None] - off[:, None])
     for it in range(4):
@@ -102,10 +104,20 @@ def slope(v, o):
     cv = np.linalg.pinv((X[k] * w[k, None]).T @ (X[k] * w[k, None])) * ((r[k] * w[k]) ** 2).sum() / max(k.sum() - 5, 1); return b[0], np.sqrt(cv[0, 0]), s, D2[k].std(), k.sum()
 IX = {s: np.where((Z['sid'] == s) & good)[0] for s in np.unique(Z['sid'])}; V = {s: visits(i) for s, i in IX.items()}; G_ = pd.Series({s: np.median(Z['A'][i]) for s, i in IX.items()}); RF = [s for s in V if s in set(refs) and len(V[s]) > 20]
 if __name__ == '__main__':
-    out = []
-    for s in tar:
-        if s not in V: continue
-        rw = L[L.source_id == s].iloc[0]; o = track(s, rw.P, rw.M); a = slope(V[s], o); near = sorted(RF, key=lambda z: abs(np.log(G_[z] / G_[s])))[:60]; z = np.array([slope(V[x], o)[0] for x in near]); z = z[np.isfinite(z)]; sc = (np.quantile(z, .84) - np.quantile(z, .16)) / 2
-        E, N_ = pos(o, Z['t'][IX[s]]); off = E * np.sin(Z['th'][IX[s]]) + N_ * np.cos(Z['th'][IX[s]]); inj = slope(visits(IX[s], (.5, off)), o)[0] - a[0]     # an equal second star put on the track of the same windows
-        out.append(dict(source_id=s, P=o['P'], e=o['e'], sep=o['sep'], a=o['a'], n=a[4], D2sd=a[3], qscat=a[2], ff=a[0], eff=a[1], refmed=np.median(z), refsc=sc, inj=inj, ff_cal=(a[0] - np.median(z)) / max(inj, .02) * .25, e_cal=np.hypot(sc, a[1] * 0) / max(inj, .02) * .25)); print({k: (round(float(v), 3) if k != 'source_id' else v) for k, v in out[-1].items()}, flush=True)
+    def one(s):
+        if s not in V or len(V[s]) < 14: return None
+        rw = L[L.source_id == s].iloc[0]
+        try: o = track(s, rw.P, rw.M)
+        except Exception as e: print('no orbit', s, repr(e)[:80], flush=True); return None
+        a = slope(V[s], o); near = sorted(RF, key=lambda z: abs(np.log(G_[z] / G_[s])))[:60]; z = np.array([slope(V[x], o)[0] for x in near]); z = z[np.isfinite(z)]; sc = (np.quantile(z, .84) - np.quantile(z, .16)) / 2; i = IX[s]
+        E, N_ = pos(o, Z['t'][i]); off = E * np.sin(Z['th'][i]) + N_ * np.cos(Z['th'][i]); inj = slope(visits(i, (.5, off)), o)[0] - a[0]     # an equal second star put on the track of the same windows
+        R_ = []                                                    # the same with clean references: what an equal pair would show
+        for x in near[:6]: j = IX[x]; E, N_ = pos(o, Z['t'][j]); R_.append(slope(visits(j, (.5, E * np.sin(Z['th'][j]) + N_ * np.cos(Z['th'][j]))), o)[0])
+        return dict(source_id=s, P=o['P'], e=o['e'], sep=o['sep'], a=o['a'], n=a[4], D2sd=a[3], qscat=a[2], ff=a[0], eff=a[1], refmed=np.median(z), refsc=sc, inj=inj, equal=np.nanmedian(R_))
+    out = []; t0 = time.time()
+    with Pool(3) as p_:
+        for j, r in enumerate(p_.imap_unordered(one, tar, chunksize=2)):
+            if r is not None: out.append(r)
+            if j % 50 == 49: print(j + 1, f'{time.time()-t0:.0f}s', flush=True); pd.DataFrame(out).to_csv(f'programs/planets/out/winlight_{grp}.csv', index=False)
     pd.DataFrame(out).to_csv(f'programs/planets/out/winlight_{grp}.csv', index=False)
+    print('FIT DONE', len(out))

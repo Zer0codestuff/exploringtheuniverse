@@ -18,7 +18,7 @@ A search for new astronomy in public survey archives, above all the raw epoch da
 | [Which Gaia DR4 black hole lens candidates survive light from an unseen companion](nodes/dr4-black-hole-candidates-blend-test/content.md) | yes |
 | [No hidden population of wide black holes around Sun-like stars within 100 pc](nodes/dark-companions-100pc/content.md) | yes |
 | [HD 15249: an invisible companion at the mass limit of white dwarfs](nodes/hd15249-dark-companion/content.md) | yes |
-| [A dark lens above 1.5 solar masses: black hole or neutron star](nodes/massive-dark-lens-4379/content.md) | in review |
+| [A dark lens above 1.5 solar masses: black hole or neutron star](nodes/massive-dark-lens-4379/content.md) | yes |
 
 ### The neighbourhood of the Sun
 | Result | Checked |

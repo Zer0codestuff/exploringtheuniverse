@@ -32,9 +32,9 @@ A neutron star of 2 solar masses fits worse by only 3.8 in chi-square, so a heav
   | True mass | First set | Second set |
   |---|---|---|
   | 1.3 | 0 of 400 | not run |
-  | 1.5 | 2 of 400 | 4 of 120 |
-  | 2.0 | 10 of 400 | 12 of 120 |
-  | 2.3 | 34 of 400 | 19 of 120 |
+  | 1.5 | 1 of 400 | 4 of 120 |
+  | 2.0 | 13 of 400 | 12 of 120 |
+  | 2.3 | 26 of 400 | 19 of 120 |
 
   So the mass is above 1.5 with about 97% confidence, and a neutron star is far from excluded.
 - **A star that slowly drifts in brightness.** A drift could hide part of the bend. In 29 stars of like colour and brightness Gaia's G drifts by about 2 millimagnitudes in five years. Allowing that, 1.5 solar masses fits worse by 7.0 instead of 9.9. With any smooth (cubic) drift it is still worse by 5.4, but 2.0 solar masses by only 1.4. The star itself looks steady: its yearly ZTF levels from 2019 to 2025 stay within 5 millimagnitudes in g and 2 in r.

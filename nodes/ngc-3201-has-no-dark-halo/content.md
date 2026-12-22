@@ -54,9 +54,9 @@ The rule was fixed before the final fits: clusters that keep stars beyond 44 par
 
 The mean of the seven is 2 +/- 21 thousand solar masses, or 32 +/- 24 without 47 Tuc. `sample.csv` also lists seven clusters on tighter orbits, where the Galaxy may have stripped any halo.
 
-**Three clusters show an excess that is not claimed as dark matter:**
+**Three clusters show an excess in this table that is not dark matter or not usable:**
 - **NGC 6397**: 276 +/- 71. Its outer stars are heated by the tides of the Galaxy. Simulated clusters without dark matter already give 63 on average. Yasin et al. also explain the outer excess without a halo that fills the cluster.
-- **Omega Centauri**: 536 +/- 158, with a poor fit. Crowding makes the catalogue errors about 2.1 times too small. With this factor 422 +/- 146 remain. The cause is not known.
+- **Omega Centauri**: 536 +/- 158, with a poor fit (chi-square 31 for 16 values). **This excess came from the analysis, not from the cluster.** The quality cuts remove more stars in the crowded inner part, so the assumed distribution of stars was too flat there. With complete star counts and the measured error factor of 2.1 for crowding, stars alone fit well (chi-square 9.5 for 16 values) and the dark mass is 79 +/- 142.
 - **NGC 7078**: 731 +/- 923. Also crowded (errors 1.8 times too small), no useful limit.
 
 ## What this means
@@ -78,6 +78,7 @@ Dark mass inside 50 parsecs for undamaged halos of the standard (NFW) shape with
 
 - The fit assumes a round cluster in balance and dark mass that grows with the square of the distance.
 - Other choices for NGC 3201 (error factors 1.0 to 1.3, G limits of 17.5 and 18.5, no quality cuts) give limits of 33,000 to 66,000 before the errors are enlarged. With G < 17 half of the stars are lost and the limit is 151,000.
+- The same correction, complete star counts, was tried afterwards on the other clusters. NGC 3201 gives 9 +/- 24 instead of 31 +/- 29, so the limit gets stronger. M5 gives -79 +/- 73, NGC 6752 11 +/- 76, M3 82 +/- 128. The fit of 47 Tuc gets worse. The table keeps the values of the method that was tested with blind simulations.
 - **Modified gravity is not tested.** One version (QUMOND) fits NGC 3201 as well as normal gravity, with 30% less mass in stars, because the pull of the Galaxy is too strong there.
 
 ## Already known

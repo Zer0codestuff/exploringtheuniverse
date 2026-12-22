@@ -71,7 +71,7 @@ def run(s):
         T = I.ztf(o, b)
         if int(s) in T: add(T, "ZTF " + b[1], 1.)
     f = importlib.util.spec_from_file_location("V", R + "/nodes/position-led-microlensing-dr4/verify.py"); W = importlib.util.module_from_spec(f); f.loader.exec_module(W)
-    W.a_, W.g_ = a, gg; W.z_ = pd.concat(L) if L else pd.DataFrame(dict(source_id=[], series=[])); W.s_ = pd.DataFrame(sh, columns="source_id series share nights comparison_stars".split()); W.START = {int(s): (h.p_t0, h.p_tE, abs(h.p_u0), h.p_piE)}; W.POS = {int(s): (ra, de)}
+    W.a_, W.g_ = a, gg; W.z_ = pd.concat(L) if L else pd.DataFrame(dict(source_id=[], series=[])); W.s_ = pd.DataFrame(sh, columns="source_id series share nights comparison_stars".split()); W.START = {int(s): (float(np.clip(h.p_t0, -3.19, 2.79)), float(np.clip(h.p_tE, .011, 2.9)), min(abs(h.p_u0), 7.9), min(h.p_piE, 2.9))}; W.POS = {int(s): (ra, de)}
     if L: W.z_.to_csv(o + "/ground.csv.gz", index=False); W.s_.to_csv(o + "/ground_series.csv", index=False)
     r = W.job(int(s)); r += "\n  " + ("no ground-based series" if not L else "; ".join("%s: %d nights, share %.2f" % (x[1], x[3], x[2]) for x in sh)); open(o + "/result.txt", "w").write(r); print(r, flush=True)
 if __name__ == "__main__":
