@@ -1,6 +1,6 @@
 """Goal 2: number density of the tracers, depth, dispersion profile with depth term, spherical Jeans models with anisotropy: stars, stars + dark matter, modified gravity.
 dmjeans.py cluster gmax k"""
-import sys, json, numpy as np, pandas as pd, emcee
+import sys, os, json, numpy as np, pandas as pd, emcee
 sys.path[:0] = ["programs/clusters/src"]; import dmprof as M; from scipy.optimize import minimize, least_squares
 G = 4.30091e-3; rg = np.geomspace(.1, 400, 260); LG = np.log(rg); from numba import njit
 def nu(p, r, rt): a, g1, g2 = np.exp(p[0]), p[1], p[2]; return (1 + (r / a) ** 2) ** (-g1 / 2) * (1 + (r / (6 * a)) ** 2) ** (-(g2 - g1) / 2) * np.clip(1 - (r / (1.6 * rt)) ** 2, 0, 1) ** 1.0
@@ -34,7 +34,7 @@ def profile(d, q, k, dens, tab, bins=None, depth=True):
         if len(x) < 10: continue
         nfe = dens * np.pi * (hi ** 2 - lo ** 2) * np.pi * Vw ** 2; fe = min(nfe / len(x), .95); sz = np.interp(x.r.median(), tab.R, tab.sz) if depth else 0.; z = fit(x, k, Vw, (fe, np.hypot(.3 * fe, 1. / len(x))), sz, q); R.append(dict(r=x.r.median(), n=len(x), nfe=nfe, err=np.median(np.hypot(x.er, x.et)) / 1.414, sz=sz, dep=np.hypot(q.pmra, q.pmdec) * M.KM * sz / 1e3 / 1.414, **z))
     return pd.DataFrame(R)
-_m = {}
+SPR = float(os.environ.get("SPR", .15)); _m = {}
 def mstar(q, pn, s, rt):                                                  # enclosed mass fraction of the stars: tracer shape stretched so that its half-mass radius is s * rhm
     k = (tuple(pn), rt)
     if k not in _m: y = nu(pn, rg, rt) * rg ** 2; c = np.r_[0, np.cumsum(.5 * (y[1:] + y[:-1]) * np.diff(rg))]; c /= c[-1]; _m[k] = (c, np.interp(.5, c, rg))
@@ -74,7 +74,7 @@ def run(n, gmax=18., k=1.15, verbose=True, data=None, depth=True, steps=2500):
         if kind == "dark" and not np.log(10) < th[4] < np.log(1e7): return -np.inf
         a, b = model(th, kind)
         if not np.all(a > 0) or not np.all(b > 0): return -np.inf
-        return -.5 * (((a - m2r) / er) ** 2 + ((b - m2t) / et) ** 2).sum() - .5 * (th[1] / .15) ** 2 - .5 * ((th[3] - np.log(3 * q.rhm)) / .7) ** 2
+        return -.5 * (((a - m2r) / er) ** 2 + ((b - m2t) / et) ** 2).sum() - .5 * (th[1] / SPR) ** 2 - .5 * ((th[3] - np.log(3 * q.rhm)) / .7) ** 2
     x0 = [np.log(q.M), 0, .1, np.log(3 * q.rhm)]
     for kind in ("stars", "darkfree", "mond"):
         x = x0 + ([0.] if kind == "darkfree" else []); r = minimize(lambda t: -lp(t, kind) if np.isfinite(lp(t, kind)) else 1e9, x, method="Nelder-Mead", options=dict(maxiter=6000, xatol=1e-3, fatol=1e-3, initial_simplex=np.vstack([x] + [np.array(x) + np.eye(len(x))[i] * ([.2, .1, .2, .3, 2e4][i]) for i in range(len(x))]))); nd = len(x)

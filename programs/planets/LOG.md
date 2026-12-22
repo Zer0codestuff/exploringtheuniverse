@@ -361,3 +361,23 @@ Goal: planets at the astrometric noise floor from raw Gaia DR4 epochs. Newest en
   BP-RP colour or 22 clean transits (epochs flagged as blended pairs; the 345 missing red stars with colour were rebuilt: none has 22 transits); 42 of 43 DPAC planet candidates in the volume were searched. (2) no-planets-around-white-dwarfs:
   52% of DR4-solved and 51% of other white dwarfs were in the sample: unbiased. (3) twins node: ultracool and FGK samples come from pre-DR4 catalogues; FGK coverage 77 against 95% at M_G 5 to 6 (EDR3 quality of binaries), no DPAC planet
   candidate lost inside the limits. One paragraph on this added to each content.md. ebsel/ebcsel fine.
+
+### 2026-12-22 evening: first halo rates and a CONTROL BIAS (frozen statistic unchanged, controls redrawn)
+- Repaired counts with the frozen statistic (src/halorate.py, guard dM): halo/thin LOW 0.48 (95% 0.10 to 2.1), HIGH 2.8 (1.4 to 6.2), Q 0.17 (0.03 to 0.85), P(Q<1) 0.984. NOT YET USABLE, see next point.
+- The thin control is biased. 34% of it has excess noise (halo 12, thick 11), rising to 56% at v < 10 km/s, and its share of DR4-solved stars is 4 to 7% instead of the pool's 10%. Reason: I matched colour as well as G and distance.
+  Halo subdwarfs lie 1 to 2 mag below the disc main sequence, so a disc star with the same colour, G and distance must also lie below it: that picks spurious parallaxes and avoids binaries (which lie above).
+  FIX: controls redrawn matching only G and distance (same absolute magnitude, no colour), all else frozen (src/halodisc.py). Decided from the noise and null shares, though the counts had been seen.
+- Same trap in ebcsel (round 6 'single stars' for the binaries): matched in colour, G and distance to eclipsing pairs, which lie ABOVE the sequence, so these controls are over-luminous and rich in hidden pairs (null RUWE 18 against 12%).
+  The 2.2% (13 to 80 M_J) of the 'desert' section above is therefore too high and the comparison there is WITHDRAWN until redone with unbiased single stars. The eclipsing-pair limit itself (< 0.74%) stands.
+- The triple-star node uses other controls (orbits matched on period, size, significance) for inclinations only: not affected.
+- GJ 10241 (coordinator query): not a wrong mass but an unbounded one. chi2 falls by only 2.7 from e 0.80 (5.9 M_J) to e 0.95 (11 to 16 M_J); posterior 5.4 (4.5 to 7.0). Count unchanged; without it the 0.2 to 0.66 Msun rate for 1 to 13 M_J is
+  0.43% instead of 0.49%. Text added; verify.py now holds each table mass fixed, refits, and fails above 2 sigma (GJ 10241: 1.2 sigma). ALL PASSED.
+- Better light test `src/halolight.py` (dM2: ten colours, scatter 0.20 mag halo, 0.14 thick, 0.11 thin): in the halo 7 of 8 testable companions at 13 to 25 M_J sit about 0.7 to 1.0 mag too high: equal twins, among them the published halo
+  "brown dwarf" hosts G 17-27 (Gaia DR4 4354390509300721536) and WT 697 (6423042162885872768).
+- LEAD: Gaia DR4 1732989587058316800 (G 15.4, 71 pc, retrograde, 362 km/s with a measured RV of -327 km/s, [Fe/H] about -1): 6.1 M_J if dark, P about 2000 d, e 0.7, S 50, DPAC orbit 1776 +- 246 d (Gaia-ASOI-02496, not known as a halo star
+  on flywheel). It is 0.6 mag FAINTER than its colours predict, so not a twin. Vetting next (src/halostar.py).
+- Vetting of the two planet-mass halo leads (src/halolead.py, tis.py with TIS=halo). A = 1732989587058316800: chi2 369.5 (line) -> 118.9 (acceleration) -> 30.0 (orbit), 56 transits in 29 visits, 0 of 2000 visit flips, same without calibration, both telescopes agree, CCD scatter normal.
+  Posterior m 7.4 M_J (68% 5.9 to 13.6, 95% 5.0 to 55), 83% below 13, period 1954 to 20,000 d (not closed by the data). 1.4 mag fainter than the median halo star of its colours. Remaining risk: twin pair of very low metallicity.
+  B = 2198082215349388160 (GSE orbit, 116 pc): 0 of 2000 flips, m 6.3 (5.1 to 10.2), but dM2 -0.30: planet or twin undecided.
+- XP plan: regress absolute magnitude from XP coefficients (metallicity sensitive) of quiet halo and thick-disc M dwarfs; a twin sits 0.75 mag too bright. DR3 DataLink service hangs; DR4 bulk files are read by range instead (src/xpbulk.py -> data/planets/halo/xp4.parquet).
+- chain_halo3.sh (search of the unbiased controls, then injections) runs since 19:30, log out/chain_halo3.log, ends with CHAIN DONE.

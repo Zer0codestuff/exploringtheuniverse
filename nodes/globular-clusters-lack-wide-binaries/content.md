@@ -78,13 +78,14 @@ A close encounter is a star passing within twice the size of the orbit, counted 
 - **Missed pairs.** Official DR4 orbits used as artificial signals, with new code, change the ratio of the search efficiencies by 2%.
 - **False orbits.** An orbit seen on the sky predicts how the velocity must change. Of 26 cluster pairs that DR4 velocities can test, 25 follow the prediction.
 - **Crowding.** All transits with a catalogued neighbour inside the window were removed. Artificial orbits went into the real cluster data.
+- **Hidden quality cuts.** DR4 gives no RUWE value for stars that it solved as pairs. No RUWE cut was used. If all such stars were dropped, or a DR3 cut of 1.4 applied, the ratio stays at 5.6 to 6.0.
 
 ## What could still kill it
 
 - The encounter numbers rest on today's cluster models. Clusters that lost most of their mass were denser once. That is the second picture above, not an error, but it cannot be excluded.
 - Periods below 146 days are undecided: no safe cluster orbit is found where 2.7 are expected. If tight pairs turned out to be normal, destruction would be favoured again.
 - The absolute rates depend on the assumed companion masses and orbit shapes (by 20% or more). The ratio does not, as long as both samples share them.
-- Clusters differ. M71 (NGC 6838) has 10 pairs where the average predicts 2 and is compatible with the field.
+- Clusters differ. M71 (NGC 6838) has 10 pairs where the average predicts 2 and is compatible with the field. It was born with the lowest mass of all of them. The node "Open clusters keep their star pairs, globular clusters lost them" follows this up.
 
 ## Tried and not claimed
 

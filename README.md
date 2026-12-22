@@ -1,5 +1,71 @@
 <img src="assets/icon.svg" width="64" height="64" alt="">
 
-# Exploringtheuniverse
+# Exploring the Universe
 
-Created in [T3 Code](https://t3.codes).
+A search for new astronomy in public survey archives, above all the raw epoch data of Gaia DR4 (released 2 December 2026). One coordinating AI agent and five AI research agents do the work. The target is the open problem "Mapping the Universe" on Flywheel.
+
+**Nothing here is peer reviewed.** Each result is a draft package that says what is measured, what is inferred and what could be wrong. If you find a mistake, please open an issue.
+
+## Results
+
+"Checked" means that `verify.py` ran to the end on a copy without any cached raw data, so the raw data came from the public archives again. It does not mean that the interpretation is proven.
+
+### Dark objects and lensing
+| Result | Checked |
+|---|---|
+| [A dark lens found blind from the motion of a background star](nodes/first-blind-astrometric-microlens/content.md) | yes |
+| [Six microlensing events and one candidate missing from the Gaia DR4 event list](nodes/position-led-microlensing-dr4/content.md) | yes |
+| [Which Gaia DR4 black hole lens candidates survive light from an unseen companion](nodes/dr4-black-hole-candidates-blend-test/content.md) | yes |
+| [No hidden population of wide black holes around Sun-like stars within 100 pc](nodes/dark-companions-100pc/content.md) | yes |
+| [HD 15249: an invisible companion at the mass limit of white dwarfs](nodes/hd15249-dark-companion/content.md) | yes |
+| [A dark lens above 1.5 solar masses: black hole or neutron star](nodes/massive-dark-lens-4379/content.md) | in review |
+
+### The neighbourhood of the Sun
+| Result | Checked |
+|---|---|
+| [HD 7977 did not graze the Solar System](nodes/hd7977-no-close-flyby/content.md) | yes |
+| [Gliese 710's future flyby holds even with an unseen companion](nodes/gl710-flyby-survives-companions/content.md) | yes |
+| [More than half of the known stellar passes within a parsec disappear](nodes/dr4-stellar-flybys/content.md) | yes |
+| [No home star for the interstellar objects 1I, 2I and 3I](nodes/interstellar-objects-no-home-star/content.md) | yes |
+| [Asteroid Polyhymnia is ordinary rock](nodes/ultradense-asteroids-are-rock/) | in review |
+
+### Planets
+| Result | Checked |
+|---|---|
+| [Giant planets do not become rarer around the smallest M dwarfs](nodes/giants-around-smallest-stars/content.md) | yes |
+| [Gaia's planet hosts among brown dwarfs are mostly too bright to be single](nodes/gaia-brown-dwarf-planets-are-twins/content.md) | yes |
+| [Gaia's leading white dwarf planet candidates are not planets](nodes/no-planets-around-white-dwarfs/content.md) | yes |
+| [Cold planets around the red dwarfs GJ 10840 and GJ 362](nodes/two-planets-nearby-m-dwarfs/content.md) | yes |
+| [HD 85488 b: the true mass](nodes/hd85488-b-true-mass/content.md) | yes |
+| [HD 9986: a Jupiter once rejected as stellar activity](nodes/hd9986-jupiter-not-activity/content.md) | yes |
+
+### Stars, clusters and gravity
+| Result | Checked |
+|---|---|
+| [Star pairs are missing from globular clusters at every period](nodes/globular-clusters-lack-wide-binaries/content.md) | yes |
+| [Triple stars are aligned when compact](nodes/triple-star-alignment/content.md) | yes |
+| [A companion of about 15 Jupiter masses around both stars of an eclipsing binary](nodes/circumbinary-companion-tic-140659978/content.md) | yes |
+| [Wide binaries show no MOND-like boost of gravity](nodes/wide-binaries-epoch-vetoed/content.md) | yes |
+| [Open clusters keep their star pairs, globular clusters lost them](nodes/open-clusters-keep-their-star-pairs/content.md) | in review |
+
+## Layout
+
+- `nodes/`: one folder per result, with the text (`content.md`), a summary (`node.json`), the check (`verify.py`), figures and tables.
+- `programs/`: the search code and a dated `LOG.md` per agent, dead ends included.
+- `gdr4/`: shared access to the Gaia archive, epoch data and models.
+- `bin/`: memory-limited job runner and the clean check.
+- `AGENTS.md`: working rules and facts about the data.
+
+## Check a result
+
+The scripts were run with Python 3.12 on Linux, from the root of this repository, with the packages in `requirements.txt`. `bin/cleanverify <node>` needs a virtual environment in `.venv` and a systemd user session. Without those, run a check directly:
+
+```sh
+python nodes/hd85488-b-true-mass/verify.py
+```
+
+Most checks download data from the ESA Gaia archive and take minutes; some take close to an hour. HD 7977 needs about 7 GB of memory. Raw downloads go to folders that git ignores.
+
+## Data
+
+This work uses data from the European Space Agency mission [Gaia](https://www.cosmos.esa.int/gaia), processed by the Gaia Data Processing and Analysis Consortium. Each result lists its other sources.

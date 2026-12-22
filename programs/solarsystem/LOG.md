@@ -145,3 +145,12 @@ Not chosen: gravity tests (planetary ranging wins by orders of magnitude for Q2,
   When massf2 exists it replaces massf for the same targets.
 - `nodes/ultradense-asteroids-are-rock/verify.py`: independent code (scipy DOP853, DE440s, Horizons orbits, ESA archive, MPC API). First result: Polyhymnia from (3994) alone
   -0.53 +- 0.45 e18 kg, 15 sigma below the published value. Pipeline for the same asteroid 0.22 +- 0.32.
+
+### 2026-12-22 20:00 Ultradense node finished; systematic of the independent check found
+- The negative Ludmilla mass and the low masses of the first `verify.py` came from outdated perturber masses (JPL SB441 values for the asteroids met by the test asteroids) and from only 19 + local perturbers.
+  Diagnosis on known bodies: Kalliope from (4181) came out 17.8 instead of 7.8, Lutetia from (35971) 21.9 instead of 1.7. With the Fuentes-Munoz+2025 masses, all 373 SB441 perturbers and star catalogue
+  debiasing: 20 refits of Vesta, Psyche, Lutetia, Kalliope, Eugenia, Sylvia, Mathilde, rms pull 1.05. Polyhymnia 0.05 +- 0.33, Atala 1.00 +- 0.59, Ludmilla -0.74 +- 0.42, De Sitter 0.14 +- 0.21 (e18 kg).
+- Pipeline against 49 SiMDA rank A and B masses: rms pull 0.9, no bias; so its formal errors are honest (`data/solarsystem/refcheck.csv`, script `data/solarsystem/t1.py`).
+- Claimed masses injected into the raw data are recovered by verify.py at 97 to 103 percent. `bin/cleanverify` passes in 12.4 minutes.
+- Rebuild order when all bins are in: `ultra.py`, `mknode_ultra.py`, `data/solarsystem/mkv.py`, then cleanverify, then the numbers in content.md and node.json.
+- `limits2.py` -> `limits_mbc.csv`: census limits in units of the measured JPL forces of the main-belt comets 238P and 358P.

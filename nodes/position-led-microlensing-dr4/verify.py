@@ -3,6 +3,7 @@ astrometry.csv  Gaia DR4 epoch astrometry merged per visit: along-scan position 
 gaia_g.csv      Gaia G per transit
 ground.csv.gz   nightly ASAS-SN and ZTF magnitudes [mmag] of each event star and of its comparison stars c00, c01, ... after subtraction of the median comparison star in every exposure
 ground_series.csv  share = part of the light in the measuring aperture that comes from the star
+Two options: one = one process instead of three, table = only the comparison with the DR4 event list (epochs and table values are downloaded).
 Step 1 fits the lens to Gaia alone (positions and G). Step 2 asks how large the ground-based brightening is in units of that forecast, with one free level per camera; every comparison star gets the same fit."""
 import os
 os.environ["OMP_NUM_THREADS"] = os.environ["OPENBLAS_NUM_THREADS"] = "1"
@@ -50,6 +51,48 @@ def job(s):
         if am > 2.5 * ee: out.append("             date: the ground-based data prefer the forecast moved by %+.1f yr (%+.1f to %+.1f, chi2 within 4 of the best; -2 to +2 yr tried)" % slide(z.star.values.astype(float)))
     if AA: v, e_ = np.array(AA).T; W_ = e_ ** -2.; out.append("  ALL ground-based data: %.2f +- %.2f of the forecast" % ((v * W_).sum() / W_.sum(), W_.sum() ** -.5))
     return "\n".join(out)
+def raw(kind, s):
+    """Epoch product of one star from the Gaia archive."""
+    import io, time, zipfile, requests
+    for i in range(6):
+        try: z = zipfile.ZipFile(io.BytesIO(requests.post("https://gea.esac.esa.int/data-server/data", data=dict(ID=str(s), RETRIEVAL_TYPE=kind, DATA_STRUCTURE="DATAMODEL_GAIA", FORMAT="csv", RELEASE="Gaia DR4", USE_ZIP_ALWAYS="true"), timeout=600).content)); return pd.read_csv(io.BytesIO(z.read(next(n for n in z.namelist() if n.endswith(".csv")))), low_memory=False)
+        except (requests.RequestException, zipfile.BadZipFile): time.sleep(5 * 2 ** i)
+    raise RuntimeError("Gaia archive does not answer")
+KNOWN = (5842035376687579904, 4504428594756839168, 5882451358234169984, 4042375841302532608, 5835099485607694848, 5230425299224777088)          # the six of our 16 stars that are in the DR4 event list
+def known(d):
+    """Einstein radius of one DR4 table event refitted here from raw epochs (positions + G), beside the table's own value. d: row of gaiadr4.vari_microlensing joined with the position, fetched below."""
+    s = int(d["source_id"]); A = lambda v: np.array([np.nan if x.strip().lower() in ("nan", "null", "") else float(x) for x in str(v).strip("()[] ").split(",")]); Y = 365.25 * 86400e9; R, bad = [], set()
+    for r in raw("EPOCH_ASTROMETRY", s).itertuples():
+        if str(r.multipeak).lower() == "true" or str(r.blended).lower() == "true": bad.add(int(r.transit_id)); continue
+        if (int(r.transit_proc_flags) >> 15) & 1 or not np.isfinite(r.obs_time_bary_corr): continue
+        w, e, h, T = A(r.centroid_pos_al), A(r.centroid_pos_error_al), A(r.scan_pos_angle), A(r.obs_time_tcb); fl = np.nan_to_num(A(r.ccd_proc_flags), nan=32).astype(int); k = np.isfinite(w * e * h * T) & (e > 0) & ((fl & 1056) == 0) & np.isin(fl & 15, (0, 4, 9)); k[0] = False
+        if k.sum() < 3: continue
+        w, e, h, T = w[k], e[k], np.radians(h[k]), T[k]; m = np.median(w); j = np.abs(w - m) < 4 * np.maximum(1.4826 * np.median(np.abs(w - m)), e); W = e[j] ** -2.; b = np.average(w[j], weights=W); c = max(np.sum((w[j] - b) ** 2 * W) / max(j.sum() - 1, 1), 1); R.append(((np.average(T[j], weights=W) + r.obs_time_bary_corr) / Y - 7.5, np.arctan2(np.sin(h[j]).mean(), np.cos(h[j]).mean()), b, c / W.sum() + .06 ** 2, r.parallax_factor_al))
+    a = np.array(sorted(R)); v = np.zeros(len(a), int); f = 0
+    for i in range(1, len(a)): v[i] = v[i - 1] + (a[i, 0] - a[i - 1, 0] > .004 or abs((a[i, 1] - a[f, 1] + np.pi) % (2 * np.pi) - np.pi) > .07); f = i if v[i] != v[i - 1] else f
+    W = 1 / a[:, 3]; n = np.bincount(v, W); g = lambda x: np.bincount(v, W * x) / n; th = np.arctan2(g(np.sin(a[:, 1])), g(np.cos(a[:, 1]))); t, S, C, w, e, F = g(a[:, 0]), np.sin(th), np.cos(th), g(a[:, 2]), n ** -.5, g(a[:, 4]); X5 = np.column_stack([S, C, F, t * S, t * C]); E, N = sun(t, d["ra"], d["dec"])
+    p = raw("EPOCH_PHOTOMETRY", s); p = p[~p.transit_id.isin(bad)]; num = lambda c: pd.to_numeric(p[c], errors="coerce").values; tg = num("g_obs_time"); tg = tg / 365.25 - 7.5 if np.nanmedian(tg) < 1e5 else tg / Y - 7.5; mg, eg = 1e3 * num("g_mag"), 1085.7 / num("g_flux_over_error"); k = np.isfinite(tg * mg * eg); tg, mg, eg = tg[k], mg[k], np.hypot(eg[k], 4.); Eg, Ng = sun(tg, d["ra"], d["dec"])
+    def lin(q): x, y = u(q, t, E, N); X = np.column_stack([X5, (S * x + C * y) / (x * x + y * y + 2)]) / e[:, None]; b = np.linalg.lstsq(X, w / e, rcond=None)[0]; return w / e - X @ b, b, X
+    fs = lambda q: 1 / (1 + np.exp(-q[5]))                                                                                                # share of the light that belongs to the star (blending)
+    def ph(q): y = mg + 2500 * np.log10(1 + fs(q) * (10 ** (mag(q, tg, Eg, Ng) / 2500) - 1)); return (y - np.average(y, weights=eg ** -2)) / eg
+    best = None; t0, te, u0 = d["paczynski0_tmax"], d["paczynski0_te"], abs(d["paczynski0_u0"]); t0 = (t0 - 2457936.875 if t0 > 2e6 else t0 - 7.5 * 365.25) / 365.25
+    for lt in (te, 1.6 * te):
+        for sg in (1, -1):
+            for h in np.arange(0, 6.2, .785):
+                for bl in (5., 0.):
+                    try: r = least_squares(lambda q: np.r_[lin(q)[0], ph(q)], [t0, np.log(lt / 365.25), sg * max(u0, .05), .1 * np.sin(h), .1 * np.cos(h), bl], x_scale=[.02, .1, .1, .1, .1, 1], loss="soft_l1", bounds=([-3.5, np.log(.005), -8, -3, -3, -4], [3, 1.5, 8, 3, 3, 8]), max_nfev=150)
+                    except np.linalg.LinAlgError: continue
+                    if lin(r.x)[1][-1] > 0 and (best is None or r.cost < best.cost): best = r
+    r, b, X = lin(best.x); c = (r ** 2).sum() / (len(t) - 6); return "| %d | %.2f +/- %.2f | %.2f +/- %.2f | %.1f sigma | our position chi2 %.0f for %d visits; table chi2 per degree of freedom %.1f |" % (s, b[-1], np.linalg.inv(X.T @ X)[-1, -1] ** .5 * max(c, 1) ** .5, d["paczynski3_einstein_radius"], d["paczynski3_einstein_radius_error"], abs(b[-1] - d["paczynski3_einstein_radius"]) / np.hypot(np.linalg.inv(X.T @ X)[-1, -1] ** .5 * max(c, 1) ** .5, d["paczynski3_einstein_radius_error"]), (r ** 2).sum(), len(t), d["paczynski3_chi2_dof"])
+def table():
+    import io, requests
+    q = "SELECT m.source_id, s.ra, s.dec, m.paczynski0_tmax, m.paczynski0_te, m.paczynski0_u0, m.paczynski3_einstein_radius, m.paczynski3_einstein_radius_error, m.paczynski3_chi2_dof FROM gaiadr4.vari_microlensing AS m JOIN gaiadr4.gaia_source AS s ON s.source_id = m.source_id WHERE m.source_id IN (%s)" % ",".join(map(str, KNOWN))
+    r = requests.get("https://gea.esac.esa.int/tap-server/tap/sync", params=dict(REQUEST="doQuery", LANG="ADQL", FORMAT="csv", QUERY=q), timeout=300); r.raise_for_status(); d = pd.read_csv(io.StringIO(r.text)); assert sorted(d.source_id) == sorted(KNOWN); return [x.to_dict() | {"source_id": int(i)} for i, (_, x) in zip(d.source_id, d.iterrows())]
 if __name__ == "__main__":
-    with mp.get_context("spawn").Pool(3) as p:
-        for x in p.imap(job, [int(v) for v in sys.argv[1:]] or list(START)): print(x, flush=True)
+    N_ = [int(v) for v in sys.argv[1:] if v.isdigit()]; P_ = 1 if "one" in sys.argv else 3
+    with mp.get_context("spawn").Pool(P_) as p:
+        if "table" not in sys.argv:
+            for x in p.imap(job, N_ or list(START)): print(x, flush=True)
+        if not N_:
+            print("\nKnown events, Einstein radius in mas, both values matched by source_id\n| Star | Refit here | gaiadr4.vari_microlensing | Difference | Fit quality |\n|---|---|---|---|---|", flush=True)
+            for x in p.imap(known, table()): print(x, flush=True)

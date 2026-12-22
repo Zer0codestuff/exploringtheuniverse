@@ -2,7 +2,10 @@
 to the isotropic, log-uniform-mass prior (Jacobian 1/(a^4 sin^2 i)). No chains, no autocorrelation. Boxes shrink in 4 rounds; effective sample size reported. tis.py sid [sid ...] -> out/tis.jsonl"""
 import sys, json; sys.argv, A = sys.argv[:1], sys.argv[1:]; sys.path.insert(0, 'programs/planets/src'); from joint import *
 from multiprocessing import Pool
-CATT = pd.read_parquet(O + 'cat.parquet'); MS = {2910909931633597312: .513, 1071195187567668480: .425}
+MS = {2910909931633597312: .513, 1071195187567668480: .425}
+HALO = os.environ.get('TIS') == 'halo'     # TIS=halo: halo sample with its own calibration and host masses
+if HALO: os.environ['SMP'] = 'halo'; from ucdbase import ustar, cat as hcat, FL; CATT = hcat(); CATT['mass'] = CATT.M
+else: CATT = pd.read_parquet(O + 'cat.parquet')
 def basis(J, P, e, ph):
     B = kcols(J.b, P, e, ph); z = np.zeros((J.m, 4))
     if J.hb is not None: H = kcols(J.hb, P, e, ph).reshape(4, -1, 4).mean(1); z[-2] = (H[0] - H[1]) / (J.hg[5] - J.hg[4]); z[-1] = (H[2] - H[3]) / (J.hg[5] - J.hg[4])
@@ -11,10 +14,10 @@ def camp(T):
     A_, B, F_, G = T.T; s, d = np.arctan2(B - F_, A_ + G), np.arctan2(-B - F_, A_ - G); u, v = .5 * (A_ ** 2 + B ** 2 + F_ ** 2 + G ** 2), A_ * G - B * F_; a = np.sqrt(u + np.sqrt(np.maximum(u * u - v * v, 0))); return a, np.clip(v / a ** 2, -1, 1)
 def one(s, n=60000, hg=True):
     try:
-        for f in ('tr25f.parquet', 'tr25m.parquet', 'trwd.parquet', 'trrv.parquet'):
+        for f in (('trhalo.parquet',) if HALO else ('tr25f.parquet', 'tr25m.parquet', 'trwd.parquet', 'trrv.parquet')):
             tr = pd.read_parquet(O + f, filters=[('sid', '==', s)])
             if len(tr): break
-        r = CATT.loc[s]; M = MS.get(s, r.mass if r.mass == r.mass else .6); st = star(s, tr, r, hg=hgof(s) if hg else None); X, y, e0, m = st.aug(); J = Joint.__new__(Joint); J.b, J.m, J.hg = st.b, m, getattr(st, 'hg', None); J.hb = None if J.hg is None else hgframe(J.hg); plx = st.fit()[0][2]
+        r = CATT.loc[s]; M = MS.get(s, r.mass if r.mass == r.mass else .6); st = ustar(s, tr.reset_index(drop=True), r, floor=FL, clip=7.) if HALO else star(s, tr, r, hg=hgof(s) if hg else None); X, y, e0, m = st.aug(); J = Joint.__new__(Joint); J.b, J.m, J.hg = st.b, m, getattr(st, 'hg', None); J.hb = None if J.hg is None else hgframe(J.hg); plx = st.fit()[0][2]
         rng = np.random.default_rng(1); sc = 1.; box = [np.log(20), np.log(40000), 0, .95, 0, 1]; Q, _ = np.linalg.qr(X / e0[:, None]); yq = y / e0; yq = yq - Q @ (Q.T @ yq); c0 = yq @ yq
         for rd in range(5):
             N = n if rd < 4 else 3 * n; lp, ec, ph = rng.uniform(box[0], box[1], N), rng.uniform(box[2], box[3], N), rng.uniform(box[4], box[5], N); C = np.empty(N); T = np.empty((N, 4)); L = np.empty(N)

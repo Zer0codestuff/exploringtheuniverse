@@ -12,12 +12,12 @@ def rate(lo, hi, m0, m1, clean=True, Sc=22, Sa=15, slope=-.3, drop=()):
     a = s[s.star_mass.between(lo, hi) & (s.clean | (not clean)) & ~s.name.str.strip().isin(drop)]; i = I[I.star_mass.between(lo, hi) & (I.clean | (not clean))]; w = i.true_mass ** slope; f = lambda x: (x.S > Sc) & (x.S_acc > Sa) & x.period.between(100, 1400) & x.planet_mass.between(m0, m1)
     k = int(f(a).sum()); c = (w * f(i)).sum() / (w * (i.true_period.between(100, 1400) & i.true_mass.between(m0, m1))).sum(); n = len(a) * c; return len(a), k, c, n, 100 * gamma.ppf([.5, .16, .84, .025, .975], k + .5) / n
 print('Stars with a planet, periods 100 to 1400 d. Completeness = found inside the box / injected inside the box.')
-for lab, kw in (('main result', {}), ('no image cut', dict(clean=False)), ('stricter S > 30', dict(Sc=30)), ('flat mass prior', dict(slope=0.)), ('no GJ 12531', dict(drop=('GJ 12531',))), ('no 12531, 773 B', dict(drop=('GJ 12531', 'GJ 773 B')))):
+for lab, kw in (('main result', {}), ('no image cut', dict(clean=False)), ('stricter S > 30', dict(Sc=30)), ('flat mass prior', dict(slope=0.)), ('no GJ 12531', dict(drop=('GJ 12531',))), ('no 12531, 773 B', dict(drop=('GJ 12531', 'GJ 773 B'))), ('no GJ 10241', dict(drop=('GJ 10241',)))):
     for m0, m1 in ((.3, 3), (1, 13), (.3, 13)):
         R = [rate(lo, hi, m0, m1, **kw) for lo, hi in ((.075, .2), (.2, .66), (.075, .66))]; print('%-16s %4.1f-%-2d M_J ' % (lab, m0, m1) + ' | '.join('%s: %d of %d, C %.2f, %.2f%% [%.2f, %.2f]' % (n, r[1], r[0], r[2], *r[4][:3]) for n, r in zip(('<0.2', '0.2-0.66', 'all'), R)))
         g = np.random.default_rng(0); x = g.gamma(R[0][1] + .5, 1 / R[0][3], 400000) / g.gamma(R[1][1] + .5, 1 / R[1][3], 400000); print('%27s small/large star ratio %.2f, 95%% %.2f to %.2f, one-sided p(equal rates) %.3f' % ('', np.median(x), *np.percentile(x, [2.5, 97.5]), binom.sf(R[0][1] - 1, R[0][1] + R[1][1], R[0][3] / (R[0][3] + R[1][3]))))
 if len(sys.argv) > 1 and sys.argv[1] == '--rates': sys.exit()
-T = pd.read_csv(f'{H}/detections_astrometry.csv'); print('\nIndependent orbit refits: chi2 single star -> orbit (transits)')
+BAD = []; T = pd.read_csv(f'{H}/detections_astrometry.csv'); print('\nIndependent orbit refits: chi2 single star -> orbit (transits). "off" = how far, in sigma, the table mass and the published median mass lie from the refit (profile likelihood, all other elements free)')
 for r in d.itertuples():
     t = T[T.source_id == r.source_id].dropna(axis=1, how='all'); nu = [c for c in t if c.startswith('nuis') and not c.endswith('sigma')]; S, C = np.sin(t.scan_angle.values), np.cos(t.scan_angle.values); X = np.column_stack([S, C, t.parallax_factor, t.t * S, t.t * C] + [t[c] for c in nu]); m = len(nu)
     P = np.zeros((m, X.shape[1])); P[np.arange(m), 5 + np.arange(m)] = [1 / t[c + '_sigma'].iloc[0] for c in nu]; A = np.vstack([X / t.sigma.values[:, None], P]); y = np.r_[t.w / t.sigma, np.zeros(m)]; Q = np.linalg.qr(A)[0]; plx = 1e3 / r.distance_pc
@@ -26,5 +26,11 @@ for r in d.itertuples():
     for k in range(16):
         f = least_squares(res, [np.log(r.period_fit) + .05 * g.normal(), *(.3 * g.normal(size=2)), g.uniform(0, 6.28), g.uniform(-.9, .9), g.uniform(0, 6.28), np.log(r.mass_fit * 318)], bounds=(lo, hi), x_scale=[.05, .3, .3, 1, .5, 1, .5], max_nfev=80)
         if b is None or f.cost < b.cost: b = f
-    print('  %-11s %8.1f -> %6.1f (%3d)  P %6.1f d  m %5.2f M_J   table: P %6.1f, m %5.2f' % (r.name, c0, 2 * b.cost, len(t), np.exp(b.x[0]), np.exp(b.x[6]) / 317.83, r.period_fit, r.mass_fit))
+    off = []; sc = max(1., 2 * b.cost / (len(t) - 12))
+    for mm in (r.mass_fit, r.planet_mass):          # chi2 rise when the mass is held at the table value
+        if mm != mm: continue
+        z = min((least_squares(lambda v: res([*v, np.log(mm * 317.83)]), [*(b.x[:6] if k == 0 else [b.x[0] + .02 * g.normal(), *(.4 * g.normal(size=2)), g.uniform(0, 6.28), g.uniform(-.9, .9), g.uniform(0, 6.28)])], bounds=(lo[:6], hi[:6]), x_scale=[.05, .3, .3, 1, .5, 1], max_nfev=80) for k in range(9)), key=lambda f: f.cost); off.append(np.sqrt(max(2 * (z.cost - b.cost), 0) / sc))
+    BAD += [r.name] if max(off) > 2 or abs(np.exp(b.x[0]) / r.period_fit - 1) > .15 else []
+    print('  %-11s %8.1f -> %6.1f (%3d)  P %6.1f d  m %5.2f M_J (e %.2f)   table: P %6.1f, m %5.2f   off %s' % (r.name, c0, 2 * b.cost, len(t), np.exp(b.x[0]), np.exp(b.x[6]) / 317.83, b.x[1] ** 2 + b.x[2] ** 2, r.period_fit, r.mass_fit, ' '.join('%.1f' % x for x in off)))
 if '--raw' in sys.argv: r = d[d.name == 'GJ 13265 B'].iloc[0]; t = T[T.source_id == r.source_id]; p = f'{H}/raw_check_astrometry.csv'; t.to_csv(p, index=False); of.raw('raw_check', dict(source_id=str(r.source_id))); os.remove(p)
+print('ALL PASSED' if not BAD else 'FAILED, refit more than 2 sigma from the table: ' + ', '.join(BAD)); sys.exit(bool(BAD))

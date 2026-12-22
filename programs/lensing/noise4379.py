@@ -1,0 +1,8 @@
+"""How solid is the small parallax (large mass) of 4379409552792501376? Residual structure of Gaia G, chi2 profile in piE under different noise models."""
+import sys, os, numpy as np, pandas as pd, importlib.util; sys.dont_write_bytecode = True; sys.argv = sys.argv[:1] + ["fast"]
+f = importlib.util.spec_from_file_location("V", "nodes/massive-dark-lens-4379/verify.py"); V = importlib.util.module_from_spec(f); f.loader.exec_module(V); from scipy.optimize import least_squares
+A, tg, mg, eg0 = V.A_, V.tg, V.mg, V.eg; eg = np.hypot(np.sqrt(np.clip(eg0 ** 2 - 9, 0, None)), 0.) ; print("formal G errors mmag: median %.2f" % np.median(eg))
+vis = np.r_[0, np.cumsum(np.diff(np.sort(tg)) > .004)]; o = np.argsort(tg); tg, mg, eg, eg0 = tg[o], mg[o], eg[o], eg0[o]; V.tg, V.mg, V.eg, V.Pg = tg, mg, eg0, V.sun(tg)
+J = V.best(lambda q: np.r_[V.pos(q), V.light(q)], (.2,)); q = J.x; r = mg + V.dm(q, tg, V.Pg); r -= np.median(r); ok = np.abs(r) < 15; print("best", np.round(q, 3), "outliers", (~ok).sum(), np.round(r[~ok], 1), np.round(2017.5 + tg[~ok], 2))
+d = pd.DataFrame(dict(v=vis, t=tg, r=r, e=eg))[ok]; g = d.groupby("v").r; m = g.mean(); n = g.size(); w = np.sqrt(((d.r - d.v.map(m)) ** 2).sum() / (len(d) - len(m))); b = m.std(); print("scatter: per transit %.2f, within a visit %.2f, of visit means %.2f (white noise would give %.2f)" % (d.r.std(), w, b, w * np.sqrt((1 / n).mean()))); print("median transits per visit", n.median(), "visits", len(n))
+near = np.abs(d.t - q[0]) < .5; print("residual scatter near the event (0.5 yr) %.2f, elsewhere %.2f" % (d.r[near].std(), d.r[~near].std())); print("per visit:", " ".join("%.2f:%+.1f(%d)" % (2017.5 + a, x, k) for a, x, k in zip(d.groupby("v").t.mean(), m, n)))

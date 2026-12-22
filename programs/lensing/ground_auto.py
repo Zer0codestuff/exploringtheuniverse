@@ -7,32 +7,35 @@ from gdr4 import tap
 O = "data/lensing/auto"; NASN, NZTF = int(os.environ.get("NASN", 14)), int(os.environ.get("NZTF", 30)); B = "https://asassn-v3.ifa.hawaii.edu/v3/stars/"; Z = "https://db.ztf.snad.space/api/v3/data/latest/circle/full/json"; LIM = int(os.environ.get("ASNLIM", 450))
 def used():
     f = O + "/asn_requests.csv"; return int((pd.read_csv(f, header=None)[0] > time.time() - 86400).sum()) if os.path.exists(f) else 0
+def blocked():
+    f = O + "/asn_blocked_until"; return os.path.exists(f) and float(open(f).read()) > time.time()
 def get(u, pause, **k):
     for i in range(4):
         if u.startswith(B): open(O + "/asn_requests.csv", "a").write(f"{time.time():.0f}\n")
         try: r = requests.get(u, timeout=90, **k)
         except requests.RequestException: time.sleep(20 * (i + 1)); continue
         time.sleep(pause)
+        if r.status_code == 429 and float(r.headers.get("Retry-After", 0)) > 300: open(O + "/asn_blocked_until", "w").write(str(time.time() + float(r.headers["Retry-After"]))); print("ASAS-SN daily limit reached: no request before", r.headers["Retry-After"], "s", flush=True); return None
         if r.status_code == 429: time.sleep(min(90, float(r.headers.get("Retry-After", 30)))); continue
         return r
 def fetch(s):
     o = f"{O}/{s}"; os.makedirs(o, exist_ok=True); f = o + "/stars.csv"
-    if not os.path.exists(f):
+    if not os.path.exists(f) or len(pd.read_csv(f)) < 10:
         t = tap.tap(f"SELECT source_id,ra,dec,phot_g_mean_mag AS gm,bp_rp AS col FROM gaiadr4.gaia_source WHERE source_id={s}").iloc[0]; col = t.col if np.isfinite(t.col) else 1.
         for w in (.5, 1., 1.5):
             g = tap.tap(f"SELECT source_id,ra,dec,phot_g_mean_mag AS gm,bp_rp AS col,phot_g_mean_flux_over_error AS fe,phot_g_n_obs AS nobs,ruwe,DISTANCE(POINT({t.ra},{t.dec}),POINT(ra,dec)) AS sep FROM gaiadr4.gaia_source WHERE 1=CONTAINS(POINT(ra,dec),CIRCLE({t.ra},{t.dec},{.4 * w})) AND phot_g_mean_mag BETWEEN {t.gm - .5 * w} AND {t.gm + .5 * w} AND bp_rp BETWEEN {col - .5 * w} AND {col + .5 * w}")
             g["rms"] = 1.0857 / g.fe * np.sqrt(g.nobs); c = g[(g.rms < .012) & (g.ruwe < 1.3) & (g.source_id != s)].sort_values("sep").head(NZTF)
-            if len(c) >= NASN: break
+            if len(c) >= max(NASN, .6 * NZTF): break
         pd.concat([pd.DataFrame([dict(t, sep=0., source_id=int(s))]), c]).to_csv(f, index=False)
-    q = pd.read_csv(f)
+    q = pd.read_csv(f); absent = False
     for i, x in enumerate(q.itertuples()):
         p = f"{o}/asn_{x.source_id}.csv"
-        if i <= NASN and not os.path.exists(p) and used() < LIM:
+        if i <= NASN and not absent and not blocked() and not os.path.exists(p) and used() < LIM:
             r = get(f"{B}gaia/dr3/{x.source_id}", 4); m = r.json().get("matches", []) if r is not None and r.ok else []
             if m:
                 r = get(f"{B}{m[0]['star_id']}/lc?format=csv", 4)
                 if r is not None and r.ok: open(p, "w").write(r.text)
-            elif i == 0: break                                                     # the star itself is not in ASAS-SN
+            elif i == 0 and r is not None and r.ok: absent = True                      # the star itself is not in ASAS-SN (a refused request is not an absence)
         p = f"{o}/ztf_{x.source_id}.json"
         if x.dec > -30 and not os.path.exists(p):
             r = get(Z, 1, params=dict(ra=x.ra, dec=x.dec, radius_arcsec=1.5))

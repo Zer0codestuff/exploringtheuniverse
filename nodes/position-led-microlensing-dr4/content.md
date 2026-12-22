@@ -37,18 +37,18 @@ Mass ranges are 68%. The date is the closest approach without the Earth's motion
 3. A final filter, fixed before we applied it to the real stars, left **16 stars**.
 4. For each of the 16, a lens fitted to the positions alone had to forecast the star's light curve better than those of other stars (chance below 1 in 1,000), and to beat any binary orbit. Eleven pass.
 
-**Known events come back.** Six of the 16 are in the DR4 event list, though we did not use that list. Our Einstein radii against the Gaia team's:
+**Known events come back.** Six of the 16 are in the DR4 event list, though we did not use that list. Our Einstein radii, refitted by `verify.py` from downloaded epochs, against the Gaia team's, which it downloads too and matches by star number:
 
 | Star | Ours (mas) | Gaia team (mas) |
 |---|---|---|
-| 5842035376687579904 | 3.05 +/- 0.13 | 2.89 +/- 0.10 |
-| 4504428594756839168 | 1.66 +/- 0.18 | 1.55 +/- 0.11 |
-| 5882451358234169984 | 1.26 +/- 0.14 | 0.97 +/- 0.12 |
-| 4042375841302532608 (OGLE-2018-BLG-0988) | 1.39 +/- 0.12 | 1.53 +/- 0.10 |
-| 5835099485607694848 | 0.96 +/- 0.12 | 0.57 +/- 0.07 |
-| 5230425299224777088 (Gaia19bcm) | 1.09 +/- 0.10 | -0.14 +/- 0.06 (poor fit, chi2 per degree of freedom 6.9) |
+| 5842035376687579904 | 3.07 +/- 0.13 | 2.89 +/- 0.10 |
+| 4504428594756839168 | 1.67 +/- 0.19 | 1.55 +/- 0.11 |
+| 5882451358234169984 | 1.25 +/- 0.14 | 0.97 +/- 0.12 |
+| 4042375841302532608 (OGLE-2018-BLG-0988) | 1.40 +/- 0.12 | 1.53 +/- 0.10 |
+| 5835099485607694848 | 0.92 +/- 0.11 | 0.57 +/- 0.07 |
+| 5230425299224777088 (Gaia19bcm) | 1.12 +/- 0.11 | -0.14 +/- 0.06 (poor fit, chi2 per degree of freedom 6.9) |
 
-The first four agree within 1.6 sigma. The fifth differs by 2.8 sigma. In the last case the two fits contradict each other and we do not know which is right.
+The first four agree within 1.5 sigma. The fifth differs by 2.6 sigma. In the last case the two fits contradict each other and we do not know which is right.
 
 **False alarms.** We repeated the search with every light curve turned upside down, which no lens can produce. Two stars pass the final filter, against 16 real ones. Of the 33 upside-down stars that reached the step before the filter, one
 passes the forecast test, and a binary orbit fits that one better: none passes both.

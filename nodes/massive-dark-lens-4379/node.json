@@ -1,0 +1,6 @@
+{
+  "parent_ids": ["2a1283d1-0b15-488a-84bf-0670285be93c"],
+  "title": "A dark lens above 1.5 solar masses found in raw Gaia DR4 positions: a black hole or a neutron star",
+  "summary": "In September 2017 a dark object passed in front of the faint blue star Gaia DR4 4379409552792501376, 25 degrees off the Galactic plane. It brightened the star by 0.33 magnitudes and shifted it by up to a milliarcsecond. ASAS-SN, SkyMapper and NEOWISE saw the brightening too. We found no earlier report of the event. The Einstein radius is 2.91 +/- 0.08 mas. The mass is above 1.5 solar masses (95% range) under each of three priors, with best values between 3.3 and 5.4. One, two or three normal stars of that mass are ruled out by the colours of the star. What the object is stays open: a black hole is favoured (0.68, or 0.42 to 0.87 if black holes are three times rarer or more common than assumed) over a heavy neutron star (0.30). Lens and star are now about 0.13 arcseconds apart, so a sharp image can test that the lens is dark.",
+  "tag_ids": []
+}

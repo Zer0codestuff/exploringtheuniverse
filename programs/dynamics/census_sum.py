@@ -1,6 +1,6 @@
 """Summary of the companion-aware flyby census: reliability cuts, comparison with Bailer-Jones 2022 and the public DR4 list, close-pass probabilities, table for the node."""
 import numpy as np, pandas as pd
-P = "data/scratch/prior/r2/"
+P = "data/dynamics/prior_r2/"
 c = pd.read_parquet("data/dynamics/census_fly.parquet"); e = pd.read_parquet("data/dynamics/enc_mc.parquet").merge(pd.read_parquet("data/dynamics/census_preal.parquet"), on="source_id"); X = ["source_id", "ra", "dec", "parallax", "ruwe", "bp_rp", "rv_nb_transits", "rv_expected_sig_to_noise", "radial_velocity_error", "ipd_frac_multi_peak", "v50", "t05", "t95", "d05", "d95"]; c = c.merge(e[X].rename(columns=dict(d05="c05", d95="c95")), on="source_id")
 c["ok"] = (c.n >= 20) & (c.preal > .5) & ~((c.rv_nb_transits < 4) & (c.rv_expected_sig_to_noise < 6)) & (c.jit < 5)
 L = [l.rstrip("\n").split("\t") for l in open(P + "bj22.tsv") if l[0] != "#" and l.strip()]; b = pd.DataFrame(L[3:], columns=L[0]); b["source_id"] = b.GaiaDR3.str.strip().astype("int64"); b["d"] = pd.to_numeric(b.dphmed, errors="coerce"); b["t"] = pd.to_numeric(b.tphmed, errors="coerce") / 1e3; b["rv"] = pd.to_numeric(b.RV, errors="coerce"); print("BJ22", len(b), (b.d < 1).sum(), "inside 1 pc")

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Download DR4 SSO bulk tables with md5 check, resumable.
-cd ./data/solarsystem
+cd "$(git rev-parse --show-toplevel)/data/solarsystem"
 B=https://cdn.gea.esac.esa.int/Gaia/gdr4/Solar_system
 get(){ # $1 table dir, $2 local, $3 md5, $4 relpath
  f=$2/$(basename $4); if [ -f $f.ok ]; then return; fi

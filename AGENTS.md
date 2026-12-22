@@ -61,8 +61,12 @@ astronomers think. Findings target the Flywheel problem "Mapping the Universe" (
   (re-derives every headline number from public data), figures and tables.
 - A node is ready only after `bin/cleanverify <slug>` passes: it runs `verify.py` on a copy without cached or shipped raw data, so everything is downloaded again.
 
+## Public repository
+- https://github.com/Zer0codestuff/exploringtheuniverse is public. Everything tracked by git is visible to anyone, history included: no absolute home paths, personal details, tokens or copyrighted papers.
+- Only the coordinator commits and pushes. The README lists a node as checked only after `bin/cleanverify` passed and the coordinator read it.
+
 ## Do not
-- Publish or write anything to Flywheel or any other external service. Reads are fine.
+- Publish or write anything to Flywheel or any other external service (the coordinator's pushes to the repository above are the only exception). Reads are fine.
 - Put personal details (names, email, account data) in requests, files or outputs.
 - Commit to git from a sub-agent. The coordinator commits.
 - Run uncapped jobs, kill processes you did not start, or touch files outside this repository.

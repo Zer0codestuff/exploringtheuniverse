@@ -37,7 +37,7 @@ def track(x0, v0, k0, back, dt, m, P, W, S, F, p, nz, src, tmax):
     best[:, 0] = np.sqrt(best[:, 0]); return X, V, L, best
 class Sim:
     """ML total LMC mass; a from the mass inside 8.7 kpc unless given; MW virial mass of the halo; D, pm, rv, centre of the LMC; sun = (R0, z0, U, V, W)"""
-    def __init__(s, ML=1.5e11, M87=1.7e10, MW=1e12, c=13., D=49.6, pm=(1.91, .229), rv=262.2, cen=(81.28, -69.78), smc=(62.4, .70, -1.23, 145.6), MS=5e9, sun=(8.178, .0208, 11.1, 245.6, 7.25), inc=34., lon=139., vrot=85., RD=1.5, reflex=1., fric=1., T=400., dt=.5):
+    def __init__(s, ML=1.5e11, M87=1.7e10, MW=1e12, c=13., D=49.6, pm=(1.858, .385), rv=262.2, cen=(81.28, -69.78), smc=(62.4, .70, -1.23, 145.6), MS=5e9, sun=(8.178, .0208, 11.1, 245.6, 7.25), inc=34., lon=139., vrot=85., RD=1.5, reflex=1., fric=1., T=400., dt=.5):
         s.fr = Galactocentric(galcen_distance=sun[0] * u.kpc, z_sun=sun[1] * u.kpc, galcen_v_sun=CartesianDifferential(np.array(sun[2:]) * u.km / u.s)); s.dt, s.T, s.n = dt, T, int(T / dt); s.vrot, s.RD, s.D, s.cen, s.pm, s.rv = vrot, RD, D, cen, pm, rv
         rs = 20.; mh = MW - 7.3e10; cc = 260 / rs; s.m = np.array([mh / (np.log(1 + cc) - cc / (1 + cc)), rs]); q = np.sqrt(M87 / ML); s.a = 8.7 * (1 - q) / q; s.p = np.array([ML, s.a, MS]); X, V = s.gc(*cen, D, *pm, rv); XS, VS = s.gc(13.2, -72.8, *smc)
         # disc of the LMC: line of nodes lon (east of north), near side at lon - 90 (north-east), rotation clockwise on the sky

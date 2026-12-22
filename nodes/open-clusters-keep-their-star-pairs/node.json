@@ -1,0 +1,10 @@
+{
+  "parent_ids": [
+    "2a1283d1-0b15-488a-84bf-0670285be93c"
+  ],
+  "title": "Open clusters keep their star pairs, globular clusters lost them: the change comes near 200,000 solar masses at birth, not at a density",
+  "summary": "Gaia DR4 epochs of 51,274 stars in open clusters and moving groups, 100,932 matched field stars and 13,374 giants in 79 globular clusters were searched with one code for companions with periods of 0.4 to 30 yr. Open clusters have 1.23 times the field rate (95 percent interval 1.19 to 1.27) at every density, mass and age; globular clusters have 0.16 times (0.13 to 0.20). At equal density today the two differ by a factor of three. The rate falls between 130,000 and 280,000 solar masses at birth. M71, the lightest globular cluster with enough stars, keeps its pairs (10 found, 12.6 expected); M4, held back as a test with a written prediction, has 2 of 46. Clusters born with half-mass radii of 0.6 to 0.8 pc at 300,000 solar masses would break up their pairs at about this mass. Mass and age are separated by M71 alone.",
+  "tag_ids": [
+    "9ce0e8f0-3d9f-4676-ae9c-bf19519b7cdb"
+  ]
+}

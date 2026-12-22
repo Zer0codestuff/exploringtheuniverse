@@ -57,6 +57,7 @@ GJ 11758 b appears new as an orbit. Its false-alarm probability is 2e-5 for that
 - **Closer pairs.** The known pairs that validate the image cut are mostly brighter and wider than an equal pair would be here at periods below 500 days. A binary model scaled to the binaries we detect predicts 0.4 to 1.0 fakes among the small-star planets of 0.3 to 3 Jupiter masses before the cut. Removing one leaves the result unchanged.
 - **GJ 773 B** (5.9 Jupiter masses, star of 0.17) is 0.5 magnitudes too bright for its colour and is probably such a pair. It counts in the 1 to 13 column.
 - **GJ 12531** (1.8 Jupiter masses, star of 0.23) is 0.56 magnitudes too bright for its colour and may be another. It counts in both columns for the larger stars. Without it their rates are 0.53% (0.33 to 0.80) and 0.43% (0.29 to 0.61), and the 0.3 to 3 ratio becomes 2.8 (0.97 to 9.1). Without both stars the 1 to 13 rates are 0.36% (0.20 to 0.60) and 0.43%.
+- **GJ 10241** (star of 0.37, 114 days) has an orbit so eccentric that its mass is loosely tied: fits with eccentricity 0.8 to 0.95 are almost equally good and give 6 to 16 Jupiter masses, with a posterior median of 5.4 (4.5 to 7.0). It counts at its best-fit 10.9, as injected planets do. Without it the 1 to 13 rate of the larger stars is 0.43% (0.29 to 0.61).
 - **Stellar masses** come from absolute magnitude, with 0.03 dex scatter.
 - **Missed systems.** GJ 3512, which has a published giant and a second planet, fails the one-orbit residual cut. The small-star rate is therefore conservative.
 - Most of these planets are candidates in Gaia's own catalogue. The new result is the corrected rate.
@@ -67,6 +68,6 @@ If confirmed, giants around the smallest stars need slower migration, unusually 
 
 ## Reproduce
 
-`python verify.py` recomputes every rate from `data/` and refits all 24 detected orbits with separate code. `--raw` compares one star with the Gaia archive.
+`python verify.py` recomputes every rate from `data/` and refits all 24 detected orbits with separate code, and fails if a refit lies more than 2 sigma from the table. `--raw` compares one star with the Gaia archive.
 
 [1] Burn et al. 2021, arXiv:2105.04596. [2] Pass et al. 2023, arXiv:2305.19357. [3] Chachan & Fortney 2026, arXiv:2611.40732. [4] Gaia Collaboration 2026, arXiv:2612.15775. [5] Marquart 2026, arXiv:2612.32202.
