@@ -1,7 +1,7 @@
 """Linear response of an orbit to the correction of the ATLAS positions. Independent of the main pipeline: MPC observations, JPL state (Horizons), Sun, planets and Moon (DE440), finite differences.
 response.py a2 | neo | 3i"""
 import sys; sys.path[:0]=['programs/solarsystem/src','.']
-import numpy as np,json,os,re,time,warnings; warnings.filterwarnings('ignore'); from scipy.integrate import solve_ivp; from fetchneo import get,fn,D; import ephem as E; from pmtest import field; from astropy_healpix import healpy as hp
+import numpy as np,json,os,re,time,warnings; warnings.filterwarnings('ignore'); from scipy.integrate import solve_ivp; from fetchneo import get,fn,D; import ephem as E; 
 AT=('T05','T08','M22','W68','R17'); AS=206264.806; _T=None; C=E.C_AUD; GM=np.r_[E.GMP['sun'],[E.GMP[p] for p in E.PL]]*86400**2/E.AU**3
 def table():
     """Sun, planets, Moon on a 0.25 d grid, barycentric au, TDB days since 2010-01-01; positions and velocities for Hermite interpolation"""
@@ -64,12 +64,10 @@ def topo(st,t):
             try: _P[l[:3]]=(np.radians(float(l[4:13])),float(l[13:21]),float(l[21:30]))
             except ValueError: pass
     p=np.array([_P.get(s,(0,0,0)) for s in st]); ut=t-69.2/86400; th=np.radians((280.46061837+360.98564736629*(ut+3652.5-.0))%360)+p[:,0]; return np.c_[p[:,1]*np.cos(th),p[:,1]*np.sin(th),p[:,2]]*6378.137/E.AU
-_M=None
-def bias(R,st,k=1.):
-    """position error of unmoved Gaia DR2 stars, arcsec (RA cos Dec, Dec): -mu*(t-2015.5), ATLAS positions with catalogue label V only"""
-    global _M
-    if _M is None: _M=field()
-    t=2010+np.array([r[0] for r in R])/365.25; ra=np.array([r[1] for r in R]); de=np.array([r[2] for r in R]); q=np.isin(st,AT)&(np.array([r[4] for r in R])=='V'); mu=_M[hp.ang2pix(8,np.pi/2-de,ra%(2*np.pi),nest=True)]; return np.where(q[:,None],-k*mu*(t-2015.5)[:,None]/1e3,0),q
+def bias(R,st):
+    """position error by the recipe (arcsec) and flag of the affected positions"""
+    from recipe import offset,cd
+    n=np.array([cd(s) if s.isalnum() and s.upper()==s else -1 for s in st]); o=offset(n,np.array([ord(r[4]) for r in R]),2010+np.array([r[0] for r in R])/365.25,np.array([r[1] for r in R]),np.array([r[2] for r in R])); return o,(o!=0).any(1)
 def design(des,R,npar=6,ng0=np.zeros(3)):
     """derivatives of RA cos Dec and Dec (arcsec) with respect to state (1e-7 au, 1e-9 au/d) and A2 (1e-13) or A1, A2, A3; returns A (n,2,npar), t0, y0, distance"""
     t=np.array([r[0] for r in R]); t0=np.round(np.median(t)); y=state(des,t0)

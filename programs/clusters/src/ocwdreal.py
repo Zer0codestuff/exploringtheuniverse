@@ -12,4 +12,4 @@ if __name__ == "__main__":
     d, s = load(); pd.set_option("display.width", 260); m = sys.argv[1]
     if m == "list":
         print("fitted", len(d), "usable", d.use.sum(), "beats single", d.dark1.sum(), "beats twins", d.dark2.sum(), "heavy for the age", d.heavyage.sum()); q = d[d.dark1 & ~d.dark2]; print("dark by single limit only:", len(q), "by age", q.groupby(pd.cut(q.age, [0, .1, .3, 1, 3, 14])).size().tolist())
-        hide = (d.mto > 8) | (d.m2 > 1.38); q = d[d.dark2]; print("hidden until the end (turn-off above 8 or mass above 1.38):", (hide & d.dark2).sum()); print(q[~hide].sort_values("m2")[SHOW].round(3).to_string())
+        hide = (d.mto > 8) | (d.m2 > 1.38); q = d[d.dark2]; print("hidden until the end (turn-off above 8 or mass above 1.38):", (hide & d.dark2).sum()); print(q[~hide[d.dark2]].sort_values("m2")[SHOW].round(3).to_string())

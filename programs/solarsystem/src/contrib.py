@@ -1,6 +1,6 @@
 """Which part of the position error makes which part of the false A2. The solution is linear: the response of A2 to each part of the correction is computed exactly. contrib.py run K N STEP | read"""
 import sys; sys.path[:0]=['programs/solarsystem/src','.']
-import numpy as np,pandas as pd,time,glob; import sysbias as B,jlib as J; from recipe import offset
+import numpy as np,pandas as pd,time,glob; import sysbias as B,jlib as J; from recipe import offset; from sysmap import near
 GR={'ATLAS':['T05','T08','M22','W68'],'Catalina':['G96','703','V06'],'Pan-STARRS':['F51','F52'],'LINEAR':['704'],'other':None}
 PART=[f'{g} {c}' for g in GR for c in ('RA','Dec')]+['before 2010','after 2010','recipe ATLAS','recipe Catalina UCAC4','recipe all','all']
 def run(K,N,step):
@@ -9,7 +9,7 @@ def run(K,N,step):
     for b,num,d in B.objs(K,N,step):
         try:
             p=J.fit(d); h=d['h'][p.m]; c=B.corr(num,h,X); ra,de=B.sky(num,h); g=gi[h[:,1].astype(int)]; y=2010+h[:,0]/365.25; 
-            o=np.array(B._o[0][B._o[1][num]:B._o[1][num+1]]); o=o[np.argsort(o['t'],kind='stable')]; j=np.clip(np.searchsorted(o['t'],h[:,0]),0,len(o)-1); cat=np.array([ord(a) if a else 0 for a in o['cat'][j]]); n=len(h); Z=np.zeros((p.nG+2*n,len(PART))); r0,r1=slice(p.nG,p.nG+n),slice(p.nG+n,p.nG+2*n)
+            _,cat=near(num,h); cat=cat.view('u1').astype(int); n=len(h); Z=np.zeros((p.nG+2*n,len(PART))); r0,r1=slice(p.nG,p.nG+n),slice(p.nG+n,p.nG+2*n)
             for k in range(5): Z[r0,2*k]=np.where(g==k,c[:,0],0); Z[r1,2*k+1]=np.where(g==k,c[:,1],0)
             for k,m in ((10,y<2010),(11,y>=2010),(15,y>0)): Z[r0,k]=np.where(m,c[:,0],0); Z[r1,k]=np.where(m,c[:,1],0)
             rc=offset(h[:,1].astype(int),cat,y,ra,np.radians(de))

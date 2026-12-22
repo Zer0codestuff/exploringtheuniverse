@@ -19,6 +19,6 @@ def one(a):
 
 if __name__ == "__main__":
     from concurrent.futures import ProcessPoolExecutor
-    v = pd.concat(pd.read_parquet(f) for f in glob.glob(D + "vol_*_*.parquet")).drop_duplicates("source_id"); v = v[v.parallax > 10]; G = v.set_index("source_id").raw_g_mean_mag; have = [int(x[:-8]) for x in os.listdir(C.RAW)]; O = D + "fits.parquet"; done = pd.read_parquet(O) if os.path.exists(O) else pd.DataFrame(dict(source_id=[])); k = set(done.source_id); L = [(h, float(G[h])) for h in have if h in G.index and h not in k]; t = time.time()
+    v = pd.concat(pd.read_parquet(f) for f in glob.glob(D + "vol_*_*.parquet")).drop_duplicates("source_id"); v = v[v.parallax > 10]; G = v.set_index("source_id").raw_g_mean_mag; have = [int(x[:-8]) for x in os.listdir(C.RAW)]; O = D + "fits.parquet"; done = pd.read_parquet(O) if os.path.exists(O) else pd.DataFrame(dict(source_id=pd.Series(dtype="int64"))); k = set(done.source_id); L = [(h, float(G[h])) for h in have if h in G.index and h not in k]; t = time.time()
     with ProcessPoolExecutor(int(sys.argv[1])) as ex: d = pd.DataFrame(list(ex.map(one, L, chunksize=50)))
     d = pd.concat([done, d], ignore_index=True) if len(done) else d; d.to_parquet(O); print(len(L), "new,", len(d), "total %.0fs" % (time.time() - t))

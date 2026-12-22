@@ -44,6 +44,6 @@ if __name__ == "__main__":
     from concurrent.futures import ProcessPoolExecutor
     c = pd.read_parquet(D + "wb_cat.parquet", columns=["source_id1", "source_id2", "phot_g_mean_mag1", "phot_g_mean_mag2"]); G = pd.Series(np.r_[c.phot_g_mean_mag1, c.phot_g_mean_mag2], np.r_[c.source_id1, c.source_id2]); G = G[~G.index.duplicated()]
     have = [int(os.path.basename(f)[:-8]) for f in glob.glob(C.RAW + "/*.parquet")]; have = [h for h in have if h in G.index]; t = time.time()
-    done = pd.read_parquet(D + "epstats.parquet") if os.path.exists(D + "epstats.parquet") and os.path.exists(FLOOR) and "fresh" not in sys.argv else pd.DataFrame(dict(source_id=[])); k = set(done.source_id); L = [(h, float(G[h])) for h in have if h not in k]
+    done = pd.read_parquet(D + "epstats.parquet") if os.path.exists(D + "epstats.parquet") and os.path.exists(FLOOR) and "fresh" not in sys.argv else pd.DataFrame(dict(source_id=pd.Series(dtype="int64"))); k = set(done.source_id); L = [(h, float(G[h])) for h in have if h not in k]
     with ProcessPoolExecutor(int(sys.argv[2])) as ex: d = pd.DataFrame(list(ex.map(one, L, chunksize=20)))
     d = pd.concat([done, d], ignore_index=True) if len(done) else d; d.to_parquet(D + "epstats.parquet"); print(len(L), "new", len(d), "total %.0fs" % (time.time() - t)); print(d.describe(percentiles=[.05, .5, .9, .99]).T.to_string())

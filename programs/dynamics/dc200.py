@@ -12,7 +12,7 @@ if __name__ == "__main__":
         s = pd.read_parquet(D + "sel200b.parquet").sort_values("source_id"); import bhwide as B, volextfit as X; from concurrent.futures import ProcessPoolExecutor; t0 = time.time()
         if k == "fetch": B.C.fetch(s.source_id.values, int(sys.argv[2])); print("fetch done %.0fs" % (time.time() - t0))
         else:
-            f = D + "fit200b.parquet"; done = pd.read_parquet(f) if os.path.exists(f) else pd.DataFrame(dict(source_id=[])); s = s[~s.source_id.isin(done.source_id) & np.array([os.path.exists(f"{B.C.RAW}/{i}.parquet") for i in s.source_id])]; print("to fit", len(s), flush=True); R = []
+            f = D + "fit200b.parquet"; done = pd.read_parquet(f) if os.path.exists(f) else pd.DataFrame(dict(source_id=np.array([], dtype=np.int64))); s = s[~s.source_id.isin(done.source_id) & np.array([os.path.exists(f"{B.C.RAW}/{i}.parquet") for i in s.source_id])]; print("to fit", len(s), flush=True); R = []
             with ProcessPoolExecutor(int(sys.argv[2])) as ex:
                 for i, u in enumerate(ex.map(X.one, [(int(r.source_id), r.G, r.parallax) for r in s.itertuples()], chunksize=16)):
                     R.append(u)

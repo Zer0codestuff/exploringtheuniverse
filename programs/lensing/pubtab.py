@@ -4,21 +4,21 @@ S = sys.argv[1]; D = "data/lensing/long/pub/"; O = []
 def v(x):
     x = x.replace("$", "").replace("{", "").replace("}", "").replace("\\", "").strip(); n = re.match(r"([-+]?[\d.]+)", x); p, m = re.search(r"\^?\+([\d.]+)", x), re.search(r"_-([\d.]+)", x)
     return (float(n[1]), (float(p[1]) + float(m[1])) / 2) if n and p and m else (np.nan, np.nan)
-def add(n, ra, de, sid, te, pn, pe, chi, sol, ref): O.append(dict(name=n, ra=ra, dec=de, source_id=sid, tE=te[0], tE_e=te[1], pN=pn[0], pN_e=pn[1], pE=pe[0], pE_e=pe[1], chi2=chi, sol=sol, ref=ref))
+def add(n, ra, de, sid, te, pn, pe, chi, sol, ref, t0=(np.nan, np.nan), u0=(np.nan, np.nan), g=0.): O.append(dict(t0=t0[0], t0_e=t0[1], u0=u0[0], u0_e=u0[1], g=g, name=n, ra=ra, dec=de, source_id=sid, tE=te[0], tE_e=te[1], pN=pn[0], pN_e=pn[1], pE=pe[0], pE_e=pe[1], chi2=chi, sol=sol, ref=ref))
 rows = lambda f: [[c.strip() for c in re.sub(r"\\\\.*$", "", l).split("&")] for l in open(S + f, errors="replace").read().split("\n") if l.count("&") > 4]
 for r in rows("/2611.24561/aa62676-26.tex"):   # Gaia alerts with follow-up, 2017 to 2019
     if len(r) == 11 and r[3].startswith("$"):
         if r[0]: last = (r[0], float(r[1]), float(r[2]))
-        add(*last, 0, v(r[5]), v(r[6]), v(r[7]), float(r[9].split("/")[0]), r[10], "2611.24561")
+        add(*last, 0, v(r[5]), v(r[6]), v(r[7]), float(r[9].split("/")[0]), r[10], "2611.24561", v(r[3]), v(r[4]), v(r[8])[0])
 t = open(S + "/2407.13740/main.tex").read(); ids = {m[0]: (float(m[1]), float(m[2]), int(m[3])) for m in re.findall(r"(OB\d+)&([\d.]+)&(-[\d.]+)&.*&(\d{17,19})\\\\", t)}
 for r in rows("/2407.13740/main.tex"):   # Spitzer sample
     if len(r) == 9 and r[1].startswith("$7") or len(r) == 9 and r[1].startswith("$8"):
         if r[0] in ids: last = r[0]
-        add(last, *ids[last], v(r[3]), v(r[4]), v(r[5]), float(r[8].split("/")[0]), "+" if v(r[2])[0] > 0 else "-", "2407.13740")
+        add(last, *ids[last], v(r[3]), v(r[4]), v(r[5]), float(r[8].split("/")[0]), "+" if v(r[2])[0] > 0 else "-", "2407.13740", v(r[1]), v(r[2]), v(r[7])[0])
 k = pd.read_csv(D + "kr24_best_solutions.csv", na_values="--"); x = pd.read_csv(D + "kr24_gdr3_prel_xmatch_list.csv").set_index("#SourceId"); c0 = k.columns[0]
 for _, r in k.iterrows():   # DR3 dark lens candidates
     n = "GaiaDR3-ULENS-" + str(r[c0]).split("-")[0]
-    if np.isfinite(r["pi_EN"]) and n in x.index: q = x.loc[n]; m = lambda c: (r[c], (r[f"err_{c}_pl"] + r[f"err_{c}_mn"]) / 2); add(n, q["RA[deg]"], q["Dec[deg]"], 0, m("t_E"), m("pi_EN"), m("pi_EE"), np.nan, str(r[c0]).split("-", 1)[1], "2401.13759")
+    if np.isfinite(r["pi_EN"]) and n in x.index: q = x.loc[n]; m = lambda c: (r[c], (r[f"err_{c}_pl"] + r[f"err_{c}_mn"]) / 2); add(n, q["RA[deg]"], q["Dec[deg]"], 0, m("t_E"), m("pi_EN"), m("pi_EE"), np.nan, str(r[c0]).split("-", 1)[1], "2401.13759", m("t_0"), m("u_0"), r["fb_G"] / (1 - r["fb_G"]))
 z = {r[0]: r for r in ([c.strip() for c in re.sub(r"\\\\.*$", "", l).split("&")] for l in open(S + "/2112.07684/main.tex") if l.startswith("ZTF")) if len(r) == 4}
 for r in rows("/2112.07684/main.tex"):
     if r[0] in z and len(r) > 9 and r[4].startswith("$"): add(r[0], float(z[r[0]][1]), float(z[r[0]][2]), 0, v(r[2]), v(r[4]), v(r[5]), float(r[10].split("/")[0]), "+" if v(r[3])[0] > 0 else "-", "2112.07684")

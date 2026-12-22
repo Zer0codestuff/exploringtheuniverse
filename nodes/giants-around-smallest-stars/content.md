@@ -14,12 +14,13 @@ Fraction of stars with a planet of period 100 to 1400 days:
 
 | Stellar mass (Sun) | Stars | 0.3 to 3 Jupiter masses | 1 to 13 Jupiter masses |
 |---|---|---|---|
-| 0.075 to 0.2 | 901 | 8 found, **1.51%** (1.04 to 2.09) | 4 found, **0.47%** (0.28 to 0.74) |
-| 0.2 to 0.66 | 1738 | 6 found, **0.64%** (0.42 to 0.93) | 8 found, **0.49%** (0.34 to 0.68) |
-| All | 2639 | 14 found, 0.94% (0.71 to 1.21) | 12 found, 0.48% (0.35 to 0.62) |
+| 0.075 to 0.2 | 915 | 8 found, **1.48%** (1.03 to 2.06) | 3 found, **0.35%** (0.19 to 0.59) |
+| 0.2 to 0.66 | 1812 | 7 found, **0.71%** (0.48 to 1.00) | 8 found, **0.47%** (0.32 to 0.65) |
+| All | 2727 | 15 found, 0.97% (0.74 to 1.24) | 11 found, 0.42% (0.31 to 0.56) |
 
-- For 0.3 to 3 Jupiter masses, the smallest stars have 2.4 times the rate of larger ones (95% range 0.84 to 7.0). Equal rates give such an excess with probability 0.09, so we do not claim a rise. A drop of more than 16% is excluded at 97.5%.
-- Above one Jupiter mass the search finds 97% of planets, so that comparison barely depends on corrections: ratio 0.97 (0.27 to 3.0).
+- For 0.3 to 3 Jupiter masses, the smallest stars have 2.1 times the rate of larger ones (95% range 0.77 to 5.9). Equal rates give such an excess with probability 0.12, so we do not claim a rise. A drop of more than 23% is excluded at 97.5%.
+- **The eight small hosts are single stars.** Two similar stars in orbit would stretch Gaia's image along the line that joins them. The raw image windows show no stretch for any of the eight: the second light f(1-f) is at most 0.02 +- 0.02, where a pair on the same orbit would show 0.14 to 0.24. These companions are dark.
+- Above one Jupiter mass the search finds 97% of planets, so that comparison barely depends on corrections: ratio 0.76 (0.18 to 2.5).
 - **Scope.** This holds between 0.075 and 0.66 solar masses only. Our companion node "Gaia's planet hosts among brown dwarfs are mostly too bright to be single, and giant planets there are rare" runs the same search from 0.03 to 1.12 solar masses. There the rate for 1 to 13 Jupiter masses grows as host mass to the power 1.0 (0.5 to 1.6 at 95%), or 0.8 (0.3 to 1.4) if one disputed candidate is a planet. The M dwarfs alone are too few to show or exclude that slope.
 
 The eight planets behind the first rate:
@@ -39,25 +40,26 @@ GJ 11758 b appears new as an orbit. Its false-alarm probability is 2e-5 for that
 
 ## Method
 
-1. **Sample.** M dwarfs with parallax above 40 mas, G below 16 and at least 22 usable transits: 3354 stars. We keep the 2816 whose residuals after the best orbit look like noise. The cuts use neither RUWE nor Gaia's count of matched transits, which DR4 leaves empty for stars it has already solved as binaries. Of 43 stars in this volume that Gaia lists as planet candidates, 42 were searched, so known hosts were not lost at this step.
+1. **Sample.** M dwarfs with parallax above 40 mas, G below 16 and at least 22 usable transits: 3462 stars. We keep the 2913 whose residuals after the best orbit look like noise. Gaia's main table gives no parallax for most stars with an acceleration or a poorly constrained orbit; we took those 131 from its table of single-star solutions. The 108 that our first version missed add one planet to the table and change no rate by more than half its error. The cuts use neither RUWE nor Gaia's count of matched transits, which DR4 leaves empty for stars it has already solved as binaries. Of 43 stars in this volume that Gaia lists as planet candidates, 42 were searched, so known hosts were not lost at this step.
 2. **Search.** Circular-orbit periodogram, then a Kepler fit. Red stars get a correction for a colour-dependent offset between Gaia's telescopes, learned on other stars.
 3. **Cuts.** Stars, detections and injections pass the same ones: signal S above 22, and S above 15 after allowing a free acceleration.
-4. **Hidden binaries.** An equal pair can fake a planet because its light centre barely moves. It also blurs the image differently at each scan, so Gaia's CCDs disagree within a transit. We drop the 5% of stars with the largest disagreement. This catches 40 of 40 catalogued red pairs at 44 to 120 mas [5].
-5. **Injections.** Five planets in each of 2450 quiet stars, searched with the same code. Completeness is planets measured inside the box over planets injected inside it, so scatter across the edges is included.
+4. **Hidden binaries.** An equal pair can fake a planet because its light centre barely moves. It also blurs the image differently at each scan, so Gaia's CCDs disagree within a transit. We drop the 5% of stars with the largest disagreement. This catches 40 of 40 catalogued red pairs at 44 to 120 mas [5]. The two pairs that pass it but show a second star in the raw windows are dropped as well.
+5. **Raw windows.** For every signal we measure the along-scan width of each CCD image against 198 quiet M dwarfs, and fit the width that an equal pair on the detected orbit would add. The same fit on 60 reference stars gives the error. Of 30 signals up to 40 Jupiter masses, 18 are single, 6 are pairs and 6 stay open; four stars are too bright for this test.
+6. **Injections.** Five planets in each of 2450 quiet stars, searched with the same code. Completeness is planets measured inside the box over planets injected inside it, so scatter across the edges is included.
 
 ## Tests
 
-- **False alarms.** Flipping residual signs per visit predicts 0.3 to 1.7 signals above threshold across the whole sample, at any period and mass. The box holds 20.
-- **Threshold.** With S above 30 the first row becomes 1.84% (1.28 to 2.56) and the second 0.52% (0.31 to 0.81).
-- **No image cut.** 1.60% and 0.60%.
+- **False alarms.** Flipping residual signs per visit predicts 0.3 to 1.7 signals above threshold across the whole sample, at any period and mass. The box holds 20 counted planets.
+- **Threshold.** With S above 30 the 0.3 to 3 rates become 1.81% (1.26 to 2.52) and 0.49% (0.29 to 0.77).
+- **No image cut and no window cut.** 1.58% and 0.66%.
 - **Known planets.** The search recovers TZ Ari b (GJ 83.1), GJ 317 b and GJ 649 b. The image cut removes TZ Ari, a real host, so the cut costs planets as well as binaries.
 
 ## What could still be wrong
 
-- **Closer pairs.** The known pairs that validate the image cut are mostly brighter and wider than an equal pair would be here at periods below 500 days. A binary model scaled to the binaries we detect predicts 0.4 to 1.0 fakes among the small-star planets of 0.3 to 3 Jupiter masses before the cut. Removing one leaves the result unchanged.
-- **GJ 773 B** (5.9 Jupiter masses, star of 0.17) is 0.5 magnitudes too bright for its colour and is probably such a pair. It counts in the 1 to 13 column.
-- **GJ 12531** (1.8 Jupiter masses, star of 0.23) is 0.56 magnitudes too bright for its colour and may be another. It counts in both columns for the larger stars. Without it their rates are 0.53% (0.33 to 0.80) and 0.43% (0.29 to 0.61), and the 0.3 to 3 ratio becomes 2.8 (0.97 to 9.1). Without both stars the 1 to 13 rates are 0.36% (0.20 to 0.60) and 0.43%.
-- **GJ 10241** (star of 0.37, 114 days) has an orbit so eccentric that its mass is loosely tied: fits with eccentricity 0.8 to 0.95 are almost equally good and give 6 to 16 Jupiter masses, with a posterior median of 5.4 (4.5 to 7.0). It counts at its best-fit 10.9, as injected planets do. Without it the 1 to 13 rate of the larger stars is 0.43% (0.29 to 0.61).
+- **Pairs.** GJ 773 B (5.8 Jupiter masses if dark), counted in our first version, is a pair: second light 0.23 +- 0.04. So are GJ 11062, GJ 11045 and Gaia DR4 779689606794219136, which the image cut had already removed. GJ 12531, suspected because it is 0.56 magnitudes too bright for its colour, is single (0.016 +- 0.012).
+- **Open hosts.** GJ 1080 A and GJ 10241 have orbits too small for the window test, and GJ 317, GJ 649, GJ 11605 and Gaia DR4 1699770557644460160 are too bright for it. GJ 317 b and GJ 649 b are confirmed by velocities. The others count only for stars above 0.2 solar masses.
+- **The added planet**, around Gaia DR4 1699770557644460160 (0.53 solar masses, 23.5 pc), has a period close to the end of the range: 1464 days (1321 to 1777) and 0.37 Jupiter masses (0.31 to 0.46). It counts at its best fit, 1329 days and 0.66.
+- **GJ 10241** (star of 0.37, 114 days) has an orbit so eccentric that its mass is loosely tied: fits with eccentricity 0.8 to 0.95 are almost equally good and give 6 to 16 Jupiter masses, with a posterior median of 5.4 (4.5 to 7.0). It counts at its best-fit 10.9, as injected planets do. Without it the 1 to 13 rate of the larger stars is 0.41% (0.28 to 0.58).
 - **Stellar masses** come from absolute magnitude, with 0.03 dex scatter.
 - **Missed systems.** GJ 3512, which has a published giant and a second planet, fails the one-orbit residual cut. The small-star rate is therefore conservative.
 - Most of these planets are candidates in Gaia's own catalogue. The new result is the corrected rate.
@@ -68,6 +70,6 @@ If confirmed, giants around the smallest stars need slower migration, unusually 
 
 ## Reproduce
 
-`python verify.py` recomputes every rate from `data/` and refits all 24 detected orbits with separate code, and fails if a refit lies more than 2 sigma from the table. `--raw` compares one star with the Gaia archive.
+`python verify.py` recomputes every rate from `data/` and repeats the window test for 30 signals, refits all 26 detected orbits with separate code, and fails if a refit lies more than 2 sigma from the table. `--raw` downloads the epochs of one star and the raw image windows of two (one single, one pair) and measures them again.
 
 [1] Burn et al. 2021, arXiv:2105.04596. [2] Pass et al. 2023, arXiv:2305.19357. [3] Chachan & Fortney 2026, arXiv:2611.40732. [4] Gaia Collaboration 2026, arXiv:2612.15775. [5] Marquart 2026, arXiv:2612.32202.

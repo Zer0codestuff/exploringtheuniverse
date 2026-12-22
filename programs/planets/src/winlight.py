@@ -1,7 +1,7 @@
 """Second light in the raw Gaia windows, tested against an astrometric orbit. If a small orbit is made by two similar stars, the image is stretched along the line that joins them:
 excess along-scan variance q = f(1-f) D^2, D = separation projected on the scan, known in direction and size (Kepler) from the orbit. A dark companion gives 0, an equal pair 0.25.
 usage: winlight.py get <group>   |   winlight.py fit <group>       groups: ucd (DataLink), halo (bulk files, G < 16). Needs out/win_<group>.csv: source_id, role (target/ref), P, M"""
-import os, sys; act, grp = sys.argv[1:3]; os.environ['SMP'] = grp.split('_')[0]; sys.argv = ['x']; import io, time, zipfile, numpy as np, pandas as pd, requests
+import os, sys; act, grp = sys.argv[1:3]; os.environ['SMP'] = 'ucd' if grp == 'm25' else grp.split('_')[0]; sys.argv = ['x']; import io, time, zipfile, numpy as np, pandas as pd, requests
 R = os.getcwd(); sys.path[:0] = [R, R + '/programs/dynamics', R + '/programs/allsky', R + '/programs/planets/src']; W = R + '/data/planets/win'
 import epimg_get as EG; EG.O = W; L = pd.read_csv(f'programs/planets/out/win_{grp}.csv').drop_duplicates('source_id')
 from concurrent.futures import ThreadPoolExecutor
@@ -51,10 +51,14 @@ if act == 'get':
 
 import epimg_fit as EF; EF.O = W; from epimg_fit import key, val, der, der2, basis, NB; from ucdblind import *
 from epimg_fit import key, val, der, der2, basis, NB
-g = cat(); T = pd.read_parquet(TR, filters=[('sid', 'in', L.source_id.tolist())]); PC = {}
+if grp == 'm25':                                                   # M dwarfs within 25 pc: own catalogue, calibration and star class
+    import blind; g = pd.read_parquet(O + 'cat.parquet'); T = pd.concat([pd.read_parquet(O + f, filters=[('sid', 'in', L[L.role == 'target'].source_id.tolist())]) for f in ('tr25f.parquet', 'tr25m.parquet', 'trnp.parquet')]).drop_duplicates(['sid', 'tid']); ustar = lambda s, b, r, **k: blind.star(s, b, r)
+else: g = cat(); T = pd.read_parquet(TR, filters=[('sid', 'in', L.source_id.tolist())])
+if grp == 'ucd_93':                                                # Gaia's candidate hosts below 0.1 Msun
+    h = pd.read_csv('nodes/gaia-brown-dwarf-planets-are-twins/data/gaia_candidates_93.csv').set_index('source_id'); h = h[~h.index.isin(g.index)]; h['C'], h['plx'], h['M'] = 3., h.parallax, h.gaia_host_mass; g = pd.concat([g, h]); T = pd.concat([T, pd.read_parquet(O + 'tr93.parquet')]).drop_duplicates(['sid', 'tid'])
 def track(sid, P0, M):
     """relative separation vector (E, N) in mas as a function of time for an equal pair of total mass M on the fitted orbit; None if no orbit"""
-    r = g.loc[sid]; b = T[T.sid == sid].drop_duplicates('tid').reset_index(drop=True); st = ustar(sid, b, r, cal=True, floor=FL, clip=7.); q = st.orbit(P0); P, e, ph = q['P'], q['e'], q['ph']; A, B, F_, G = q['p'][-4:]; a = q['a']; s = q['plx'] * (M * (P / 365.25) ** 2) ** (1 / 3) / a
+    r = g.loc[sid]; b = T[T.sid == sid].drop_duplicates('tid').reset_index(drop=True); st = ustar(sid, b, r, cal=True, floor=FL, clip=7.); P0 = P0 if np.isfinite(P0) else 365.25 / F[st.pg()[1][0].argmax()]; q = st.orbit(P0); P, e, ph = q['P'], q['e'], q['ph']; A, B, F_, G = q['p'][-4:]; a = q['a']; s = q['plx'] * (M * (P / 365.25) ** 2) ** (1 / 3) / a
     return dict(P=P, e=e, ph=ph, ti=np.array([A, B, F_, G]) * s, sep=a * s, chi=q['chi'], n=st.n, a=a)
 def pos(o, t):
     M = np.mod(2 * np.pi * (t * 365.25 / o['P'] - o['ph']), 2 * np.pi); E = M + o['e'] * np.sin(M)
@@ -110,6 +114,12 @@ def slope(v, o):
     for _ in range(4): b = np.linalg.lstsq(X[k] * w[k, None], y[k] * w[k], rcond=None)[0]; r = (y - X @ b); s = 1.4826 * np.median(abs(r[k])); k = abs(r) < 5 * max(s, 10)
     cv = np.linalg.pinv((X[k] * w[k, None]).T @ (X[k] * w[k, None])) * ((r[k] * w[k]) ** 2).sum() / max(k.sum() - 5, 1); return b[0], np.sqrt(cv[0, 0]), s, D2[k].std(), k.sum()
 IX = {s: np.where((Z['sid'] == s) & good)[0] for s in np.unique(Z['sid'])}; V = {s: visits(i) for s, i in IX.items()}; G_ = pd.Series({s: np.median(Z['A'][i]) for s, i in IX.items()}); RF = [s for s in V if s in set(refs) and len(V[s]) > 20]
+if __name__ == '__main__' and act == 'export':                    # per-transit widths, templates and tracks for the nodes
+    r = pd.read_csv(f'programs/planets/out/winlight_{grp}.csv').set_index('source_id'); keep = [s for s in r.index if grp != 'halo' or L.m[L.source_id == s].iloc[0] < 80]; O2 = f'programs/planets/out/winexp_{grp}_'
+    with Pool(3) as p_: o = p_.starmap(track, [(s, L.P[L.source_id == s].iloc[0], L.M[L.source_id == s].iloc[0]) for s in keep])
+    pd.DataFrame([dict(source_id=s, period=q['P'], e=q['e'], phase=q['ph'], A=q['ti'][0], B=q['ti'][1], F=q['ti'][2], G=q['ti'][3], sep=q['sep'], a=q['a'], ff=r.ff[s], eff=r.eff[s], refmed=r.refmed[s], refsc=r.refsc[s], equal=r.equal[s]) for s, q in zip(keep, o)]).to_csv(O2 + 'tracks.csv', index=False)
+    v = pd.concat([V[s].assign(source_id=s, role='target' if s in set(keep) else 'ref', flux=G_[s]) for s in keep + RF]).reset_index(); v = v[['source_id', 'role', 'flux', 'tid', 't', 'th', 'fov', 'q', 'w', 'n']].rename(columns=dict(tid='transit_id')); v.round(dict(t=6, th=6, q=2, w=8, flux=1)).to_csv(O2 + 'transits.csv.gz', index=False)
+    np.savez_compressed(O2 + 'template.npz', knots=EF.KN, coef=C.astype('f4'), offset=km.reindex(range(126)).values.astype('f4')); print('EXPORTED', len(keep), len(RF), len(v)); sys.exit()
 if __name__ == '__main__':
     def one(s):
         if s not in V or len(V[s]) < 14: return None

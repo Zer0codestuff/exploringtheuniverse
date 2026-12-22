@@ -50,6 +50,7 @@ A search for new astronomy in public survey archives, above all the raw epoch da
 | [Open clusters keep their star pairs, globular clusters lost them](nodes/open-clusters-keep-their-star-pairs/content.md) | yes |
 | [Nitrogen-rich giants: those with cerium were fed by a companion that died](nodes/nitrogen-rich-giants-two-origins/content.md) | yes |
 | [The dark halo suspected around the globular cluster NGC 3201 is not seen](nodes/ngc-3201-has-no-dark-halo/content.md) | yes |
+| [The fast stars of the Large Magellanic Cloud come from its disc, no central black hole is needed for most](nodes/lmc-hypervelocity-stars-from-disc/content.md) | yes |
 
 ## Layout
 

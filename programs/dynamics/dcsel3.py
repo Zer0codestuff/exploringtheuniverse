@@ -1,0 +1,10 @@
+"""Check of the goal D preselection: DR4 orbits whose Thiele-Innes elements are null carry semi_major_axis instead. Output vol/nsscamp.parquet"""
+import sys, glob, numpy as np, pandas as pd; sys.path[:0] = ["."]
+from gdr4.tap import tap_async
+D = "data/dynamics/vol/"
+c = tap_async("select source_id, solution_type, period, eccentricity, eccentricity_error, inclination, parallax, semi_major_axis, semi_major_axis_error, significance from gaiadr4.nss_two_body_orbit where parallax > 2.7 and period > 1300 and semi_major_axis is not null", poll=4, verbose=False, maxwait=3000); c.to_parquet(D + "nsscamp.parquet"); print(len(c), c.solution_type.value_counts().to_dict())
+q = pd.read_parquet(D + "nsslong.parquet"); s = pd.read_parquet(D + "sel200b.parquet"); print("selected before:", s.solution_type.value_counts().to_dict())
+q = q[q.parallax.between(5, 10)]; a = q[q.a0.notna()]; b = q[q.a0.isna()]; print("100 to 200 pc: with TI", a.source_id.nunique(), "without", b.source_id.nunique(), "both", len(set(a.source_id) & set(b.source_id)))
+p = pd.concat([pd.read_parquet(x) for x in glob.glob(D + "p200/*.parquet")]).drop_duplicates("source_id"); p["MG"] = p.phot_g_mean_mag + 5 * np.log10(p.parallax / 100); p = p[p.MG.between(3, 8.2)]
+c["yr"] = c.period / 365.25; c["Ad"] = c.semi_major_axis / c.parallax / c.yr**(2 / 3); k = c.merge(p[["source_id", "phot_g_mean_mag", "bp_rp", "MG"]], on="source_id"); k = k[k.yr > 4]; print("parents with a Campbell orbit P > 4 yr", len(k), {x: int((k.Ad > x).sum()) for x in (.2, .3, .4, .5, .6, .7, .9)}, "already selected", {x: int(k[k.Ad > x].source_id.isin(s.source_id).sum()) for x in (.3, .5, .7)}); print("not in the parent list (no 5-parameter parallax)", c[c.parallax.between(5, 10) & (c.yr > 4) & (c.Ad > .3) & ~c.source_id.isin(p.source_id)].shape)
+z = pd.read_csv("nodes/dark-companions-100pc/orbits.csv"); z = z[z.dark & (z.P > 4) & (z.M2_if_dark > .45)]; print("100 pc dark P > 4:", len(z), "with TI orbit", z.source_id.isin(q.source_id).sum(), z.source_id.isin(pd.read_parquet(D + 'nsslong.parquet').query('a0==a0').source_id).sum(), "Campbell", z.source_id.isin(c.source_id).sum())

@@ -84,7 +84,7 @@ if __name__ == "__main__":
     if k == "fetch": s = pd.read_parquet(D + "sel.parquet").sort_values("aau", ascending=False); [C.fetch(s.source_id.values[i:i + 4000], int(sys.argv[2])) for i in range(0, len(s), 4000)]
     if k == "fit":
         from concurrent.futures import ProcessPoolExecutor
-        s = pd.read_parquet(D + "sel.parquet").sort_values("aau", ascending=False); O = D + "fit.parquet"; done = pd.read_parquet(O) if os.path.exists(O) else pd.DataFrame(dict(source_id=[])); s = s[~s.source_id.isin(done.source_id)]
+        s = pd.read_parquet(D + "sel.parquet").sort_values("aau", ascending=False); O = D + "fit.parquet"; done = pd.read_parquet(O) if os.path.exists(O) else pd.DataFrame(dict(source_id=pd.Series(dtype="int64"))); s = s[~s.source_id.isin(done.source_id)]
         s = s[[os.path.exists(f"{C.RAW}/{i}.parquet") for i in s.source_id]]; L = [(int(r.source_id), r.G, r.parallax, r.parallax_error) for r in s.itertuples()]; t0 = time.time()
         with ProcessPoolExecutor(int(sys.argv[2])) as ex:
             for i in range(0, len(L), 2000): q = pd.DataFrame(list(ex.map(one, L[i:i + 2000], chunksize=10))); done = pd.concat([done, q], ignore_index=True) if len(done) else q; done.to_parquet(O); print(i + len(q), "of", len(L), "%.0fs" % (time.time() - t0), (done.Amin > 1).sum(), flush=True)

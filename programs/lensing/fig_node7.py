@@ -1,8 +1,8 @@
-"""Figure of the node position-led-microlensing-dr4: light curves (Gaia and ground) and position shifts of the seven events."""
+"""Figure of the node position-led-microlensing-dr4: light curves (Gaia and ground) and position shifts of the eight stars."""
 import sys, os; N = "nodes/position-led-microlensing-dr4/"; sys.path.insert(0, N); sys.dont_write_bytecode = True
 import numpy as np, pandas as pd, matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt, verify as V
 from scipy.optimize import least_squares
-plt.rcParams.update({"font.size": 9, "axes.spines.top": False, "axes.spines.right": False}); F, ax = plt.subplots(7, 2, figsize=(12, 15.5), sharex=True, gridspec_kw=dict(hspace=.32, wspace=.16)); INK, SEC, BL, OR = "#222222", "#777777", "#2a78d6", "#eb6834"
+plt.rcParams.update({"font.size": 9, "axes.spines.top": False, "axes.spines.right": False}); F, ax = plt.subplots(len(V.START), 2, figsize=(12, 2.2 * len(V.START)), sharex=True, gridspec_kw=dict(hspace=.32, wspace=.16)); INK, SEC, BL, OR = "#222222", "#777777", "#2a78d6", "#eb6834"
 for (l, r_), s in zip(ax, V.START):
     a, g, z = (d[d.source_id == s] for d in (V.a_, V.g_, V.z_)); t, S, C, w, e = a.t.values, np.sin(a.scan_angle.values), np.cos(a.scan_angle.values), a.w.values, a.sigma.values; X5 = np.column_stack([S, C, a.parallax_factor, t * S, t * C]); G = 1e3 * (g.mag.median() - g.mag.values); eg = 1e3 * g.err.values; tg, E, Nn = g.t.values, g.pE.values, g.pN.values; ok = np.ones(len(G), bool)
     def sh(q): x, y = V.u(q, t, a.pE.values, a.pN.values); return (S * x + C * y) / (x * x + y * y + 2)
@@ -16,7 +16,7 @@ for (l, r_), s in zip(ax, V.START):
                 if lin(sh(r.x))[1][-1] > 0 and (best is None or r.cost < best.cost): best = r
         if it == 0: ok = np.abs(ph(best.x)[0]) < 5; q1 = best.x; best = None
     q = best.x; b = ph(q)[1]; T = np.linspace(-2.95, 3.4, 3000); m = V.mag(q, T, *V.sun(T, *V.POS[s])); pk = m.max(); l.plot(T + 2017.5, m, "-", c=INK, lw=.9, zorder=3, label="lens fitted to Gaia only")
-    x = z[(z.t < 3.4)].copy(); sr = V.s_[V.s_.source_id == s].set_index("series").share; use = {1823388856154896768: ["ZTF g", "ZTF r"], 5913863963069914368: ["ASAS-SN V"], 4048964900863796992: [], 1784457073519965824: ["ASAS-SN V"], 1995583578305878528: ["ZTF g", "ZTF r"], 2934883545734923392: [], 6054502667204629760: []}[s]; x = x[x.series.isin(use)]
+    x = z[(z.t < 3.4)].copy(); sr = V.s_[V.s_.source_id == s].set_index("series").share; use = {1823388856154896768: ["ZTF g", "ZTF r"], 5913863963069914368: ["ASAS-SN V"], 4048964900863796992: [], 1784457073519965824: ["ASAS-SN V"], 1995583578305878528: ["ZTF g", "ZTF r"], 2934883545734923392: [], 6054502667204629760: [], 4092881048951298048: ["ZTF g", "ZTF r"]}[s]; x = x[x.series.isin(use)]
     if len(x):
         for cm in x.groupby(["series", "camera"]).groups: k = (x.series == cm[0]) & (x.camera == cm[1]); f = V.mag(q, x.t[k].values, *V.sun(x.t[k].values, *V.POS[s])); lo = sr[cm[0]]; ff = 2500 * np.log10(lo * (10 ** (f / 2500) - 1) + 1); x.loc[k, "y"] = -(x.star[k] - np.nanmedian(x.star[k] + ff)); x.loc[k, "y"] = 2500 * np.log10(np.maximum((10 ** (x.y[k] / 2500) - 1) / lo + 1, .2))
         W = .03 if pk > 100 else .1; n = x.assign(b=np.round(x.t / W)).groupby("b").agg(t=("t", "mean"), y=("y", "mean"), e=("y", "sem"), n=("y", "size")); n = n[n.n > (2 if pk > 100 else 8)]; l.errorbar(n.t + 2017.5, n.y, n.e, fmt="s", c=OR, ms=3.2, lw=.8, zorder=2, label=" and ".join(use) + ", binned (not fitted)")

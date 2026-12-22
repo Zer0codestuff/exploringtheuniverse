@@ -1,0 +1,20 @@
+"""Repeat of the frozen eccentricity test on the DR4 orbit types that the first test left out (null Thiele-Innes elements): 100 to 250 pc, P 2 to 5.5 yr, fully covered orbits. dcheld3.py get | test"""
+import sys, numpy as np, pandas as pd; sys.path[:0] = ["programs/dynamics", "."]
+D = "data/dynamics/vol/"
+if sys.argv[1] == "get":
+    from gdr4.tap import tap_async; o = []
+    for lo, hi in ((4, 4.6), (4.6, 5.4), (5.4, 6.6), (6.6, 10)):
+        for k in range(4):
+            try: o.append(tap_async(f"select source_id, solution_type, period, period_error, eccentricity, eccentricity_error, parallax, semi_major_axis, semi_major_axis_error, inclination, significance, gof from gaiadr4.nss_two_body_orbit where parallax >= {lo} and parallax < {hi} and period between 730.5 and 2009 and semi_major_axis is not null", poll=4, verbose=False, maxwait=1500)); print(lo, len(o[-1]), flush=True); break
+            except Exception as e: print(repr(e)[-80:], flush=True)
+    q = pd.concat(o); m = pd.read_parquet("data/dynamics/nssbulk/NssMasses.parquet", filters=[("source_id", "in", q.source_id.unique().tolist())]); m = m.sort_values("m2").drop_duplicates("source_id"); q = q.merge(m, on="source_id", how="left", suffixes=("", "_m")); q.to_parquet(D + "held3.parquet"); print(len(q), q.solution_type.value_counts().to_dict(), "with a flux ratio", np.isfinite(q.fluxratio_upper.astype(float)).sum())
+if sys.argv[1] == "test":
+    """same frozen rule as dcheld2.py; the pull A now comes from semi_major_axis where the Thiele-Innes elements are null (the first version judged darkness of those stars from the flux ratio alone)"""
+    import dcfinal as F, dcheld as H; from scipy.stats import norm
+    q = pd.read_parquet(D + "held3.parquet"); h = pd.read_parquet(D + "held.parquet"); t = h[h.a_thiele_innes.notna()].copy(); A, B_, FF, G = (t[k + "_thiele_innes"] for k in "abfg"); u = (A**2 + B_**2 + FF**2 + G**2) / 2; v = A * G - B_ * FF; t["semi_major_axis"] = np.sqrt(u + np.sqrt(np.maximum((u + v) * (u - v), 0)))
+    c = ["source_id", "solution_type", "period", "eccentricity", "eccentricity_error", "parallax", "semi_major_axis", "significance", "m1", "m2", "fluxratio", "fluxratio_lower", "fluxratio_upper", "combination_method"]; a = pd.concat([q[c], t[c]]); a = a[a.period.between(730.5, 2009) & a.parallax.between(4, 10) & a.m1.between(.6, 1.3) & np.isfinite(a.m2) & np.isfinite(a.fluxratio_upper) & np.isfinite(a.fluxratio_lower)].copy(); a["ef"] = (a.fluxratio_upper - a.fluxratio_lower) / 2; a = a[(a.ef < .02) & (a.eccentricity_error < .1)].sort_values("significance", ascending=False).drop_duplicates("source_id")
+    a["P"] = a.period / 365.25; a["A"] = a.semi_major_axis / a.parallax / a.P**(2 / 3); a["M1"] = a.m1; a["dGK"] = np.nan; a["e"] = a.eccentricity; a["pd"], a["how"] = F.pdark(a, F.msgrid()); a["dark"] = a.pd > .8; a["sc"] = np.abs(a.m2 - [F.m2dark(x, m) for x, m in zip(a.A, a.m1)]) < .1; o = pd.read_parquet(D + "held_an.parquet"); a["old"] = a.source_id.isin(o.source_id); a.to_parquet(D + "held3_an.parquet"); print("stars", len(a), "dark", a.dark.sum(), "| in the first list", a.old.sum())
+    d = a[a.dark & (a.m2.between(.55, .8) | a.m2.between(.95, 2.))]
+    for n, z in (("all", d), ("mass and pull agree if dark", d[d.sc]), ("not in the first list", d[~d.old]), ("significance > 30", d[d.significance > 30]), ("P 2 to 4 yr", d[d.P < 4]), ("P 4 to 5.5 yr", d[d.P > 4]), ("heavy only to 1.2", d[d.m2 < 1.2]), ("heavy above 1.2", d[(d.m2 < .9) | (d.m2 > 1.2)])):
+        if (z.m2 > .9).sum() > 2: H.show(z, n, np.ones(len(z)), np.ones(len(z)))
+    l = a[~a.dark & (a.pd < .2) & a.m2.between(.6, 1.2)]; print("luminous companions of 0.6 to 1.2:", len(l), "mean e %.3f" % l.e.mean()); b = [.5, .55, .6, .65, .7, .8, .9, 1., 1.1, 1.2, 1.4, 2.]; z = a[a.dark & a.sc]; print(z.groupby(pd.cut(z.m2, b)).agg(n=("e", "size"), mean=("e", "mean"), sem=("e", "sem"), q16=("e", lambda x: x.quantile(.16)), med=("e", "median"), q84=("e", lambda x: x.quantile(.84)), f01=("e", lambda x: (x < .1).mean())).round(3).to_string())

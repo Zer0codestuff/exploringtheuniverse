@@ -18,7 +18,7 @@ def piq(x): return dict(zip(("piE", "piE_lo", "piE_hi"), np.quantile(x, [.5, .16
 def table():
     T = pd.read_parquet(D + "/list.parquet"); o = pd.read_csv(D + "/papers_id.csv"); C = pd.read_parquet(D + "/chains.parquet"); x = pd.read_csv(D + "/extra_ids.csv"); a = pd.read_parquet(D + "/mroz19.parquet").set_index("Name"); o = o[o.source_id > 0]; Q, B = [], []; name = {n: s for n, s in zip(T.ogle, T.source_id) if n}; name.update(dict(zip(x.name, x.source_id)))
     for r in o.itertuples(): Q.append(dict(source_id=r.source_id, name=r.name, ref=r.ref, sol=r.sol, tE=r.tE, tE_e=r.tE_e, pN=r.pN, pN_e=r.pN_e, pE=r.pE, pE_e=r.pE_e, chi2=r.chi2, **piq(np.hypot(g.normal(r.pN, r.pN_e, 4000), g.normal(r.pE, r.pE_e, 4000)))))
-    cn = [c for c in C.columns if c != "name"]; print("chain columns", cn); pn, pe, te, u = [next(c for c in cn if c.lower().replace("_", "") in k) for k in (("pien", "pin"), ("piee", "pie"), ("te",), ("u0",))]
+    C["pn"], C["pe"] = C.piE * np.cos(C.phi_pi), C.piE * np.sin(C.phi_pi); pn, pe, te, u = "pn", "pe", "tE", "u0"      # only |piE| is used; the angle convention of the chains was not checked
     for n, c in C.groupby("name"):
         for sg, z in c.groupby(np.sign(c[u])): 
             if len(z) > .03 * len(c): Q.append(dict(source_id=name[n], name=n, ref="Golovich 2022", sol="+" if sg > 0 else "-", tE=z[te].median(), tE_e=z[te].std(), pN=z[pn].median(), pN_e=z[pn].std(), pE=z[pe].median(), pE_e=z[pe].std(), chi2=np.nan, **piq(np.hypot(z[pn], z[pe]))))

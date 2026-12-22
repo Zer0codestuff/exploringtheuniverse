@@ -1,0 +1,4 @@
+"""Goal E: candidates at 200 to 350 pc from the repaired DR4 orbit list (vol/nssall.parquet). Heavy: A > 0.50; plus 800 random stars of A 0.38 to 0.50 as control. Output hw/sel.parquet"""
+import numpy as np, pandas as pd
+a = pd.read_parquet("data/dynamics/vol/nssall.parquet"); a = a[a.parallax.between(1000 / 350, 5) & a.yr.between(3.8, 40) & a.MG.between(3, 8.2) & (a.G < 16) & (a.Ad < 1.2)]; h = a[a.Ad > .5]; l = a[a.Ad.between(.38, .5)]
+print("orbits", len(a), "| A > 0.5:", len(h), "| 0.38 to 0.5:", len(l), "| null gaia_source parallax", h.plx_gs.isna().mean().round(2), "| types", h.solution_type.value_counts().to_dict()); print("A > 0.5 by period", pd.cut(h.yr, [3.8, 5, 6, 8, 12, 20, 40]).value_counts(sort=False).to_dict()); s = pd.concat([h.assign(role="heavy"), l.sample(800, random_state=7).assign(role="light")]); s.to_parquet("data/dynamics/hw/sel.parquet"); print(len(s))

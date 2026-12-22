@@ -60,6 +60,7 @@ class Runs:
         sv = (d.m > 2.5) & (d.m < 4.2) & (G0 > 17) & (G0 < 20.25) & (d.dec > -4) & (d.dec < 68) & (np.abs(d.gb) > 30) & (d.R > 15) & (d.vr > L.vesc14(d.R.clip(15, 150))); near = (G < 19.6) & (G > 12.4) & (d.bp_rp < .04); return obs(d[near].copy()), d[sv].copy()
 
 # ---------- fits
+BG = tuple((i, i) for i in range(5))                                   # speed bins that share one background amplitude
 SMC = 7.                                                          # radius of the mask around the SMC [deg]
 def inside(d, lim=(12.5, 19.5)): return d[(d.ds > SMC) & (d.bp_rp < .03) & d.G.between(*lim) & d.th.between(4, 30)]
 def hist(d, lim=(12.5, 19.5)): d = inside(d, lim); return np.histogramdd(np.c_[d.th, d.v, np.abs(d.phi)], E)[0]
@@ -69,12 +70,12 @@ def em(h, T, n=2500, fixed=0.):
     for _ in range(n): w = w * (A @ (h / (w @ A + fixed).clip(1e-12)))
     m = w @ A + fixed; return w, 2 * (m - h * np.log(m.clip(1e-12))).sum()
 class Fit:
-    """five ejection-speed classes from the disc + SMC runaways + mirror background (free in three speed ranges), with or without a central source"""
+    """five ejection-speed classes from the disc + SMC runaways + mirror background (free in every speed bin: the mirror field has up to 2.6 times more background than the LMC field), with or without a central source"""
     def __init__(f, s, stars, runs, n=400000, seed=5, lim=(12.5, 19.5), law=(500, 1200, -1)):
         g = np.random.default_rng(seed); f.s, f.n, f.o = s, n, stars; f.h, hB = (hist(stars[stars.field == F], lim) for F in ("lmc", "mir")); f.hB = hB; f.near, f.sv = {}, {}
         for c in CL: f.near[c], f.sv[c] = runs(s, "disc", *c, n, g)
         f.near["smc"], _ = runs(s, "smc", 100, 450, n // 2, g); f.near["cen"], f.sv["cen"] = runs(s, "centre", law[0], law[1], n // 2, g, pw=law[2]); H = lambda k: hist(f.near[k], lim).ravel()
-        b = hB + .25 * hB.mean(0, keepdims=True) + .02; B = [np.where((np.arange(5) >= i)[None, :, None] & (np.arange(5) <= j)[None, :, None], b, 0).ravel() for i, j in ((0, 1), (2, 3), (4, 4))]
+        b = hB + .25 * hB.mean(0, keepdims=True) + .02; B = [np.where((np.arange(5) >= i)[None, :, None] & (np.arange(5) <= j)[None, :, None], b, 0).ravel() for i, j in BG]
         f.D, f.S, f.C, f.B = np.array([H(c) for c in CL]), H("smc")[None], H("cen")[None], np.array(B); f.rate = np.array([len(f.sv[c]) for c in CL]) / f.D.sum(1) / EFF; f.need = 9.5 / len(f.sv["cen"]) * f.C.sum() * EFF
     def fit(f, h=None, classes=range(5), centre=False, n=2500): return em(f.h.ravel() if h is None else h, np.vstack([f.D[list(classes)], f.S, f.B] + ([f.C] if centre else [])), n)
     def limit(f, t, h=None):

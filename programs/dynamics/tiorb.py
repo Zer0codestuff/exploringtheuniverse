@@ -60,6 +60,6 @@ def one(a):
 if __name__ == "__main__":
     from concurrent.futures import ProcessPoolExecutor
     D = C.ROOT + "/data/dynamics/vol/"; f = pd.read_parquet(D + "fits.parquet"); v = pd.concat(pd.read_parquet(x) for x in glob.glob(D + "vol_*_*.parquet")).drop_duplicates("source_id"); d = f[f.n >= 25].merge(v, on="source_id"); d = d[(d.l7 - d.l5 > 15)]
-    O = D + "tiorb.parquet"; done = pd.read_parquet(O) if os.path.exists(O) else pd.DataFrame(dict(source_id=[])); d = d[~d.source_id.isin(done.source_id)]; t0 = time.time(); L = [(int(r.source_id), r.raw_g_mean_mag, r.parallax - np.nan_to_num(r.tentative_parallax_bias)) for r in d.itertuples()]
+    O = D + "tiorb.parquet"; done = pd.read_parquet(O) if os.path.exists(O) else pd.DataFrame(dict(source_id=pd.Series(dtype="int64"))); d = d[~d.source_id.isin(done.source_id)]; t0 = time.time(); L = [(int(r.source_id), r.raw_g_mean_mag, r.parallax - np.nan_to_num(r.tentative_parallax_bias)) for r in d.itertuples()]
     with ProcessPoolExecutor(int(sys.argv[1])) as ex: q = pd.DataFrame(list(ex.map(one, L, chunksize=10)))
     q = pd.concat([done, q], ignore_index=True) if len(done) else q; q.to_parquet(O); print(len(L), "new", len(q), "total %.0fs" % (time.time() - t0))

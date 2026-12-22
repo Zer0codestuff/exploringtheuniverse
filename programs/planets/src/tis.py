@@ -14,7 +14,7 @@ def camp(T):
     A_, B, F_, G = T.T; s, d = np.arctan2(B - F_, A_ + G), np.arctan2(-B - F_, A_ - G); u, v = .5 * (A_ ** 2 + B ** 2 + F_ ** 2 + G ** 2), A_ * G - B * F_; a = np.sqrt(u + np.sqrt(np.maximum(u * u - v * v, 0))); return a, np.clip(v / a ** 2, -1, 1)
 def one(s, n=60000, hg=True):
     try:
-        for f in (('trhalo.parquet',) if HALO else ('tr25f.parquet', 'tr25m.parquet', 'trwd.parquet', 'trrv.parquet')):
+        for f in (('trhalo.parquet',) if HALO else ('tr25f.parquet', 'tr25m.parquet', 'trwd.parquet', 'trrv.parquet', 'trnp.parquet')):
             tr = pd.read_parquet(O + f, filters=[('sid', '==', s)])
             if len(tr): break
         r = CATT.loc[s]; M = MS.get(s, r.mass if r.mass == r.mass else .6); st = ustar(s, tr.reset_index(drop=True), r, floor=FL, clip=7.) if HALO else star(s, tr, r, hg=hgof(s) if hg else None); X, y, e0, m = st.aug(); J = Joint.__new__(Joint); J.b, J.m, J.hg = st.b, m, getattr(st, 'hg', None); J.hb = None if J.hg is None else hgframe(J.hg); plx = st.fit()[0][2]
