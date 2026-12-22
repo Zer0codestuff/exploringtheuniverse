@@ -135,3 +135,13 @@ Not chosen: gravity tests (planetary ranging wins by orders of magnitude for Q2,
 - **Prior knowledge, so the claim must be modest**: Carry (2012) himself rejected the Polyhymnia value as unrealistic; the EPM2021 planetary ephemeris has GM 0.0039 +- 0.0090 km3/s2 (0.058 +- 0.135 e18 kg);
   Fan Li's unrefereed 2023 estimate is 1.03 +- 0.40 e18 kg; Ludmilla was already corrected in 2019 (SiMDA 3.99 +- 1.94 g/cm3). New here: a direct deflection measurement for the whole list at once.
 - Running: `massinj.py`, the claimed masses injected before the robust fit, plus 200 sign-flip nulls per body.
+
+### 2026-12-22 16:55 Injection and null of the ultradense masses; independent refit agrees; plan for the node
+- `massinj.py`: the claimed mass was added to the raw residuals of every forced target before the robust fit: recovered fraction 0.95 to 1.00 for all 54 claims (Polyhymnia 0.957: 21.3 of 22.3
+  units), so outlier rejection cannot hide such a mass. Sign flips of whole visits and seasons: scatter 0.6 to 1.06 of the formal error (Polyhymnia 1.06). Table `ultradense_injection.csv`.
+- The public SiMDA catalogue (astro.kretlow.de, read today, copy in `data/solarsystem/simda/cat.csv`) still lists 75.32 +- 9.72 g/cm3 as the only value for (33); it goes back to the INPOP10a planetary
+  ephemeris. 21 main-belt asteroids there are above 8 g/cm3. Our masses of 44 ordinary bodies agree with SiMDA (pulls up to 2.4, most below 1).
+- `chainB.sh` (log `data/solarsystem/chainB.log`): the five impossible densities of SiMDA not yet measured (235, 282, 332, 767, 1428): encounters `spec2/`, fits `forced2/`, masses `massf2/`.
+  When massf2 exists it replaces massf for the same targets.
+- `nodes/ultradense-asteroids-are-rock/verify.py`: independent code (scipy DOP853, DE440s, Horizons orbits, ESA archive, MPC API). First result: Polyhymnia from (3994) alone
+  -0.53 +- 0.45 e18 kg, 15 sigma below the published value. Pipeline for the same asteroid 0.22 +- 0.32.

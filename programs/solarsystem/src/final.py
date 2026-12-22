@@ -1,9 +1,19 @@
 """Census summary with the frozen thresholds: candidates and limits."""
 import glob,numpy as np,pandas as pd
 D='data/solarsystem/'; mad=lambda x:1.4826*np.nanmedian(np.abs(x-np.nanmedian(x)))
+def flybad():
+    """asteroids with a flyby so close that the integrator step leaves a wrong kick above 5 um/s (geometry only, quaderr.py); cached per bin"""
+    import os,sys; sys.path.insert(0,'programs/solarsystem/src'); import quaderr as Q, ephem as E; out=set()
+    for d in ('joint','rep'):
+        for f in sorted(glob.glob(D+d+'/b??.npz')):
+            o=D+'census/fb_'+d+f[-6:-4]+'.npy'
+            if not os.path.exists(o):
+                z=np.load(f); rec=z['rec'];mc=z['mc'];inf=z['inf']; i=mc[:,0].astype(int); s,b=mc[:,3],np.maximum(mc[:,4],1e-7); v=2*mc[:,2]*E.AU**3/86400**2/(b*E.AU)/np.maximum(s,1e-30)*1e3; e=Q.rel(b*E.AU/v/(np.where(inf[i,0]==2,2.,8.)*86400)); np.save(o,np.unique(rec[i[e*s>5e-6],1].astype(int)))
+            out|=set(np.load(o).tolist())
+    return out
 def load():
     c=pd.concat([pd.DataFrame(np.load(f)['x'],columns=np.load(f)['cols']).assign(bin=int(f[-6:-4])) for f in sorted(glob.glob(D+'census/c??.npz'))],ignore_index=True); c['num']=c.num.astype(int)
-    c['good']=(c.nG>=12)&(c.ngp>=25)&(c.ngdrop<.2*(c.ngdrop+c.ngp))&(c.f<3); c['mb']=(c.a>1.8)&(c.a<4.2)&(c.a*(1-c.e)>1.6)
+    c['good']=(c.nG>=12)&(c.ngp>=25)&(c.ngdrop<.2*(c.ngdrop+c.ngp))&(c.f<3)&~c.num.isin(flybad()); c['mb']=(c.a>1.8)&(c.a<4.2)&(c.a*(1-c.e)>1.6)
     g=c.good&c.mb; K={}
     for k in ('A1','A2','A3'):
         z=c[k+'s']/c['e'+k+'s']; n=c['n_'+k]; K[k]=max(1.,mad(z[g])/mad(n[g])); c['z'+k]=z/K[k]

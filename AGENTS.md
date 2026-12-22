@@ -40,6 +40,8 @@ astronomers think. Findings target the Flywheel problem "Mapping the Universe" (
 - DataLink `RESIDUAL_IMAGE` (stars with G < 13, 30 mas pixels) shows close companions (HD 7977 B at 0.22 arcsec is obvious; the inner limit is not calibrated yet). Use it to vet every dark or planetary companion.
 - Residuals within one visit are correlated: false-alarm rates must permute or sign-flip whole visits, not single transits.
   Text of key DR4 papers and the arXiv DR4 listing: `data/papers/`.
+- Stars that DR4 solved as binaries have null `ruwe` and `astrometric_matched_transits` = 0 in `gaia_source`. Any cut on these columns must keep the null and zero cases, or it removes the binaries.
+- ZTF archive magnitudes need the colour term `mag + clrcoeff * (g - r)`; without it a blue or red star drifts by 10 to 20 mmag against its neighbours.
 - Bulk Parquet: `https://cdn.gea.esac.esa.int/Gaia/gdr4/...`; listing at `https://gaia-dr4.eu-1.cdn77-storage.com/?prefix=Gaia/gdr4/&delimiter=/`.
   `Golden_sample/EpochAstrometryGoldenSample` holds raw epochs for every G < 16 star (3.5 TB, 12,435 files, columns readable by range request).
 - Files are split by HEALPix level 2 region (`source_id >> 55`, base pixel in hex then two base-4 digits).

@@ -14,11 +14,19 @@ def asn(o, band):
         if len(d) > 150: T[int(f.split("_")[-1][:-4])] = pd.Series(d.mag.values, pd.MultiIndex.from_arrays([d.camera, d.bjd.round(4) - 2457936.875])).groupby(level=[0, 1]).mean()
     return T
 def ztf(o, band):
-    T = {}
+    """ZTF magnitudes with the archive's colour term: PS1 magnitude = mag + clrcoeff * (g - r), g - r from the star's own medians (corrected, two passes; stars seen in one band only get the median colour of the field)."""
+    T, J, GR = {}, {}, {}
     for f in glob.glob(o + "/ztf_*.json"):
-        for k, v in json.load(open(f)).items():
+        s = int(f.split("_")[-1][:-5]); J[s] = json.load(open(f)); m = {}
+        for b in ("zg", "zr"):
+            x = [q for v in J[s].values() if v["meta"]["filter"] == b for q in v["lc"] if np.isfinite(q["mag"])]
+            if len(x) > 10: m[b] = np.median([q["mag"] for q in x]), np.median([q.get("clrcoeff", 0.) for q in x])
+        if len(m) == 2: GR[s] = (m["zg"][0] - m["zr"][0]) / (1 - (m["zg"][1] - m["zr"][1]))
+    mid = np.median(list(GR.values())) if GR else 0.
+    for s, js in J.items():
+        for k, v in js.items():
             if v["meta"]["filter"] != band: continue
-            x = pd.DataFrame(v["lc"]); x = x[x.catflags == 0] if "catflags" in x else x; s = int(f.split("_")[-1][:-5]); z = pd.Series(x.mag.values, pd.MultiIndex.from_arrays([[k[:3] + k[4:6]] * len(x), x.mjd.round(4) - 57936.375])).groupby(level=[0, 1]).mean(); T[s] = pd.concat([T[s], z]) if s in T else z
+            x = pd.DataFrame(v["lc"]); x = x[x.catflags == 0] if "catflags" in x else x; c = x.clrcoeff.fillna(x.clrcoeff.median()) * GR.get(s, mid) if "clrcoeff" in x else 0.; z = pd.Series((x.mag + c).values, pd.MultiIndex.from_arrays([[k[:3] + k[4:6]] * len(x), x.mjd.round(4) - 57936.375])).groupby(level=[0, 1]).mean(); T[s] = pd.concat([T[s], z]) if s in T else z
     return T
 def run(s, T, g, lab, share):
     P = pd.DataFrame(T); 
