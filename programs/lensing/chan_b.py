@@ -73,7 +73,7 @@ if __name__ == "__main__":
         else:
             mx = int(sys.argv[3]) if len(sys.argv) > 3 else 10 ** 9; F = 0; S = np.zeros(4); idle = 0; done = {x[:-8] for x in os.listdir(OUT)}
             while F < mx:
-                todo = [x for x in chan_a.ready() if x not in done][:min(200, mx - F)]
+                todo = [x for x in chan_a.ready() if x not in done and not os.path.exists(f"{OUT}/{x}.parquet")][::-1 if os.environ.get("REV") else 1][:min(60, mx - F)]    # REV=1: second instance working from the other end
                 if not todo:
                     if not os.path.exists(store.OUT + "/ingest.lock"): idle += 1
                     if idle > 3: break

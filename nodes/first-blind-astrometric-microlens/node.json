@@ -1,0 +1,6 @@
+{
+  "parent_ids": ["2a1283d1-0b15-488a-84bf-0670285be93c"],
+  "title": "A dark lens found blind from the motion of a background star in Gaia DR4, with a brightening of only 15 millimagnitudes",
+  "summary": "Known microlensing events were found because a star brightened or because the encounter was predicted. We searched raw Gaia DR4 positions for the shift itself. The first clear hit, star 6054502667204629760 (G = 15), was displaced by up to 0.5 milliarcseconds along the scan around January 2017. A lens fitted to the positions alone forecasts a small brightening at that date; Gaia's light curve, not used in that fit, shows it with 0.91 +/- 0.06 of the forecast size. One of 81,850 comparison light curves matches the forecast as well. The Einstein radius is 2.06 +/- 0.16 milliarcseconds and the mass 1.2 (+1.2, -0.5) solar masses. The raw images show no light from the lens, which leaves an ordinary star about a 1% chance: it is probably an isolated white dwarf, neutron star or black hole.",
+  "tag_ids": []
+}

@@ -1,0 +1,78 @@
+"""Joint Kepler fit of raw Gaia transits and epoch radial velocities. Free: lnP, e, phase, a_phot (mas), cos i, omega, Omega, gamma, f = a_phot/a_1 (1 = dark companion, smaller = light from the companion), velocity jitter; the 5 astrometric terms are projected out.
+fit(sid, plx, M1, rv=(t, v, e)) -> best values, A = M2/(M1+M2)^(2/3) = a_1/P^(2/3) [Msun^1/3], posterior percentiles from an ensemble sampler, and delta chi2 of f = 1."""
+import os, sys, numpy as np, pandas as pd
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1"); sys.path[:0] = [os.path.dirname(os.path.abspath(__file__))]
+from numba import njit
+import cdnraw as C, bhwide as B; from gdr4 import fit as F_; from hd7977 import ecc_anom
+from tiorb import m2dark
+VK = 4.740470
+
+
+@njit(cache=True)
+def lnl(q, t, s, c, w, sg, X, tv, v, ev, plx, dark):
+    P, e = np.exp(q[0]), q[1]; f = 1. if dark else q[8]
+    if not (0 <= e < .97 and .5 < P < 400 and q[3] > 0 and abs(q[4]) <= 1 and .02 < f <= 1. and -7 < q[9] < 3 and -9 < q[10] < 2): return -1e30
+    k = np.sqrt(1 - e * e); a, ci = q[3], q[4]; cw, sw, cO, sO = np.cos(q[5]), np.sin(q[5]), np.cos(q[6]), np.sin(q[6]); si = np.sqrt(1 - ci * ci)
+    A_, B_, F__, G_ = a * (cw * cO - sw * sO * ci), a * (cw * sO + sw * cO * ci), a * (-sw * cO - cw * sO * ci), a * (-sw * sO + cw * cO * ci); n = len(t); y = np.empty(n); W = 1 / np.sqrt(sg ** 2 + np.exp(2 * q[10])); l = 0.
+    for j in range(n):
+        E = ecc_anom(2 * np.pi * t[j] / P + q[2], e); x = np.cos(E) - e; z = k * np.sin(E); y[j] = (w[j] - c[j] * (A_ * x + F__ * z) - s[j] * (B_ * x + G_ * z)) * W[j]; l += np.log(W[j])
+    Z = np.empty((n, 5))
+    for j in range(5): Z[:, j] = X[:, j] * W
+    N = Z.T @ Z; b = Z.T @ y; p = np.linalg.solve(N, b); l += -.5 * (y @ y - b @ p); K = VK * 2 * np.pi / P * a / plx / f * si
+    for j in range(len(tv)):
+        E = ecc_anom(2 * np.pi * tv[j] / P + q[2], e); d = 1 - e * np.cos(E); vz = K * (-np.sin(E) * sw + k * np.cos(E) * cw) / d; r = v[j] - q[7] - vz; h = ev[j] ** 2 + np.exp(2 * q[9]); u = r * r / h
+        l += -.5 * np.log(h) + np.log(.99 * np.exp(-.5 * u) + .01 * .1)
+    return l
+
+
+def lnp(q, a, dark, M1):  # flat in lnP, e, phase, cos i, angles; ln a flat; f flat; jitters flat in log
+    l = lnl(q, *a, dark); return l - np.log(q[3]) if l > -1e29 else -1e30
+
+
+def ens(fn, x0, sc, nw=40, ns=2500, seed=1):
+    g = np.random.default_rng(seed); d = len(x0); X = x0 + sc * g.standard_normal((nw, d)) * .3; L = np.array([fn(x) for x in X])
+    for i in np.where(L < -1e29)[0]: X[i] = x0; L[i] = fn(x0)
+    O = []
+    for it in range(ns):
+        for h in (0, 1):
+            i = np.arange(h, nw, 2); o = np.arange(1 - h, nw, 2)
+            for j in i:
+                if g.random() < .5: a, b = g.choice(o, 2, replace=False); y = X[j] + (1. if g.random() < .1 else 2.38 / np.sqrt(2 * d)) * (X[a] - X[b]) + 1e-6 * sc * g.standard_normal(d); lz = 0
+                else: z = (g.random() + 1) ** 2 / 2; k = g.choice(o); y = X[k] + z * (X[j] - X[k]); lz = (d - 1) * np.log(z)
+                l = fn(y)
+                if np.log(g.random()) < l - L[j] + lz: X[j], L[j] = y, l
+        if it >= ns // 3 and it % 5 == 0: O.append(np.c_[X, L])
+    return np.vstack(O)
+
+
+def fit(sid, plx, M1, rv, seed=1, ns=2500, nstart=6):
+    b = C.load(sid); t, s, c, w, sg = b.t.values, np.sin(b.th.values), np.cos(b.th.values), b.w.values, b.s.values; X = F_.design(b, 1); tv, v, ev = (np.asarray(x, float) for x in rv)
+    W = 1 / np.hypot(sg, .02); Q = np.ascontiguousarray(np.linalg.qr(X * W[:, None])[0]); r = w * W; r = r - Q @ (Q.T @ r); o, _ = B.grid(B.PG, B.EG, B.FG, t, s, c, W, Q, r); a = (t, s, c, w, sg, X, tv, v, ev, plx); red = o.min() / max(len(t) - 12, 5); jj = np.log(max(.012, np.median(np.hypot(sg, .02)) * np.sqrt(max(red - 1, .05)))); S = []
+    from scipy.optimize import minimize
+    for i in np.argsort(o.reshape(len(B.PG), -1).min(1))[:nstart]:
+        j, k = np.unravel_index(o[i].argmin(), o[i].shape); p = B.shape(B.PG[i], B.EG[j], B.FG[k], t, s, c, W, Q, r)[1]; aa, inc, om, Om = F_.campbell(*p); ci = np.cos(inc if inc < 7 else np.radians(inc)); om, Om = (om, Om) if max(abs(om), abs(Om)) < 7 else (np.radians(om), np.radians(Om))
+        for fl in (0, np.pi):
+            for f0 in (.95, .5): S.append(np.array([np.log(B.PG[i]), B.EG[j] + .02, B.FG[k], aa, np.clip(ci, -.98, .98), om + fl, Om + fl, np.median(v), f0, np.log(.3), jj]))
+    sc = np.array([.1, .05, .15, 0, .05, .15, .15, .5, .1, .3, .3]); R = {}
+    for dark in (True, False):
+        best = None; q_ = sorted(S, key=lambda q: -lnl(q, *a, dark))[:4]
+        for q in q_:
+            x = q.copy(); st = sc.copy(); st[3] = .05 * q[3]
+            for rep in range(4): g = minimize(lambda y: -lnl(y, *a, dark), x, method="Nelder-Mead", options=dict(maxiter=4000, xatol=1e-5, fatol=1e-3, adaptive=True, initial_simplex=np.vstack([x] + [x + st * np.eye(11)[m] * (-1) ** (rep + (m == 8)) for m in range(11)]))); x = g.x
+            if best is None or g.fun < best[0]: best = (g.fun, x)
+        R[dark] = best
+    q = R[False][1]; st = sc.copy(); st[3] = .05 * q[3]; st = st * .3; H = ens(lambda y: lnp(y, a, False, M1), q, st, seed=seed, ns=ns); P = np.exp(H[:, 0]); f = H[:, 8]; Ad = H[:, 3] / plx / P ** (2 / 3); A1 = Ad / f; o = dict(source_id=sid, n=len(t), nrv=len(tv), dlnl_dark=R[False][0] - R[True][0], lnL=-R[False][0], P0=np.exp(q[0]), e0=q[1], f0=q[8])
+    for nm, z in (("P", P), ("e", H[:, 1]), ("f", f), ("A", Ad), ("A1", A1), ("K", VK * 2 * np.pi / P * H[:, 3] / plx / f * np.sqrt(1 - H[:, 4] ** 2) / np.sqrt(1 - H[:, 1] ** 2)), ("inc", np.degrees(np.arccos(H[:, 4]))), ("rvj", np.exp(H[:, 9]))): o[nm + "_lo"], o[nm], o[nm + "_hi"] = np.percentile(z, [2.5, 50, 97.5])
+    m = np.array([m2dark(x, M1) for x in A1[::max(1, len(A1) // 400)]]); o["m2_lo"], o["m2"], o["m2_hi"] = np.percentile(m, [2.5, 50, 97.5]); m = np.array([m2dark(x, M1) for x in Ad[::max(1, len(Ad) // 400)]]); o["m2d_lo"], o["m2d"] = np.percentile(m, [2.5, 50]); return o, H
+
+
+def rvget(d):
+    d = d[d.radial_velocity.notna() & (d.radial_velocity_error > 0)]; return (d.obs_time_rv.astype(float).values + d.obs_time_bary_corr.astype(float).values / 86400e9) / 365.25 - 7.5, d.radial_velocity.astype(float).values, d.radial_velocity_error.astype(float).values
+
+
+if __name__ == "__main__":
+    from gdr4 import epochs as E; import time
+    for sid, plx, M1 in ((2639991331699321472, 30.3, .68), (3445563949018152576, None, .55)):
+        d = E.fetch([sid], "EPOCH_PARAMETERS_RVS_SINGLE")[sid]
+        if plx is None: import glob; plx = [x for f in glob.glob("data/dynamics/vol/vol_*_*.parquet") for x in pd.read_parquet(f, columns=["source_id", "parallax"]).query("source_id==@sid").parallax][0]
+        t0 = time.time(); o, H = fit(sid, plx, M1, rvget(d)); print(sid, plx, "%.0fs" % (time.time() - t0), {k: (round(float(v), 3) if isinstance(v, float) else v) for k, v in o.items()})

@@ -2,9 +2,9 @@
   "parent_ids": [
     "2a1283d1-0b15-488a-84bf-0670285be93c"
   ],
-  "title": "Gaia DR4's leading white dwarf planet candidates fail on the raw epochs, and 888 nearby white dwarfs show no planet at 1 to 5 au",
+  "title": "Gaia DR4's leading white dwarf planet candidates are not planets, and 888 nearby white dwarfs show none at 1 to 5 au",
   "summary": "Gaia DR4 lists 14 companion candidates around white dwarfs, four with more than 50% catalogue probability of being planets. Raw epochs support none of the four. EGGR 199's signal is perspective: the star approaches at 159 +/- 20 km/s, a velocity for which we found no published value. Stein 2051 B is pulled by its known red dwarf companion, which is pulled back with the matching strength. van Maanen 2 shows neither the catalogued acceleration nor a significant orbit, and VVV J1411-5920's signal is not significant after the period search. Our own search of 950 white dwarfs finds no planet; fewer than 0.9% (95% confidence) have one of 1 to 13 Jupiter masses at 1 to 5 au.",
   "tag_ids": [
-    "9ce0e8f0-3d9f-4676-ae9c-bf19519b7cdb"
+    "7226d1ac-57cb-48ed-89e8-92a95eadcfc7", "f9a7c482-0373-4a88-be36-53ebe7414eab", "14f8c06f-90df-439e-901d-0a34393a8b2f"
   ]
 }

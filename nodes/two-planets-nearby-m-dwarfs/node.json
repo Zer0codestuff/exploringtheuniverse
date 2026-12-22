@@ -5,6 +5,6 @@
   "title": "Two cold planets around nearby red dwarfs from Gaia DR4 epochs: a Jupiter at GJ 10840 and a sub-Saturn at GJ 362",
   "summary": "Gaia DR4 publishes only accelerations for the red dwarfs GJ 10840 (14.0 pc) and GJ 362 (11.9 pc). Correcting a colour-dependent offset between Gaia's telescopes and adding the 1991 Hipparcos position resolves both into planets: GJ 10840 b with 0.93 +/- 0.08 Jupiter masses at 3.2 au, and GJ 362 b with 69 +/- 8 Earth masses at 2.1 au. Gaia images exclude luminous binaries, and the same blind search found HD 85488 b independently of its discovery paper. GJ 10840 has no public velocities; GJ 362's orbit covers little more than one period.",
   "tag_ids": [
-    "9ce0e8f0-3d9f-4676-ae9c-bf19519b7cdb"
+    "f9a7c482-0373-4a88-be36-53ebe7414eab"
   ]
 }

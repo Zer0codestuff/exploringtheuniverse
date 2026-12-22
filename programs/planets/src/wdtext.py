@@ -20,7 +20,7 @@ Do giant planets survive the death of their star at a few au? Gaia DR4 seemed to
 | van Maanen 2 | 0.96 | 6.24 d | No acceleration, no significant orbit |
 | EGGR 199 | 0.78 | 1896 d | Perspective |
 
-**EGGR 199 (16.4 pc).** A star that approaches us appears to speed up across the sky. EGGR 199 moves 3.6 arcsec per year and has no velocity in Gaia, so its orbit fit had no perspective term.
+**EGGR 199 (16.4 pc).** A star that approaches us appears to speed up across the sky. EGGR 199 moves 3.6 arcsec per year, and Gaia's solution assumed a velocity of zero (`rv_used_in_astrometry` = 0).
 
 - One extra parameter along the motion lowers chi2 from 127.1 to 64.2 for 84 transits. The catalogue orbit then adds 10.7 for seven parameters (p = 0.11).
 - The implied velocity is **-159 ± 20 km/s**, and both telescopes agree (-170 ± 27 and -154 ± 31). Across the motion the acceleration is -15 ± 9 µas/yr².
@@ -32,7 +32,7 @@ Do giant planets survive the death of their star at a few au? Gaia DR4 seemed to
 - A accelerates by 176 ± 10 µas/yr² within 5° of the direction to B. A planet around B could not do that.
 - The two pulls give a mass ratio of 2.9 ± 0.4. An independent study of this binary found 2.37 (+0.41, -0.28) [2].
 
-**van Maanen 2 (4.3 pc).** The catalogue combines a 6.24 d orbit with an acceleration of 1330 µas/yr² along the star's motion. The epochs give 14 ± 12 µas/yr². Such an acceleration would also have changed the proper motion by 2 mas/yr between DR3 and DR4, whose values agree to 0.1. At the catalogue period, random sign flips do as well 47% of the time.
+**van Maanen 2 (4.3 pc).** The catalogue combines a 6.24 d orbit with an acceleration of 1330 µas/yr² along the star's motion. The epochs give 14 ± 12 µas/yr². Gaia's solution assumed a velocity of +263 km/s for this star (`rv_used_in_astrometry`), while its own epochs require -5 ± 5 km/s. The +263 was already contradicted by Hipparcos and EDR3 positions, which gave -12 ± 7 [4]. The wrong value distorts the fit (RUWE 2.5) that the orbit search started from. Such an acceleration would also have changed the proper motion by 2 mas/yr between DR3 and DR4, whose values agree to 0.1. At the catalogue period, random sign flips do as well 47% of the time.
 
 **VVV J1411-5920 (14.4 pc).** An orbit at 10.6 d lowers chi2 by 32.5, but one at 2.9 d does better, and 6% of sign-flipped data sets reach the same gain somewhere between 1.5 and 3000 d.
 
@@ -67,6 +67,6 @@ This is what engulfment predicts: a red giant clears its inner few au, and survi
 
 `python verify.py` recomputes every number from `data/`. `--raw` compares EGGR 199 with a fresh download from the Gaia archive.
 
-[1] Gaia Collaboration, Sozzetti et al. 2026, arXiv:2612.15775, section 10.4. [2] Giovinazzi et al. 2026, arXiv:2611.41878. [3] Sanderson et al. 2022, as summarised in [1].
+[1] Gaia Collaboration, Sozzetti et al. 2026, arXiv:2612.15775, section 10.4. [2] Giovinazzi et al. 2026, arXiv:2611.41878. [3] Sanderson et al. 2022, as summarised in [1]. [4] Lindegren & Dravins 2021, arXiv:2105.09014.
 '''
 assert chr(8212) not in title + summary + content; json.dump(dict(parent_ids=T['parent_ids'], title=title, summary=summary, tag_ids=T['tag_ids']), open(D + '/node.json', 'w'), indent=2, ensure_ascii=False); open(D + '/content.md', 'w').write(content)
