@@ -33,7 +33,7 @@ astronomers think. Findings target the Flywheel problem "Mapping the Universe" (
 - Local mirror of all existing Flywheel nodes for novelty checks: `data/flywheel_all.md` (search by name, ID or topic). Refresh with
   `bin/flywheel_mirror.py <flywheel cli>` (read only).
 - Washington Double Star summary catalogue: `data/wds/wdsweb_summ2.txt`. SIMBAD and VizieR are often down; `vizier.cfa.harvard.edu` is a mirror.
-- DataLink `RESIDUAL_IMAGE` (stars with G < 13, 30 mas pixels) shows companions down to about 0.15 arcsec. Use it to vet every dark or planetary companion.
+- DataLink `RESIDUAL_IMAGE` (stars with G < 13, 30 mas pixels) shows close companions (HD 7977 B at 0.22 arcsec is obvious; the inner limit is not calibrated yet). Use it to vet every dark or planetary companion.
 - Residuals within one visit are correlated: false-alarm rates must permute or sign-flip whole visits, not single transits.
   Text of key DR4 papers and the arXiv DR4 listing: `data/papers/`.
 - Bulk Parquet: `https://cdn.gea.esac.esa.int/Gaia/gdr4/...`; listing at `https://gaia-dr4.eu-1.cdn77-storage.com/?prefix=Gaia/gdr4/&delimiter=/`.
