@@ -57,6 +57,7 @@ astronomers think. Findings target the Flywheel problem "Mapping the Universe" (
 - `programs/<name>/LOG.md`: dated running log, dead ends included, so a fresh agent can resume from it alone.
 - `nodes/<slug>/`: publish-ready package with `node.json` (parent_ids, title, summary, tag_ids), `content.md`, `verify.py`
   (re-derives every headline number from public data), figures and tables.
+- A node is ready only after `bin/cleanverify <slug>` passes: it runs `verify.py` on a copy without cached or shipped raw data, so everything is downloaded again.
 
 ## Do not
 - Publish or write anything to Flywheel or any other external service. Reads are fine.

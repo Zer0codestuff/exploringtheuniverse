@@ -114,3 +114,24 @@ Not chosen: gravity tests (planetary ranging wins by orders of magnitude for Q2,
 - Census of bins 0 and 2 (19,594 good main-belt asteroids): strongest |z(A2)| 4.90 real, 4.82 null; |z(A1)| 4.95 and 5.59. A3 has a tail in bright, large bodies (521 Brixia 6.8): centre-of-light shifts, not a force.
 - Tools: `final.py` (thresholds and candidate list), `vet.py NUM` (leave one station out, halves, free masses), `controls.py`, `limits.py`.
 - `chainA.sh` runs controls, forced mass runs (69 special bodies, best 150 targets each) and `ultra.py`.
+
+### 2026-12-22 16:40 Census bins 0 to 3, vetting, and a numerical limit found in very close flybys
+- Census of 29,430 good main-belt asteroids (bins 0 to 3): max |z(A2)| 4.93 real, 5.16 null; |z(A1)| 4.95 and 5.67. No candidate above the frozen 6.5.
+- `autovet.py` (leave out each visit, station and 3-year block, free masses): survivors with worst-case |z| > 4 are only (141531) and (139359), both with published non-gravitational
+  accelerations, and shape or satellite suspects in A3: (521) Brixia, (53147), (35353). Killed by a single bad visit: 115334 (A3 z 9.4, one 2017 transit), 258338, 164725, 471928.
+  (5732) 1988 WC, q = 1.32 au: A2 0.69 +- 0.11, z 5.8, below the threshold and dependent on 1998 to 2001 ground data. Note only.
+- **Numerical limit (`quaderr.py`).** The integrator uses 8 nodes per 8-day or 2-day step. A flyby is resolved only if b/v is longer than about 0.15 steps (kick error 2 percent); at 5 km/s that is
+  b > 0.0009 au with the 2-day step and 0.0037 au with the 8-day step. Closer flybys get a wrong kick (a factor 2 or more below 0.0002 au). `masses.quadbad` drops such targets by geometry alone
+  (264 of 46,715), never by residual. This cured (445) Edna, whose impossible 0.365 +- 0.011 g/cm3 came from one flyby at 7,000 km.
+- **Correction**: the blind 1067 um/s impulse of (33537) at its real 0.0001 au flyby of (389) Industria is NOT a clean positive control of the impulse scan. The flyby is real and the date is right,
+  but the size of the residual kick is partly this numerical error. In the census such residual kicks can only make false alarms, never hide one below threshold elsewhere.
+### 16:40 Ultradense asteroids, 46,451 targets, 351 masses solved together (`ultra.py`, `ultradense_result.csv`)
+- (33) Polyhymnia 0.371 +- 0.226 e18 kg, 4.6 +- 2.8 g/cm3 with D = 53.7 km (claim 6.20 +- 0.74 e18, 75.3 g/cm3). 794 targets, leave-one-out 4.1 to 6.5, random halves 1.8 and 12.8,
+  leading target (3994) with 51 percent of the weight. Same answer without all flybys below 0.003 au (4.3 +- 2.8).
+- (675) Ludmilla 1.8 +- 2.3 (claim 74); (152) Atala 5.9 +- 3.7 (claim 48); (1686) De Sitter -10 +- 11 (claim 450). Most other claims above 8 g/cm3 give 1 to 5 g/cm3.
+  Not constrained: 132, 234, 582, 665, 1337, 3176, 4003, 642, 706.
+- Controls: Psyche 4.10 +- 0.22, Kalliope 4.20 +- 0.36, Sylvia 1.31 +- 0.08, Lutetia 3.16 +- 0.27 (Rosetta 3.4), Mathilde 4.0 +- 2.2 (NEAR 1.3), Ida 5 +- 7 (Galileo 2.6). Kleopatra 4.19 +- 0.37 is
+  2.9 sigma above its satellite mass (one target, 166793, has 46 percent of the weight).
+- **Prior knowledge, so the claim must be modest**: Carry (2012) himself rejected the Polyhymnia value as unrealistic; the EPM2021 planetary ephemeris has GM 0.0039 +- 0.0090 km3/s2 (0.058 +- 0.135 e18 kg);
+  Fan Li's unrefereed 2023 estimate is 1.03 +- 0.40 e18 kg; Ludmilla was already corrected in 2019 (SiMDA 3.99 +- 1.94 g/cm3). New here: a direct deflection measurement for the whole list at once.
+- Running: `massinj.py`, the claimed masses injected before the robust fit, plus 200 sign-flip nulls per body.

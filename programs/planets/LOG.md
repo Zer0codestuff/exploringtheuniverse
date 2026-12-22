@@ -340,3 +340,6 @@ Goal: planets at the astrometric noise floor from raw Gaia DR4 epochs. Newest en
 - At the same TOTAL mass there is no significant difference: 0.3 to 1.2 Msun binaries 1.2% (<= , open ones counted) against singles 0.8 to 1.2 Msun 1.4%; 1.2 to 2.0 Msun binaries 0.37% against singles 1.2 to 3 Msun 0.62%.
   Single stars 0.3 to 0.8 Msun: 4.7 +- 0.6%, 1.2 to 3 Msun: 0.6 +- 0.2%: the desert depends strongly on host mass. Answer so far: the desert is there around close binaries too, set by total mass, not by being double.
 - Mass ratio 0.02 to 0.05: binaries < 0.6% (95%), singles 0.71 +- 0.12%.
+- 15:29 halo download complete (12,364 new sources); chain `src/chain_halo.sh` running (out/chain_halo.log): build done (11,964 stars with enough clean transits), calibration done, blind search running (out/halo_b.parquet at the end).
+  Then: `src/haloocc.py`, `SMP=halo ebblind.py inject 3`. Prior work to cite and test: DPAC 2612.06171 finds a jump in host metallicity at 23 to 28 M_J (G9-M1.5 hosts, no completeness, thin disc): planets below, brown dwarfs above.
+  Sharp prediction for this sample: companions below 25 M_J should vanish in the halo, those above should not. That is the figure to make: rate ratio halo/thin against companion mass.

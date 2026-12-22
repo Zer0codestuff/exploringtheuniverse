@@ -37,8 +37,13 @@ astrometric orbits (23 cluster giants, 264 field giants) and for spectroscopic o
 **The two generations differ.** Cluster stars come in two chemical generations. Where spectra tell them apart, the first has 2.9 +/- 0.7% per decade and the second 0.55 +/- 0.27% (17 and 4 pairs). Ultraviolet colours of 5,012 stars, mostly others, point the same way (ratio 2.9, 1.2 to 7.4).
 Even the first generation has about three times fewer pairs than the halo.
 
-**Stars believed to have escaped from clusters are different.** Some field giants are rich in nitrogen like second-generation cluster stars. Of 250 such stars ([APOGEE](https://arxiv.org/abs/2112.02026) abundances), 22 have a companion, where the cluster rate predicts 3 and the second-generation rate 1.
-Their rate is 9.2 +/- 2.0%, equal to the 8.0 +/- 0.7% of 1,681 nitrogen-normal giants from the same survey. A [velocity study (2026)](https://arxiv.org/abs/2608.03288) had already found equal shares of closer pairs.
+**Stars believed to have escaped from clusters lie in between.** Some field giants are rich in nitrogen like second-generation cluster stars. Of 250 such stars ([APOGEE](https://arxiv.org/abs/2112.02026) abundances), 22 have a companion, the same share as among 1,681 normal giants. But they are two groups:
+
+- **28 are also rich in cerium: 10 pairs.** Cerium is made in dying giant stars. The companions weigh 0.4 to 0.9 solar masses in the orbits that are well measured, as white dwarfs do. The nitrogen of these stars most likely came from the companion.
+- **179 have normal cerium: 8 pairs,** 4.5 +/- 1.6% per decade. The cluster rate predicts 2.4 pairs and the rate of the normal giants 14. About half of these stars could be escaped cluster stars.
+- For 43 stars cerium is not measured (4 pairs).
+
+A [velocity study (2026)](https://arxiv.org/abs/2608.03288) had found equal shares of closer pairs in nitrogen-rich and normal giants, without this split.
 
 **No part of the halo lacks pairs.** Stars from the Gaia-Sausage-Enceladus merger, the inner halo, fast backward orbits and the most metal-poor giants all have 7.9 to 9.2%.
 
@@ -61,8 +66,7 @@ A close encounter is a star passing within twice the size of the orbit, counted 
 - **What the second picture says about birth.** With a simple rule for how clusters expand, a cluster born with a million solar masses must have had half of its mass inside about 0.9 parsecs, and one with 300,000 inside about 0.3. That is a surface density of 300,000 to 800,000 solar masses per square parsec,
   several times the roughly 100,000 reported for the young clusters that JWST sees in the early Universe ([Cosmic Gems, 2024](https://arxiv.org/abs/2401.03224)). This is an estimate for one of two pictures, not a measured birth density.
 
-- **Nitrogen-rich field giants did not come from clusters like those that survive, after their pairs were lost.** Three explanations remain: most never lived in a cluster; they left before the pairs were destroyed; or a minority got its nitrogen from a dying companion, so that nearly all of that minority are pairs and hide escaped single stars.
-  The orbit sizes hint at the last case but do not show it.
+- **Many nitrogen-rich field giants can be escaped cluster stars, but not all.** The cerium-rich ones were most likely enriched by a companion. The others have fewer pairs than normal giants (chance 6%) and more than cluster stars (chance 0.3%).
 - **Few halo stars can be former cluster stars that lost their pairs there.** If all stars started with the rate of thick-disc giants (10.5%), at most 37% of the backward halo (95% limit) can be such stars. The limit depends on that assumption.
 
 ## Attempts to break it
@@ -88,5 +92,5 @@ Trends with the speed or density of today's clusters are not significant once ni
 
 ## Files
 
-`stars.csv.gz` (every star searched), `binaries.csv` (all 1,041), `injections_recovered.csv.gz`, `velocity_orbits.csv`, `velocity_rates.csv`, `velocity_test.csv`, `nitrogen_rich.csv`, `neighbours.csv.gz`, `lib/` (code). `verify.py --quick` recomputes all rates from the tables.
+`stars.csv.gz` (every star searched), `binaries.csv` (all 1,041), `injections_recovered.csv.gz`, `velocity_orbits.csv`, `velocity_rates.csv`, `velocity_test.csv`, `nitrogen_rich.csv`, `nitrogen_rich_orbits.csv`, `neighbours.csv.gz`, `lib/` (code). `verify.py --quick` recomputes all rates from the tables.
 `verify.py` also fetches the raw epochs of all 1,041 pairs and 300 other stars and repeats the search.

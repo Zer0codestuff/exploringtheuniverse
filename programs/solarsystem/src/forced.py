@@ -3,9 +3,9 @@ import sys; sys.path.insert(0,'programs/solarsystem/src')
 import joint as Jn, glob
 from joint import *
 import encspec
-OUT_='data/solarsystem/forced/'
+OUT_='data/solarsystem/forced/' if encspec.NEW is encspec.SPEC else 'data/solarsystem/forced2/'
 def main():
-    k,nw,ntop=int(sys.argv[1]),int(sys.argv[2]),int(sys.argv[3]); e=pd.DataFrame(np.concatenate([np.load(f) for f in sorted(glob.glob('data/solarsystem/spec/e??.npy'))]),columns=['num','body','dv','b','t','H','nt'])
+    k,nw,ntop=int(sys.argv[1]),int(sys.argv[2]),int(sys.argv[3]); e=pd.DataFrame(np.concatenate([np.load(f) for f in sorted(glob.glob(encspec.SD+'e??.npy'))]),columns=['num','body','dv','b','t','H','nt'])
     e=e.sort_values('dv',ascending=False).groupby('body').head(ntop); want=set(e.num.astype(int)); print('targets',len(want),e.groupby('body').dv.agg(['size','max','min']).round(2).to_string(),flush=True); os.makedirs(OUT_,exist_ok=True); TT=setup(); real=np.load
     for b in range(20):
         if b%nw!=k or os.path.exists(f'{OUT_}b{b:02d}.npz'): continue

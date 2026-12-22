@@ -26,6 +26,12 @@ def load(dst='data/solarsystem/mass/'):
         q_=np.load(f); z={a:q_[a] for a in q_.files}; k=np.r_[0,np.flatnonzero(np.diff(z['tg']))+1,len(z['tg'])]; o=0
         for a,b in zip(k[:-1],k[1:]): n=b-a; T.append((z['tg'][a],z['I'][a:b],z['N'][o:o+n*n].reshape(n,n).copy(),z['b'][a:b],z['gm'][a:b],z['enc'][a:b])); o+=n*n
     return T
+def quadbad(t,lim=.01):
+    """largest numerical error of the kicks of one target (quaderr.py: 8 nodes per step, step 2 d or 8 d, chosen by the rule of joint.py). Purely geometric, never looks at residuals.
+    Returns True when a kick is wrong by more than lim and by more than 0.3 um/s: such targets must not weigh masses."""
+    import quaderr as Q
+    s,b=t[5][:,0],np.maximum(t[5][:,1],1e-7); gm=t[4]*E.AU**3/86400**2; v=2*gm/(b*E.AU)/np.maximum(s,1e-30)*1e3; hh=2. if np.any((b<.008)&(s>1e-6)|(b<.002)) else 8.
+    e=Q.rel(b*E.AU/v/(hh*86400)); return bool(np.any((e>lim)&(e*s>3e-7)))
 def info(T):
     """forecast error of each body if all others were known: dict num -> (error, number of targets, gm0)"""
     I=np.concatenate([t[1] for t in T]); D=np.concatenate([np.diagonal(t[2]).copy() for t in T]); g=np.concatenate([t[4] for t in T]); u,i=np.unique(I,return_inverse=True); F=np.bincount(i,D); n=np.bincount(i); g0=np.zeros(len(u)); g0[i]=g
@@ -44,6 +50,7 @@ def solve(T,keep,prior,drop=(),w=None):
     d=np.sqrt(np.diagonal(N)).copy(); C=sl.cho_solve(sl.cho_factor(N/np.outer(d,d)),np.eye(n)); x=C@(b/d)/d; return x,np.sqrt(np.diagonal(C))/d,C/np.outer(d,d)
 if __name__=='__main__':
     if sys.argv[1]=='acc': acc(int(sys.argv[2]))
-    if sys.argv[1]=='forced':
+    if sys.argv[1] in ('forced','forced2'):
+        q='2' if sys.argv[1]=='forced2' else ''
         for b in range(20):
-            if os.path.exists(f'data/solarsystem/forced/b{b:02d}.npz') and not os.path.exists(f'data/solarsystem/massf/m{b:02d}.npz'): acc(b,'data/solarsystem/forced/','data/solarsystem/massf/')
+            if os.path.exists(f'data/solarsystem/forced{q}/b{b:02d}.npz') and not os.path.exists(f'data/solarsystem/massf{q}/m{b:02d}.npz'): acc(b,f'data/solarsystem/forced{q}/',f'data/solarsystem/massf{q}/')

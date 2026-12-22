@@ -1,0 +1,5 @@
+"""Robustness of the NGC 3201 limit: error inflation, magnitude limit, quality cuts, depth"""
+import sys; sys.path[:0] = ["programs/clusters/src"]; import dmjeans as J, dmprof as M, numpy as np
+n = sys.argv[1]
+for nm, g, k, cl, dp in (("base", 18., 1.15, True, True), ("k 1.0", 18., 1.0, True, True), ("k 1.3", 18., 1.3, True, True), ("G < 17", 17., 1.15, True, True), ("G < 17.5", 17.5, 1.15, True, True), ("G < 18.5", 18.5, 1.15, True, True), ("no quality cut", 18., 1.15, False, True), ("no depth", 18., 1.15, True, False)):
+    O, p, tab, pn = J.run(n, k=k, data=M.load(n, g, clean=cl), depth=dp, verbose=False, steps=1500); a = O["darkfree"]; print(f"{n} {nm:15s} outer bins r", p.r.tail(3).round(0).tolist(), "s1d", np.sqrt((p.sr ** 2 + p.st ** 2) / 2).tail(3).round(2).tolist(), f"M {O['stars']['M'][1]:.3g} chi2 {O['stars']['chi2']:.1f}/{O['ndata']} dark(50 pc) 1e3: {a['Md50'][2]/1e3:.0f} [{a['Md50'][1]/1e3:.0f}, {a['Md50'][3]/1e3:.0f}] 95% < {a['Md50'][4]/1e3:.0f}; mond chi2 {O['mond']['chi2']:.1f} M {O['mond']['M'][1]:.3g}", flush=True)

@@ -3,12 +3,14 @@ encspec.py bin0 bin1 ... -> data/solarsystem/spec/eXX.npy rows: target, special 
 import sys; sys.path.insert(0,'programs/solarsystem/src')
 from joint import *
 SPEC=[16,21,22,33,43,53,57,61,67,72,77,87,112,126,132,147,148,152,163,165,200,204,210,212,216,217,221,234,242,243,253,322,346,365,381,416,420,445,449,481,485,490,491,503,516,536,542,582,584,602,604,642,665,675,680,706,735,769,784,798,914,949,1015,1021,1171,1337,1686,3176,4003]
+SD='data/solarsystem/spec/'; NEW=SPEC
+if os.environ.get('SPECSET')=='2': NEW=[235,282,332,767,1428]; SPEC=SPEC+NEW; SD='data/solarsystem/spec2/'   # remaining impossible densities of the SiMDA catalogue
 def main(bs):
-    T=LTab(8.); L=LLib(T); ref=update_gm(T,T,L); e=np.zeros((T.ast.shape[0],0,3)); g=np.zeros(0); mi=[i for i,n in enumerate(L.idm) if n in SPEC]; li=[i for i,n in enumerate(L.num) if n in SPEC]
+    T=LTab(8.); L=LLib(T); ref=update_gm(T,T,L); e=np.zeros((T.ast.shape[0],0,3)); g=np.zeros(0); mi=[i for i,n in enumerate(L.idm) if n in NEW]; li=[i for i,n in enumerate(L.num) if n in NEW]
     P=np.concatenate([np.array(L.Pm[mi]),np.array(L.Pl[li])]); W=np.concatenate([np.array(L.Vm[mi]),np.array(L.Vl[li])]); P=np.ascontiguousarray(P);W=np.ascontiguousarray(W); gm=np.r_[L.gmm[mi],L.gm[li]]; ids=np.r_[L.idm[mi],L.num[li]]; print('bodies',dict(zip(ids.tolist(),(gm*E.AU**3/86400**2/E.K).round(5).tolist())),flush=True)
-    n=T.n; d9=(np.zeros((n,3,9)),np.zeros((n,3,9)),np.zeros((n,K.S,3,9))); os.makedirs('data/solarsystem/spec',exist_ok=True)
+    n=T.n; d9=(np.zeros((n,3,9)),np.zeros((n,3,9)),np.zeros((n,K.S,3,9))); os.makedirs(SD,exist_ok=True)
     for b in bs:
-        out=f'data/solarsystem/spec/e{b:02d}.npy'
+        out=f'{SD}e{b:02d}.npy'
         if os.path.exists(out): continue
         rec=np.load(f'data/solarsystem/fit/b{b:02d}.npz')['rec']; r=rec[(rec[:,3]>=12)&(rec[:,1]>0)&(rec[:,4]>1.8)&(rec[:,4]<4.2)]; o=[]; t0=time.time()
         for q in r:

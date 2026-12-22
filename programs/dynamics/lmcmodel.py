@@ -5,7 +5,7 @@ from lmcyieldlib import acc, acl, G, KP
 from dustmaps.sfd import SFDQuery; Q = SFDQuery("data/dust/sfd")
 g = np.random.default_rng(4); T = 350; dt = .5; n = int(T / dt)
 def gc(ra, dec, D, a, b, rv): q = SkyCoord(ra * u.deg, dec * u.deg, distance=D * u.kpc, pm_ra_cosdec=a * u.mas / u.yr, pm_dec=b * u.mas / u.yr, radial_velocity=rv * u.km / u.s).transform_to(Galactocentric()); return q.cartesian.xyz.to_value(u.kpc), q.velocity.d_xyz.to_value(u.km / u.s)
-ML, MS = 1.5e11, 5e9; XL, VL = gc(81.28, -69.78, 49.6, 1.91, .229, 262.2); XS, VS = gc(13.2, -72.8, 62.4, .70, -1.23, 145.6)
+RD = 1.5; ML, MS = 1.5e11, 5e9; XL, VL = gc(81.28, -69.78, 49.6, 1.91, .229, 262.2); XS, VS = gc(13.2, -72.8, 62.4, .70, -1.23, 145.6)
 P, S = [XL.copy()], [XS.copy()]; W, U = [VL.copy()], [VS.copy()]; x, v, s, w = XL.copy(), VL.copy(), XS.copy(), VS.copy()
 for i in range(n):
     aL = lambda x: acc(x[None])[0]; aS = lambda s, x: acc(s[None])[0] + acl((s - x)[None], ML)[0]
@@ -17,7 +17,7 @@ def run(kind, N0=200000, law=None):
     k0 = g.integers(1, n, N0); m = (2 ** -1.3 + g.uniform(0, 1, N0) * (12 ** -1.3 - 2 ** -1.3)) ** (-1 / 1.3); life = 1.1e4 * m ** -2.65; age = g.uniform(0, 1, N0) * life + k0 * dt; ok = age < life; un = g.normal(size=(N0, 3)); un /= np.linalg.norm(un, axis=1)[:, None]
     if kind == "smc": x = S[k0] + g.normal(0, 1, (N0, 3)); v = U[k0] + un * g.uniform(100, 450, N0)[:, None]
     elif kind == "disc":
-        r = g.gamma(2, 1.5, N0); f = g.uniform(0, 2 * np.pi, N0); a, b = np.cos(f)[:, None], np.sin(f)[:, None]; x = P[k0] + r[:, None] * (a * nod + b * e2); v = W[k0] - 85 * np.minimum(r / 2.5, 1)[:, None] * (-b * nod + a * e2) + un * g.uniform(100, 450, N0)[:, None]
+        r = g.gamma(2, RD, N0); f = g.uniform(0, 2 * np.pi, N0); a, b = np.cos(f)[:, None], np.sin(f)[:, None]; x = P[k0] + r[:, None] * (a * nod + b * e2); v = W[k0] - 85 * np.minimum(r / 2.5, 1)[:, None] * (-b * nod + a * e2) + un * g.uniform(100, 450, N0)[:, None]
     else: lo, hi, pw = law or ((500, 1200, -1) if kind == "hvs" else (250, 500, -1)); y = g.uniform(0, 1, N0); sp = lo * (hi / lo)**y if pw == -1 else (lo**(pw + 1) + y * (hi**(pw + 1) - lo**(pw + 1)))**(1 / (pw + 1)); x = P[k0] + .05 * un; v = W[k0] + un * np.hypot(sp, np.sqrt(2 * G * ML / 12))[:, None]
     for i in range(n, 0, -1):
         a = k0 >= i

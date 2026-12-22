@@ -75,4 +75,4 @@ New here: the acceleration from the raw epochs, the companion itself with positi
 
 Decisive test: one adaptive-optics image. Relative to 2017.5 the companion should have moved by roughly 50 mas by 2027.
 
-`verify.py` re-derives the numbers above from public data in about 15 minutes.
+`verify.py` re-derives the numbers above from public data in about 15 minutes and needs about 7 GB of memory.
