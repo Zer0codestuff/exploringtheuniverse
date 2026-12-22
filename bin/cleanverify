@@ -9,5 +9,5 @@ mkdir -p "$d"
 rsync -a --exclude cache --exclude raw --exclude __pycache__ "nodes/$n/" "$d/"
 r=0; bin/capped .venv/bin/python "$d/verify.py" "$@" > "$d/verify.out" 2>&1 || r=$?
 tail -n 40 "$d/verify.out" | cut -c1-300
-echo "exit $r, full output in $d/verify.out"
+echo "exit $r" > "$d/exit"; echo "exit $r, full output in $d/verify.out"
 exit $r
