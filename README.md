@@ -14,7 +14,7 @@ A search for new astronomy in public survey archives, above all the raw epoch da
 | Result | Checked |
 |---|---|
 | [A dark lens found blind from the motion of a background star](nodes/first-blind-astrometric-microlens/content.md) | yes |
-| [Six microlensing events and one candidate missing from the Gaia DR4 event list](nodes/position-led-microlensing-dr4/content.md) | yes |
+| [Six microlensing events and one candidate missing from the Gaia DR4 event list](nodes/position-led-microlensing-dr4/content.md) | in review |
 | [Which Gaia DR4 black hole lens candidates survive light from an unseen companion](nodes/dr4-black-hole-candidates-blend-test/content.md) | yes |
 | [No hidden population of wide black holes around Sun-like stars within 100 pc](nodes/dark-companions-100pc/content.md) | yes |
 | [HD 15249: an invisible companion at the mass limit of white dwarfs](nodes/hd15249-dark-companion/content.md) | yes |
