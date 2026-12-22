@@ -16,4 +16,6 @@ def mid(d, P, t0, w, nk=24, it=6, minfrac=.6):
             fn = lambda p: (1 + p[1] * np.mean([sp(np.clip(g['x'] - p[0] + z, -w, w)) for z in ss], 0)) * (1 + p[2] + p[3] * g['x'] / w) - g['f']
             r = least_squares(fn, [g['dt'], g['A'], 0, 0], x_scale=[.001, .1, .001, .001], loss='soft_l1', f_scale=3 * np.std(g['f'][abs(g['x']) > .75 * w]) + 1e-5); C = np.linalg.pinv(r.jac.T @ r.jac) * (r.fun ** 2).sum() / max(len(r.fun) - 4, 1); g['dt'], g['A'] = r.x[:2]; g['e'], g['eA'], g['rms'] = np.sqrt(C[0, 0]), np.sqrt(C[1, 1]), np.std(r.fun)
         c = np.median([g['dt'] for g in T]); [g.update(dt=g['dt'] - c) for g in G]
+    # absolute zero point: symmetry axis of the final template (the loop above recentres it, which loses the time of the eclipse type as a whole)
+    y = np.linspace(-.6 * w, .6 * w, 400); c = np.linspace(-.35 * w, .35 * w, 701); u = np.linspace(0, .6 * w, 200); m = [((sp(v + u) - sp(v - u)) ** 2).mean() - .02 * (np.mean(sp(v + u[:40]) + sp(v - u[:40]))) ** 2 for v in c]; z0 = c[int(np.argmin(m))]; [g.update(dt=g['dt'] + z0) for g in G]
     return pd.DataFrame([dict(sec=g['s'], n=g['n'], t=t0 + g['n'] * P, oc=g['dt'] * 86400, e=g['e'] * 86400, A=g['A'], eA=g['eA'], ex=g['ex'], src=g['src'], rms=g['rms']) for g in G]), sp

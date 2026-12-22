@@ -1,0 +1,4 @@
+import pandas as pd, numpy as np
+p=pd.read_csv('programs/planets/out/pinhigh.csv'); p=p[p.s1.notna()&(p.nsec>0)]; g=pd.read_csv('programs/planets/out/tilt_high.csv').set_index('source_id'); p=p.join(g[['ratio','derived_primary_ecl_depth','inclination','pin']],on='sid'); p['ok']=((p.s1>.12)&(p.s1>1.4*p.zmax))|((p.sh>.12)&(p.sh>1.4*p.zmax)); p['edge']=abs(np.cos(np.radians(p.inclination)))<.2588
+print(len(p),'confirmed',p.ok.mean().round(3)); print(p.groupby(pd.cut(p.ratio,[200,400,800,1600,3200,1e4])).agg(n=('ok','size'),ok=('ok','mean'),depth=('derived_primary_ecl_depth','median'))); print(p.groupby(pd.cut(p.derived_primary_ecl_depth,[0,.05,.1,.2,.4,3])).agg(n=('ok','size'),ok=('ok','mean'))); print('edge-on share confirmed',p[p.ok].edge.mean(),p.ok.sum(),'unconfirmed',p[~p.ok].edge.mean(),(~p.ok).sum())
+print(p[~p.ok][['ratio','pin','derived_primary_ecl_depth','s1','s2','sh','zmax','rms','nsec']].round(3).head(25).to_string())

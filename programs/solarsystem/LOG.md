@@ -1,0 +1,78 @@
+# programs/solarsystem log
+
+## 2026-12-22 Start: novelty search and forecast
+
+### Novelty (arXiv through 2026-12-22, DR4 papers, Flywheel mirror)
+- Flywheel mirror (`data/flywheel_all.md`): no node on asteroid dynamics, Yarkovsky, dark comets, hidden masses or gravity from asteroids.
+- DPAC "Dynamical and physical properties of small bodies from epoch astrometry" (2612.04628): 87 asteroid masses from encounters,
+  718 binary candidates, moons, comets. It states that a search for undetected non-gravitational forces and dark comets
+  "requires a dedicated investigation" and does none. Orbit fits have no non-gravitational terms and only 22 asteroid perturbers.
+- DPAC families (2612.04578): family ages still calibrated by scaling the Yarkovsky drift of the near-Earth asteroid Apophis.
+- DPAC photometry (2612.05482): 55,519 spin solutions with sense of rotation in `sso_source` (91% sense agreement with DAMIT).
+- Dark matter density from DR4 asteroids: already done, 2612.31722 (Tsai, limit 8.9e-15 kg/m3). Question 3 (dark matter) is taken.
+- Yarkovsky in the main belt: never detected directly (2023 A&A DR3 search: none; Hung et al. PSJ "Detectability of the Yarkovsky
+  Effect in the Main Belt": individual detection not possible with DR3). No population stack against spin sense found.
+- MOND quadrupole: Cassini limit updated in 2602.17884. Forecast below: asteroids lose.
+
+### Choice
+1. **Main-belt Yarkovsky effect measured directly** by stacking the transverse acceleration A2 of tens of thousands of asteroids
+   against their spin obliquity (cos gamma) and size. Expected S/N per object 0.1 to 0.3, so 10 to 30 for the stack. The sense of
+   rotation comes from photometry, so it is independent of the astrometry, and no astrometric systematic knows it.
+   Pay-off: calibrates the clock behind all asteroid family ages.
+2. **Hidden outgassing in the main belt**: same fits, individual A1, A2, A3. A 1 kg/s jet on a 1 km body gives about 3e-12 au/d2, while
+   the expected A3 sensitivity is near 1e-13 au/d2 (at 1 au, r^-2 law). Telescopes see down to about 0.1 to 1 kg/s.
+Not chosen: gravity tests (planetary ranging wins by orders of magnitude for Q2, beta, gamma), dark matter density (published).
+
+### Facts about the data (from the DR4 documentation)
+- `ra, dec`: aberration removed; light deflection, light time and photocentre shift NOT corrected. `epoch` is TCB at Gaia, days since JD 2455197.5.
+- Use `astrometric_outcome_ccd = 1`. `phase_angle` is in radians. State vectors are heliocentric ICRF, TCB.
+- Use Gaia's geocentric vector plus the DE440 Earth, not `x_gaia` (INPOP19a barycentre differs from DE440 by of order 100 km).
+
+### Pipeline (all in `programs/solarsystem/src/`)
+- `download.sh` (bulk tables, md5 checked, done), `ephem.py` (DE440 + 373 perturbers of sb441-n373s at Gauss nodes, TCB units),
+  `core.py` (numba order-16 collocation integrator + variational equations + observables), `fit.py` (per-object Gauss-Newton),
+  `runbin.py k 3` / `runall.sh` (production, checkpoint per bin in `data/solarsystem/fit/bXX.npz`), `mkcat.py` (physical catalogue `cat/phys.parquet`).
+- Integrator check: reproduces the JPL ephemerides of Ceres-class perturbers to 0.1 to 0.4 km over 2.7 yr (limit: noise of the DE440 Sun
+  velocity used as starting value). First asteroids: post-fit transit residuals 0.3 to 0.6 mas at G 14 to 17, reduced chi2 1 to 4.
+- Bug found and fixed on the way: solar velocity vector was one component long (100 mas residuals). 
+- Positive control (`control_nea.py`): 44 near-Earth asteroids with a JPL A2: Gaia/JPL slope 1.40 +- 0.45, pull rms 0.82.
+
+### 2026-12-22 11:30 Change of plan
+- **Scooped on the Yarkovsky stack.** Zenodo 25466873 (Bayraktar, 2026-12-21, AI assisted, not refereed): A2 follows cos(gamma), 8.2 sigma, 133k asteroids,
+  DR4 plus MPC 1995 to 2026. Gaia alone gives them only 0.23 +- 0.14 of the Bennu scaling. My own Gaia-only errors confirm that Gaia alone is
+  too weak (sigma(A2) = 2.5e-13 at H 13.5, 1.2e-12 at H 15.5, expected 2e-15 to 5e-15). Dropped as lead. The per-object forecast at the start was too optimistic by a factor of about 20 because A2 is degenerate with
+  the orbital period over 1.4 revolutions.
+- **New lead: explain every anomalous force.** First 20,000 fits (`ngscan.py`, `top.py`): noise model nearly perfect (robust scatter of A/sigma
+  1.0 to 1.1 for H > 13, reduced chi2 1.2), and a handful of clean, very significant anomalies far above Yarkovsky, for example
+  (35143) Harimoto A2 = 2.1e-13 +- 0.25e-13. Candidates: encounters with asteroids missing from the 373 perturbers, hidden outgassing,
+  satellites, impacts, or an unseen mass. Plan: predict all encounters with every asteroid above 10 km, fit masses where needed
+  (gives a mass catalogue and settles the "ultradense" claim for (33) Polyhymnia, 75 g/cm3 in Carry 2012), then study what is left.
+- Known caveat: 8 day steps under-resolve encounters closer than about 0.02 au with the 373 perturbers. Refit all flagged objects at 1 day steps.
+
+### 2026-12-22 11:45 Gaia-only anomalies killed by ground data; new joint design
+- Masses: the published reference masses of Fuentes-Munoz+2025 (232 asteroids) replace the DE441 values. (35143) Harimoto was the wrong mass of (47) Aglaja
+  in DE441 (dM/M = -0.72 +- 0.08), (6921) Janejacobs that of (63) Ausonia. Both anomalies vanish: positive control of the encounter method.
+- Impulse scan (`kick.py`): one sudden velocity change per gap between visits. Several clean Gaia-only cases (133147, 118746, 38328, 204724 ...).
+- `ground.py NUM`: joint fit with MPC astrometry 1996 to 2026. **It kills them**: (133147) 801 +- 117 um/s becomes 65 +- 28, (118746) -632 +- 110 becomes
+  41 +- 18. So the Gaia-only cases are short term errors (bad visits, shape, satellites), not lasting changes of the orbit.
+- Same test shows the joint fit reaches sigma(A2) about 1.5e-14 au/d2 and 12 to 28 um/s for impulses, 10 times better than Gaia alone.
+  Zenodo 25466873 used joint A2 values only for a population stack against spin and says no single object is reliable. The tail (hidden outgassing)
+  and impulses (impacts) are unsearched. That is now the programme.
+- Design: `obs80.c` + `ingest.sh` (bulk MPC file, 9.1 GB, to `mpcbulk/obs.bin`, CCD ground data since 1995), star catalogue bias of Eggl+2020,
+  `longtab.py` (perturbers 1995 to 2026 on 8 d and 2 d grids, trajectories of 8295 further asteroids above 10 km), `joint.py k nw`
+  (one trajectory per asteroid through both data sets with partials for state, A1, A2, A3 and perturber masses; ground data as normal points per
+  station and 12 days) -> `data/solarsystem/joint/bXX.npz`. `pass2.py` (Gaia only) is superseded.
+
+### 2026-12-22 13:45 Joint pass works, error model calibrated
+- `master.py` runs a pool of 3 jobs (first pass `runbin.py`, joint pass `joint.py`), restartable: `nohup .venv/bin/python programs/solarsystem/src/master.py`.
+  The number of slots is in `data/solarsystem/slots`. A joint bin takes about 52 min, all 20 bins about 6 to 8 h.
+- MPC bulk: 524,858,537 lines, 304,106,739 kept (CCD/CMOS from the ground since 1995, asteroids with at least 80 Gaia CCD observations).
+- Fixed a crash (segmentation fault): a diverging orbit gave a NaN table index; `dense` now clamps the index (core.py, core2.py, core3.py).
+- Joint residuals of single stations against Gaia orbits (`stcal.py`, `stoff.py`, `stmod.py`): Pan-STARRS nights 35 to 55 mas, ATLAS 0.14 arcsec,
+  offsets of up to 0.25 arcsec for old catalogues. Model per station, coordinate and 3 years: night scatter + bias shared by a season + constant offset.
+- With that model the scatter of A2/sigma is 1.04 (sign-flip null 1.02), median sigma(A2) = 3.9e-14 au/d2, median sigma of a transverse impulse inside the
+  Gaia window 31 um/s. Without it the impulse list was full of single bad nights.
+- `census.py BIN` (A1, A2, A3, impulses, sign-flip null, injections) -> `data/solarsystem/census/cXX.npz`; summary `cs.py FILE`. `masses.py` = global mass solution.
+- Forecast for natural impacts above 5.5 sigma in 200,000 asteroids and 5.5 yr: 0.04 (JWST slope 0.97/2.66), 0.1 (slope 2.0), 0.9 (slope 2.5). A null limits the
+  number of bodies near 10 m in the belt; a detection would need a steep size distribution.
+- Novelty search (web, 2026-12-22): no census of non-gravitational accelerations in the main belt with an outgassing limit, no natural impact found from an orbit change.

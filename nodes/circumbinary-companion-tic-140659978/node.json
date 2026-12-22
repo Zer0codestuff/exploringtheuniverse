@@ -1,0 +1,10 @@
+{
+  "parent_ids": [
+    "2a1283d1-0b15-488a-84bf-0670285be93c"
+  ],
+  "title": "A companion of about 15 Jupiter masses orbits both stars of an eclipsing binary, seen by Gaia and TESS independently",
+  "summary": "TIC 140659978 is a pair of stars 192 pc away that eclipse each other every 9.44 days. A blind search of Gaia DR4 raw epochs shows the pair wobbling with a period near 950 days, and TESS eclipse times show the same period without using Gaia. A joint three-body fit gives a dark companion of 15.1 +2.4 -1.9 Jupiter masses, an orbit of 951 days with eccentricity 0.685, and a tilt of 15 +- 8 degrees to the inner orbit. It is most likely a low-mass brown dwarf. The stellar masses are estimated from photometry, and the high Gaia significance depends on our calibration.",
+  "tag_ids": [
+    "f9a7c482-0373-4a88-be36-53ebe7414eab"
+  ]
+}

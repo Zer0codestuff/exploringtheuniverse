@@ -5,3 +5,4 @@ __pycache__/
 *.log
 programs/planets/out/
 nodes/*/cache/
+programs/solarsystem/bin/

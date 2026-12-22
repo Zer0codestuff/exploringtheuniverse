@@ -24,5 +24,7 @@ def get(s):
 if __name__ == "__main__":
     from gdr4 import tap
     sid, n = int(sys.argv[1]), int(sys.argv[2]); q = tap.tap(f"select ra, dec, phot_g_mean_mag as gg, bp_rp as cc from gaiadr4.gaia_source where source_id={sid}").iloc[0]
-    d = tap.tap(f"select source_id, ra, dec, phot_g_mean_mag as gg, bp_rp as cc, ruwe, distance(point({q.ra},{q.dec}), point(ra,dec)) as rr from gaiadr4.gaia_source where contains(point(ra,dec), circle({q.ra},{q.dec},0.5))=1 and phot_g_mean_mag between {q.gg-.35} and {q.gg+.35} and bp_rp between {q.cc-.12} and {q.cc+.12} and ruwe<1.1 and ipd_frac_multi_peak=0 and ipd_gof_harmonic_amplitude<0.03").sort_values("rr"); print(len(d), "reference candidates"); d = d[d.source_id != sid].head(n); d.to_csv(f"{O}/ref_{sid}.csv", index=False); t = time.time()
+    for rad in (.5, 1., 1.7):  # bright stars need a wider field
+        d = tap.tap(f"select source_id, ra, dec, phot_g_mean_mag as gg, bp_rp as cc, ruwe, distance(point({q.ra},{q.dec}), point(ra,dec)) as rr from gaiadr4.gaia_source where contains(point(ra,dec), circle({q.ra},{q.dec},{rad}))=1 and phot_g_mean_mag between {q.gg-.35} and {q.gg+.35} and bp_rp between {q.cc-.12} and {q.cc+.12} and ruwe<1.1 and ipd_frac_multi_peak=0 and ipd_gof_harmonic_amplitude<0.03").sort_values("rr"); print(len(d), "reference candidates"); d = d[d.source_id != sid].head(n); d.to_csv(f"{O}/ref_{sid}.csv", index=False); t = time.time()
+        if len(d) >= .6 * n: break
     with ThreadPoolExecutor(6) as ex: print(sum(ex.map(get, [sid] + d.source_id.tolist())), "fetched", f"{time.time()-t:.0f} s")

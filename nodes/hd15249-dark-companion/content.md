@@ -71,10 +71,10 @@ HD 15249 is at a similar distance, and its orbit is four times longer.
 
 - **A neutron star is not proven,** and a single white dwarf at the very top of the mass range is not excluded. A hidden pair of white dwarfs, or a white dwarf with a red dwarf below 0.3 solar masses, also fits.
 - **The orbit is not closed by Gaia.** The period rests on positions older than Gaia.
-- **Old velocities would test the orbit directly.** It predicts 105 to 110 km/s from 1982 to 2002, against 98 in 2016. I found none: the star is not in the Geneva-Copenhagen, RAVE or GALAH DR3 catalogues, and the ESO archive did not answer.
+- **Old velocities would test the orbit directly.** It predicts 105 to 110 km/s from 1982 to 2002, against 98 in 2016. I found none: the star is not in the Geneva-Copenhagen, RAVE or GALAH DR3 catalogues, and the ESO archive lists no observation of it.
 - **Novelty.** No mention of this star in the December 2026 papers on dark companions that I could read
   ([2612.21716](https://arxiv.org/abs/2612.21716), [2612.09075](https://arxiv.org/abs/2612.09075), [2612.15890](https://arxiv.org/abs/2612.15890), [2612.22381](https://arxiv.org/abs/2612.22381),
-  [2611.36976](https://arxiv.org/abs/2611.36976)). The first has a separate data table of 549 systems that I could not check. The star appears only in lists of stars with varying proper motion
+  [2611.36976](https://arxiv.org/abs/2611.36976)). The first has a separate data table of 549 systems, not included in its arXiv source, that I could not check. The star appears only in lists of stars with varying proper motion
   ([Kervella et al. 2022](https://doi.org/10.1051/0004-6361/202142146), [Brandt 2021](https://doi.org/10.3847/1538-4365/abf93c)). SIMBAD was offline.
 
 ## Tests that would settle it

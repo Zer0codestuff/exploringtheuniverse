@@ -45,8 +45,10 @@ def tap(q, cache=True, timeout=180, retries=4):
 def tap_async(q, cache=True, poll=5, maxwait=5400, verbose=True):
     p = _path(q)
     if cache and os.path.exists(p):
-        return pd.read_parquet(p)
-    r = requests.post(BASE + "/async", data=dict(REQUEST="doQuery", LANG="ADQL", FORMAT="csv", PHASE="RUN", QUERY=q),
+        d = pd.read_parquet(p)
+        if len(d) != 50000:                     # exactly 50000 rows: truncated by the server default before MAXREC was set
+            return d
+    r = requests.post(BASE + "/async", data=dict(REQUEST="doQuery", LANG="ADQL", FORMAT="csv", PHASE="RUN", MAXREC="3000000", QUERY=q),
                       timeout=120, allow_redirects=False)
     url = r.headers.get("location")
     if not url:

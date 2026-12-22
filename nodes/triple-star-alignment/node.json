@@ -1,0 +1,11 @@
+{
+  "parent_ids": [
+    "2a1283d1-0b15-488a-84bf-0670285be93c"
+  ],
+  "title": "Triple stars are aligned when compact, and the alignment fades with the ratio of their periods",
+  "summary": "We measured the tilt between the inner and outer orbits of 7055 triple stars with an eclipsing inner pair, from our own fits to raw Gaia DR4 epochs. The share aligned within 20 degrees, beyond chance, falls from 84 +- 4% at period ratios of 10 to 100 to 27 +- 3% at 1600 to 3200 and 13 +- 3% beyond 3200. Control orbits fitted by the same code give 2 to 8%. The depth of the inner eclipses predicts the tilt of the outer orbit, which a selection effect on the outer orbit alone would not produce. The direction of the trend was known from smaller samples.",
+  "tag_ids": [
+    "e767cf18-6982-4555-a153-832a1cf8a3a3",
+    "9ce0e8f0-3d9f-4676-ae9c-bf19519b7cdb"
+  ]
+}

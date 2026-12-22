@@ -1,0 +1,10 @@
+{
+  "parent_ids": [
+    "2a1283d1-0b15-488a-84bf-0670285be93c"
+  ],
+  "title": "Gaia DR4 removes more than half of the known stellar passes within a parsec of the Sun",
+  "summary": "Of the 61 stars that Gaia DR3 formally put within 1 parsec of the Sun at closest approach (Bailer-Jones 2022), 25 are still there with Gaia DR4, and 22 of the 41 that the DR3 paper did not flag. 13 rested on velocities and 5 on parallaxes that DR4 withdraws or changes strongly, 4 are binaries (HD 7977 among them), and 14 move outside, 8 of these already with DR3 data in the Galactic model used here. Gliese 710 is the only known star that comes inside 0.1 pc. Allowing every star an unseen companion, the probability that a star with a Gaia velocity passed inside 0.1 pc in the last 5 million years is 9%. 44 stars have a better than even chance of a pass inside 1 pc; 14 of them are in no earlier list, all with weak velocities that need confirmation. The rate is 16.2 +/- 1.1 (statistical) passes inside 1 pc per million years.",
+  "tag_ids": [
+    "e767cf18-6982-4555-a153-832a1cf8a3a3"
+  ]
+}

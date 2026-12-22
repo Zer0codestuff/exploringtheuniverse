@@ -13,7 +13,7 @@ def lp(q):
     if mode == 'joint': r = ast(q, i3, Om); p -= .5 * r @ r
     return p if np.isfinite(p) else -np.inf
 if __name__ == '__main__':
-    S0 = json.load(open('programs/planets/out/nbjoint.json')); rng = np.random.default_rng(5); W = []
+    S0 = json.load(open('programs/planets/out/nbjoint.json')) if mode == 'joint' else [(x[0], x[1] + [90., 0., 1.]) for x in json.load(open('programs/planets/out/nbfit.json'))]; rng = np.random.default_rng(5); W = []
     for k in range(64): q = np.array(S0[k % 12][1]); q[11] %= 2 * np.pi; W.append(np.r_[q * (1 + 1e-3 * rng.normal(size=12)) + 1e-4 * rng.normal(size=12), rng.normal(1.7, .1), rng.normal(1.4, .1), rng.normal(1.5, .1), rng.uniform(.8, 1.6)])
     W = np.array(W)
     with Pool(NPR) as p:

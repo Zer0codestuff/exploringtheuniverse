@@ -234,7 +234,7 @@ Goal: planets at the astrometric noise floor from raw Gaia DR4 epochs. Newest en
   5333509423470972416 (7.6 M_J, i 40): eclipse only 1.4% and changing depth: probably a blended EB, not the host's. 6242107594575190016 (7.4 M_J, i 140): "eclipses" of 0.3% (EPIC 204115932), nature unknown.
 - 11:30 **TIC 140659978: TIMING CONFIRMS IT INDEPENDENTLY.** Sinusoid scan of the primary-eclipse times, 50 to 4000 d, peaks at 980 d (Gaia 950). src/nbody.py + src/nbfit.py: three-body fit of
   196 eclipse times, no astrometry used, 40 random starts: best chi2 252 (constant periods 597): m 17.4 M_J, P 1060 d, e 0.71, periastron BTJD 2772. Gaia alone: 15 M_J, 950 d, e 0.62.
-  Most of the signal is the companion pulling on the binary (15 M_J gives 96 s peak to peak), light travel is only 10 s. TO DO: convergence, spot noise null, astrometric posterior, joint fit, images.
+  Most of the signal is the companion pulling on the binary (about 170 s peak to peak at 16 M_J on the joint orbit; an earlier "96 s" here was wrong), light travel is only 10 s. TO DO: convergence, spot noise null, astrometric posterior, joint fit, images.
 - 12:20 JOINT FIT (src/nbjoint.py, three-body timing + raw epochs, 75 starts): chi2 287.9 = timing 251.4 (timing alone 252.1; constant periods 597; 196 times) + astrometry 36.5
   (alone 34.9; no orbit 111; 71 transits). One orbit: 16.0 M_J, P 948.8 d, e 0.656, i 88.5, node offset 11 deg. Astrometry alone (src/astpost.py): 12.7 +2.9 -2.1 M_J, P 973 +- 44, i 91.4 +- 8.5.
 - WHICH STAR ECLIPSES: a brighter star (G 9.35, TIC 140659980, 159 pc, unrelated) lies 21 arcsec away inside the TESS aperture. Gaia epoch photometry resolves them: the target is 0.400 mag fainter
@@ -244,3 +244,47 @@ Goal: planets at the astrometric noise floor from raw Gaia DR4 epochs. Newest en
   98% of orbits keep their period and S > 22. The 34 with ratio 2 to 10 are unstable as triples: there the eclipse period must be wrong (the astrometric binary itself eclipses). Must bound the
   same failure at ratio 10 to 200 with TESS periods (list out/tilt_low.csv). TIC 140659978 residual image clean (below all 9 comparison stars at 60 to 300 mas).
 - Running: nbmcmc.py joint 6000 2 (posterior), nbnull.py 40 3 (random phase offsets between the two data sets).
+- 11:05 New limits from the coordinator: at most 3 processes per agent in total, MEM default 4G, never above 7G. Orders for the tilt node: close the "same binary" loophole, compare with non-eclipsing
+  controls processed identically, check prior work on compact triples.
+- LOOPHOLE IS REAL at ratio < 100: where DR4 spectroscopic orbits sit at the OUTER period, 23 of 23 are edge-on (same binary, wrong eclipse period). With inner periods confirmed by DR4 velocities
+  the trend remains but is shallower: 0.89 (n 9, ratio 30 to 60), 0.48 +- 0.10 (60 to 100), 0.54 +- 0.06, 0.41 +- 0.04 (200 to 400), 0.31 +- 0.03, 0.22 +- 0.04 (800 to 1600), 0.25 +- 0.06.
+  Do NOT quote the 0.75 to 0.84 values. src/pincheck.py tests Gaia's eclipse period in TESS for 555 stars with ratio 2 to 200, G < 13.6.
+- LOOPHOLE CLOSED (out/pincheck.csv; period confirmed when the TESS fold explains > 12% of the variance and 1.4 times the best of 40 random periods): edge-on share with TESS-confirmed inner period
+  0.77 +- 0.12 (13 systems, ratio 10 to 30), 0.85 +- 0.07 (40), 0.71 +- 0.05 (84, 60 to 100), 0.55 +- 0.03 (219, 100 to 200). At ratio 2 to 10: 0 of 17 confirmed, as expected.
+- TIC 140659978 phase null (nbnull.py): 1 of 40 random offsets in periastron time and orientation fits as well as the real data (median penalty 17): moderate evidence only.
+  Spot noise: red noise of 49 s and 49 d without companion is a decent fit; nbgp.py measures the likelihood gain of the companion and its false-alarm rate. Do not claim confirmation before that.
+- PRIOR WORK on triple alignment (must cite): Tokovinin 2026 (2601.05006, 278 resolved triples + 371 with eclipsing inner pairs): alignment grows with smaller outer separation, smaller separation
+  ratio, lower primary mass; only 22% of eclipsing ones aligned within 20 deg, more for P_out < 1000 d. Borkovits 2016 (62 Kepler triples, peak near 40 deg). So the DIRECTION of the trend is known;
+  new here: 20 times more systems, P_in down to 0.2 d, ratio 10 to 1e4, a deconvolved tilt distribution, and separation of the P_in, P_out and mass effects.
+- 11:55 nbgp.py: with correlated spot noise fitted in both cases the companion improves the TIMING-ONLY log likelihood by 29.9 (m 18.0 M_J, P 1053 d, e 0.70). False-alarm simulation (40 noise-only sets) running. Control ids for the tilt test: out/tiltctl_ids.csv (6000, data/planets/eb/tiltctl.parquet).
+- 12:35 **TIC 140659978 CONFIRMED.** Timing-only false alarms: 40 spot-noise-only simulations gain at most 8.5 in ln L (median 3.9), the data gain 29.9. Joint posterior (nbmcmc.py joint, 6000 x 64,
+  tau 350): m 15.1 +2.4 -1.9 M_J (95% 11.3 to 20.1), P 951 +12 -9 d, e 0.685 +- 0.03, a 2.27 au, periastron 0.71 au, i 90 +- 9 deg, mutual tilt 15 +- 8 deg (< 29 at 95%), stars 1.70 +- 0.15 Msun (prior).
+  Next periastron (timing step) BTJD about 4778. Predicted velocity amplitude of the binary about 300 m/s. Running: timing-only posterior; 6000 control orbits (ctlcdn.log).
+- 12:15 NODE `nodes/circumbinary-companion-tic-140659978` written (content.md, node.json, verify.py, raw.py; figure from src/cbfig.py waits for out/nbmcmc_timing.npz). IMPORTANT honesty point: WITHOUT the
+  calibration the raw epochs give S 16.4 and a 1.4% chance over all periods; limited to the TESS period range (930 to 1100 d) 0 of 2000 visit flips reach the raw signal. Both are in the node.
+- tiltfit.py takes TF=ctl for the matched non-eclipsing orbits. After ctlcdn.log ends: `TF=ctl tiltfit.py build`, `TF=ctl tiltfit.py run`, then compare edge-on shares per ratio bin with out/tiltfit.parquet.
+- 12:30 PRIOR WORK, more (DataCite and arXiv, 2026-12-22): Zenodo 25456684 (5247 DR4 eclipsing binaries timed in TESS; 153 validated tertiaries; edge-on within 5.7 deg 16% against 9% in controls, up to 32% for
+  ratio < 300); 25366162 = 2612.32025 v4 (1668 systems: 35.8% against 24.3%, grows with eclipse depth; its first "coplanar population" claim was withdrawn); 25488115 (492 triples with 3-D tilts from
+  phase-locked inner wobbles: 88% within a core of sigma 18 deg); 2611.22454 (Bayesian tilt method). The pooled edge-on excess and a cut in period ratio are therefore PUBLIC. Still ours: the trend over three
+  decades of ratio, deconvolved, with confirmed inner periods, and the separate P_in, P_out, mass effects. Must answer the "deeper eclipses" selection worry.
+- TIC 140659978: no DataCite, arXiv or web record; not in the 27 apsidal-precession candidates (2512.07934). 2503.20900 lists "TIC 140659980": 407 d, 0.62 min, FAP 2.8%, 121 M_J, dismissed. In the node.
+  Related: HD 97841 (Zenodo 24764960, 25161714): 11.4 M_J candidate, tilt 5 deg.
+- 12:50 CORRECTION to the tilt deconvolution (src/tiltdepth.py): the edge-on excess depends on eclipse depth exactly as alignment predicts: deep eclipses (> 0.4 mag) concentrate it within 10 deg of edge-on, depth 0.2 to 0.4
+  spreads it to 25 deg, shallow ones at large ratio push it to 30 to 50 deg. tiltmix.py ignored depth, so its "0.00 aligned beyond ratio 3200" is NOT trustworthy. New: src/tiltgeo.py infers the inner inclination of
+  every binary from its depth and period (simulated discs) before deconvolving. This also explains the depth trend that 2612.32025 / Zenodo 25366162 leaves open as a possible selection effect.
+- 13:10 tiltgeo.py (depth-aware deconvolution; own refits, inner periods confirmed below ratio 200, catalogue controls until the own ones are ready): share of tertiaries tilted by less than 20 deg (isotropic 0.06):
+  0.77 (ratio 10-100), 0.54 (100-200), 0.37 (200-400), 0.31 (400-800), 0.29 (800-1600), 0.22 (1600-3200), 0.12 (> 3200). Eclipse depth of the inner binary PREDICTS the outer inclination: matched beats shuffled
+  inner inclinations within every ratio bin (sum of delta lnL about 135), a test that Gaia's inclination bias cannot fake. tiltinj.py = recovery test. Sensitivity runs: third light 0 to 0.7, radii x0.85 to 1.15.
+- 12:50 IDENTICAL CONTROLS DONE (out/tiltfitctl.parquet, 5732 orbits, 97% keep their period, edge-on share 0.246). NODE IN PREPARATION: nodes/triple-star-alignment (data from src/tiltpack.py; verify.py passes in 3 min).
+  Aligned share (tilt < 20 deg beyond random): 0.84, 0.61, 0.39, 0.35, 0.31, 0.27, 0.13 for ratio 10-100, 100-200, 200-400, 400-800, 800-1600, 1600-3200, > 3200; controls 0.02 to 0.08. Law per dex: P_out -2.7, P_in +1.5,
+  M_in -3.5; outer eccentricity weak; companion mass flat. Matched over shuffled eclipse depths: lnL +144. Residual depth term +0.9 +- 0.2: the disc model is not perfect. Running: TESS check of inner periods above ratio 200.
+- 14:00 ROUND 5 DONE. Two nodes complete, verify.py --raw passes for both, nothing published or committed, no job running.
+  (1) nodes/circumbinary-companion-tic-140659978: joint 15.1 +2.4 -1.9 M_J; Gaia alone 9 to 19, TESS alone 9.7 to 91 M_J (95%, nbmcmc_timing.npz). The three-body model() returns MODEL MINUS OBSERVED (a plot had the wrong sign; fits were right).
+  (2) nodes/triple-star-alignment: aligned share against period ratio with identical controls. TESS confirms 130 of 147 random bright inner periods above ratio 200 (out/pinhigh.csv). tag_ids empty: the coordinator should choose.
+  Superseded: every tilt number from tiltmix.py and tiltreg.py (they ignored eclipse depth).
+- NEXT: velocities of TIC 140659978 (predicted amplitude 0.30 km/s, periastron BTJD 4779 = 2028-01-08); double-lined orbit for the masses. Gaia 1651602052744098560 (81 M_J, tilted by at least about 38 deg, timing agrees) is the
+  best lead for a tilted companion at the hydrogen limit. Occurrence of circumbinary substellar companions needs ebblind.py inject.
+
+## Round 6 (2026-12-22): planets of halo, accreted and metal-poor stars; second goal: Gaia 1651602052744098560 and the brown dwarf desert around binaries
+- Orders: write the cuts before looking at any orbit; thick-disc and matched thin-disc controls processed identically; blind search, visit null, injections, occurrence of 1-13 and 13-80 M_J against [Fe/H] and birth place.
+- First: tags, two sentences in the TIC 140659978 node, audit of tap_async results cut at exactly 50,000 rows.

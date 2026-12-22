@@ -1,4 +1,4 @@
-"""Raw-epoch refit of the outer orbits of eclipsing binaries, with and without the inner orbit's light wobble. usage: tiltfit.py build | run  -> data/planets/eb/trtilt.parquet, out/tiltfit.parquet"""
+"""Raw-epoch refit of the outer orbits of eclipsing binaries, with and without the inner orbit's light wobble. usage: [TF=ctl NP=2] tiltfit.py build | run  (TF=ctl: the matched non-eclipsing orbits, outputs trtiltctl, tiltfitctl) -> data/planets/eb/trtilt.parquet, out/tiltfit.parquet"""
 import os, sys; os.environ['SMP'] = 'ebc'; sys.path.insert(0, 'programs/planets/src'); from ucdblind import *; import build
 from astropy_healpix import HEALPix; from astropy import units as u
 HP = HEALPix(nside=4096, order='nested')
@@ -20,10 +20,10 @@ def one(a):
     except Exception as ex: return dict(sid=s, err=repr(ex)[:80])
 E_ = pd.read_parquet('data/planets/eb/ebsel.parquet', columns=['source_id', 'bp_rp']).set_index('source_id').bp_rp; T_ = pd.read_parquet(O + 'treb.parquet', columns=['sid', 'nu']).groupby('sid').nu.median(); Z = pd.concat([E_, T_], axis=1).dropna(); Z = Z[(Z.nu > 1.1) & (Z.nu < 1.9)]; bb = np.arange(1.2, 1.85, .03); NU = (bb + .015, [np.nanmedian(np.r_[Z.bp_rp[(Z.nu > x) & (Z.nu < x + .03)], np.nan]) for x in bb]); k_ = np.isfinite(NU[1]); NU = (NU[0][k_], np.array(NU[1])[k_])
 if __name__ == '__main__':
-    F_ = 'data/planets/eb/trtilt.parquet'; g = pd.read_parquet('data/planets/eb/tiltsel.parquet').set_index('source_id')
+    CT = os.environ.get('TF') == 'ctl'; F_ = 'data/planets/eb/' + ('trtiltctl' if CT else 'trtilt') + '.parquet'; g = pd.read_parquet('data/planets/eb/' + ('tiltctl' if CT else 'tiltsel') + '.parquet').drop_duplicates('source_id').set_index('source_id')
     if sys.argv[1] == 'build':
-        with Pool(4) as p: r = [x for x in p.imap(build.one, g.index.values, chunksize=20) if x is not None]
+        with Pool(int(os.environ.get('NP', 4))) as p: r = [x for x in p.imap(build.one, g.index.values, chunksize=20) if x is not None]
         r = pd.concat(r, ignore_index=True); r.to_parquet(F_); print(r.sid.nunique(), len(r)); sys.exit()
     t = pd.read_parquet(F_).drop_duplicates(['sid', 'tid']); J = [(s, g.loc[s], b) for s, b in t.groupby('sid') if len(b) > 25]; J = J[:int(sys.argv[2])] if len(sys.argv) > 2 else J
     with Pool(int(os.environ.get('NP', 4))) as p: R = pd.DataFrame(p.map(one, J, chunksize=8))
-    R.to_parquet(O + 'tiltfit.parquet'); print(len(R), R.err.notna().sum() if 'err' in R else 0)
+    R.to_parquet(O + ('tiltfitctl' if CT else 'tiltfit') + '.parquet'); print(len(R), R.err.notna().sum() if 'err' in R else 0)

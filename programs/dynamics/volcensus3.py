@@ -33,7 +33,7 @@ def go(a):
 
 
 if __name__ == "__main__":
-    q = pd.read_parquet("data/dynamics/bhw/vol_all.parquet"); q = q[(q.A > float(sys.argv[1])) & (q.jit < .5) & (q.red < 2) & (q.e < .94) & (q.n >= 40) & ~q.source_id.isin(pd.read_parquet("data/dynamics/vol/census2.parquet").source_id)]; h = hiptab(); ids = q.source_id.astype("int64").tolist()
+    q = pd.read_parquet("data/dynamics/bhw/vol_all.parquet"); q = q[(q.Amin > float(sys.argv[1])) & (q.jit < .5) & (q.red < 2) & (q.e < .94) & (q.n >= 40) & ~q.source_id.isin(pd.read_parquet("data/dynamics/vol/census2.parquet").source_id)]; h = hiptab(); ids = q.source_id.astype("int64").tolist()
     f = "data/dynamics/vol/rv3.parquet"; rv = JR.rvs(ids, f, 2); g = {k: d for k, d in rv.groupby("source_id")}; e = np.empty(0); print(len(ids), "stars", sum(d.radial_velocity.notna().any() for d in g.values()), "with velocities", flush=True)
     Z = [(int(r.source_id), r.plxo, float(mlr.mass(np.clip(r.G + 5 * np.log10(r.plxo / 100), 1, 16))), J.rvget(g[r.source_id]) if r.source_id in g else (e, e, e), hipobs(int(r.source_id), h)) for r in q.itertuples()]
     with ProcessPoolExecutor(int(sys.argv[2])) as ex: r = pd.DataFrame(list(ex.map(go, Z)))

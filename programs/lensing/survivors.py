@@ -13,7 +13,7 @@ def one(sid):
         run(log, "vimtest.py", sid); run(log, "robust.py", sid)
         if not os.path.exists(f): run(log, "nestA.py", sid, 1)
         d = pd.read_parquet(f); ph = np.arctan2(d.pE, d.pN); mu = np.median(np.c_[-np.sin(ph) * d.mu, -np.cos(ph) * d.mu], 0); t0 = d.t0.median(); out |= dict(M=d.M.median(), M16=d.M.quantile(.16), M84=d.M.quantile(.84), muE=mu[0], muN=mu[1], t0=t0)
-        if not os.path.exists(f"data/lensing/win/ref_{sid}.csv"): run(log, "win_get.py", sid, 60)
+        if not os.path.exists(w := f"data/lensing/win/ref_{sid}.csv") or len(pd.read_csv(w)) < 15: run(log, "win_get.py", sid, 60)
         s = run(log, "win_fit.py", sid, *mu.round(2), round(t0, 3)); m = re.search(r"f\(1-f\) = (\S+) \+- .*?scatter \(68%\) (\S+?),", s); out |= dict(f=float(m[1]), ef=float(m[2])) if m else {}
         m = re.search(r"= (\S+) \+- (\S+) \(formal\)", s); infl = max(1., out["ef"] / float(m[2])) if m and "ef" in out else 1.; s = run(log, "dark.py", sid, round(g.gm, 3), AG, round(infl, 2), round(px, 3)); m = re.search(r"evidence MS/dark (\S+)", s); out |= dict(ms_dark=float(m[1])) if m else {}; m = re.search(r"< (\S+) \(95%\)", s); out |= dict(f95=float(m[1])) if m else {}
         import mimic; q = pd.read_parquet("data/lensing/forecast_real.parquet").set_index("source_id"); out |= {k: v for k, v in mimic.shape(sid, 1, *q.loc[sid, ["t0", "tE", "u0"]]).items() if k != "e"} if sid in q.index else {}
