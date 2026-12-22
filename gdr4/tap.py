@@ -16,6 +16,12 @@ def _path(q):
     return os.path.join(CACHE, hashlib.sha1(" ".join(q.split()).encode()).hexdigest()[:20] + ".parquet")
 
 
+def _note(p, q):
+    """Keep the query text next to the cached result."""
+    with open(p[:-8] + ".sql", "w") as f:
+        f.write(q)
+
+
 def _parse(content):
     head = content[:400].lstrip().lower()
     if head.startswith(b"<"):
@@ -34,7 +40,7 @@ def tap(q, cache=True, timeout=180, retries=4):
             if r.status_code >= 500 and (b"<" not in r.content[:50] or b"overloaded" in r.content):
                 raise requests.ConnectionError(r.status_code)
             df = _parse(r.content)
-            df.to_parquet(p)
+            df.to_parquet(p); _note(p, q)
             return df
         except (requests.ConnectionError, requests.Timeout) as e:
             err = e
@@ -73,7 +79,7 @@ def tap_async(q, cache=True, poll=5, maxwait=5400, verbose=True):
         except requests.RequestException:
             time.sleep(10)
     df = _parse(c)
-    df.to_parquet(p)
+    df.to_parquet(p); _note(p, q)
     if verbose:
         print(f"[tap_async] {len(df)} rows in {time.time()-t0:.0f}s", flush=True)
     return df

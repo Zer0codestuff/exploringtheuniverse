@@ -1,0 +1,9 @@
+"""Held-out test (dcheld.py, data vol/held.parquet): DPAC orbits, 100 to 250 pc, P 2 to 6 yr, FGK hosts, dark by the flux-ratio rule."""
+import sys, numpy as np, pandas as pd; sys.path[:0] = ["programs/dynamics", "."]
+import dcfinal as F, dcheld as H
+a = pd.read_parquet(F.D + "held.parquet"); a = a[a.period.between(730.5, 2192) & a.m1.between(.6, 1.3) & np.isfinite(a.m2) & np.isfinite(a.fluxratio_upper) & np.isfinite(a.fluxratio_lower)].copy()
+A, B_, FF, G = (a[k + "_thiele_innes"] for k in "abfg"); u = (A**2 + B_**2 + FF**2 + G**2) / 2; v = A * G - B_ * FF; a["a0"] = np.sqrt(u + np.sqrt(np.maximum((u + v) * (u - v), 0))); a["P"] = a.period / 365.25; a["A"] = a.a0 / a.parallax / a.P ** (2 / 3); a["M1"] = a.m1; a["dGK"] = np.nan; a["e"] = a.eccentricity; a["ef"] = (a.fluxratio_upper - a.fluxratio_lower) / 2
+print(len(a), "FGK with a flux ratio"); a = a[(a.ef < .02) & (a.eccentricity_error < .1)]; R = F.msgrid(); a["pd"], a["how"] = F.pdark(a, R); a["dark"] = a.pd > .8; d = a[a.dark & (a.m2.between(.45, .8) | a.m2.between(.95, 2.))]; w = np.ones(len(d)); a.to_parquet(F.D + "held_an.parquet")
+print(len(a), "with flux ratio error < 0.02 |", a.dark.sum(), "dark"); H.show(d, "held-out, 100 to 250 pc", w, w)
+for n, q in (("significance > 100", d[d.significance > 100]), ("without fit types using the velocity scatter only (LIA)", d[d.combination_method != "ORBITAL_LIA_M1"]), ("host 0.8 to 1.1", d[d.m1.between(.8, 1.1)])): w = np.ones(len(q)); H.show(q, n, w, w)
+b = [.4, .5, .55, .6, .65, .7, .8, .9, 1., 1.1, 1.2, 1.4, 2.]; z = a[a.dark]; print(z.groupby(pd.cut(z.m2, b)).agg(n=("e", "size"), q16=("e", lambda x: x.quantile(.16)), med=("e", "median"), q84=("e", lambda x: x.quantile(.84)), f03=("e", lambda x: (x < .3).mean()), f01=("e", lambda x: (x < .1).mean())).round(2).to_string())

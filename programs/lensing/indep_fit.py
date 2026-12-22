@@ -30,7 +30,7 @@ def run(s, T, g, lab, share):
     for c in np.unique(cam): k = cam == c; M[k] -= np.nanmedian(M[k], 0)
     if comp >= 3:
         O = np.delete(M, j, 1); cm = np.nanmedian(O, 1); M = M - np.where(np.isfinite(cm), cm, 0)[:, None]
-    A = lens(s, t, *g.loc[s, ["ra", "dec"]]); L = 2500 * np.log10(share * (A - 1) + 1); cs = [c for c in np.unique(cam) if (cam == c).sum() > 25]; use = np.isin(cam, cs); X = np.c_[-L, np.stack([(cam == c) * 1. for c in cs], 1)]
+    A = lens(s, t, *g.loc[s, ["ra", "dec"]]); L = 2500 * np.log10(share * (A - 1) + 1); cs = [c for c in np.unique(cam) if (cam == c).sum() > 12]; use = np.isin(cam, cs); X = np.c_[-L, np.stack([(cam == c) * 1. for c in cs], 1)]
     def fit(y):
         k = np.isfinite(y) & use & (np.abs(y) < 700)
         for _ in range(6): b = np.linalg.lstsq(X[k], y[k], rcond=None)[0]; z = y - X @ b; k = np.isfinite(y) & use & (np.abs(z) < 4 * 1.4826 * np.median(np.abs(z[k])))

@@ -1,0 +1,14 @@
+"""Official DR4 spectroscopic orbits only: field over cluster ratio against period, matched in G, distance and number of velocity transits."""
+import sys, numpy as np, pandas as pd; sys.path.insert(0, '.'); from gdr4.tap import tap; from scipy.stats import beta
+s = pd.read_csv('nodes/globular-clusters-lack-wide-binaries/stars.csv.gz').merge(pd.read_parquet('data/clusters/coord_src.parquet'), on='source_id', how='left'); f = s.cluster == 'FIELD'
+A = pd.read_parquet('data/clusters/coord_nss_orb.parquet'); i = A.source_id.unique()
+O = pd.concat([tap(f"select source_id, solution_type, period, eccentricity, semi_amplitude_primary, semi_amplitude_primary_error, significance, rv_n_good_obs_primary, flags from gaiadr4.nss_two_body_orbit where source_id in ({','.join(map(str, i[k:k+200]))})") for k in range(0, len(i), 200)])
+O = O[O.solution_type.str.contains('SB1')].merge(s[['source_id', 'cluster', 'phot_g_mean_mag', 'D', 'rv_nb_transits', 'radial_velocity', 'det', 'sig0']], on='source_id'); O['MG'] = O.phot_g_mean_mag - 5 * np.log10(O.D * 100)
+print(O[(O.cluster != 'FIELD')].sort_values('period')[['cluster', 'solution_type', 'period', 'eccentricity', 'semi_amplitude_primary', 'semi_amplitude_primary_error', 'significance', 'MG', 'rv_nb_transits', 'det']].round(3).to_string())
+r = s.radial_velocity.notna(); g = lambda d: np.floor(d.phot_g_mean_mag / .5) * 1000 + np.floor(d.D / 1.5) * 10 + np.digitize(d.rv_nb_transits.fillna(0), [1, 10, 20, 35]); s['k'] = g(s); s = s[r]; f = s.cluster == 'FIELD'; nc, nf = s[~f].k.value_counts(), s[f].k.value_counts(); wf = (nc / nf).reindex(s[f].k).fillna(0).values; ok = np.isin(s[~f].k, nf.index)
+for sel, nm in ((O.solution_type.str.startswith('SB1') | (O.solution_type == 'AstroSpectroSB1'), 'SB1 or combined'), (O.solution_type.str.startswith('SB1'), 'SB1 only')):
+    print(nm)
+    for l, h in ((0, 20), (20, 50), (50, 146), (0, 100), (146, 500), (500, 5000)):
+        for q, t in ((0, 'all'), (1, 'K>3, K/eK>10')):
+            o = O[sel & O.period.between(l, h) & ((O.semi_amplitude_primary > 3) & (O.semi_amplitude_primary / O.semi_amplitude_primary_error > 10) if q else True)]; a = s[~f].source_id[ok].isin(o.source_id).sum(); d = s[f].source_id.isin(o.source_id); b = d.sum(); pf = (wf * d).sum() / wf.sum(); pc = a / ok.sum(); lo, hi = beta.ppf(.025, max(a, 1e-9), b + 1) if a else 0, beta.ppf(.975, a + 1, max(b, 1e-9)); rr = lambda p: p / (1 - p) * (pc * b / max(a, 1e-9) / max(pf, 1e-12)) if a else np.nan
+            print('  P %5d-%5d d %-14s clusters %3d, field %3d; share %.3f%% against %.3f%%, ratio %.1f (95%%: %.1f to %.1f)' % (l, h, t, a, b, 100 * pc, 100 * pf, pf / max(pc, 1e-12) if a else np.inf, pf / pc / (rr(hi) / 1 * a / b * pf / pc) * 1 if 0 else (1 / (hi / (1 - hi)) * a / b * pf / pc) if a else np.nan, (1 / (lo / (1 - lo)) * a / b * pf / pc) if a and lo > 0 else np.inf))

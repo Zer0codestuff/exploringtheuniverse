@@ -146,3 +146,4 @@ if __name__=='__main__':
             if b%nw==k: main(b,TT)
         if all(os.path.exists(f'{OUT}b{b:02d}.npz') for b in range(20) if b%nw==k): break
         time.sleep(60)
+# cache stamp 2 (numba caches inlined core3 functions: change this line whenever core3.py changes)

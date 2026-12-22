@@ -75,9 +75,17 @@ class Prob:
 def fit(d,clip=4.5,scale=True,**kw):
     """robust ballistic joint fit; returns Prob with outliers removed, Gaia noise factor and residual statistics"""
     gk=np.ones(len(d['h']),bool); tk=np.ones(len(d['nu']),bool); f=1.
-    for it in range(4):
+    # robust start: reweighting with a scale that shrinks to 3 sigma, so that wrong identifications cannot steer the first solution
+    p=Prob(d,**kw); s0=p.sig.copy(); w=p.y.copy(); nG,ng=p.nG,p.ngp
+    for it in range(5):
+        zz=np.abs(w)/np.sqrt(s0**2+p.b**2); zG=zz[:nG]; zg=np.maximum(zz[nG:nG+ng],zz[nG+ng:]); 
+        cg=3*max(1.,np.median(zg)) if ng else 1.; cG=3*max(1.,1.48*np.median(zG)) if nG else 1.
+        p.sig=s0*np.r_[1+(zG/cG)**2,np.tile(1+(zg/cg)**2,2)]**(1. if it>1 else .5); c,*_=p.solve(); w=p.raw(c)
+    if ng: gk[np.flatnonzero(p.m)[zg>15*max(1.,np.median(zg)/1.2)]]=False
+    if nG>8: tk[np.flatnonzero(p.k)[zG>15*max(1.,1.48*np.median(zG))]]=False
+    for it in range(5):
         p=Prob(d,gkeep=gk,trkeep=tk,**kw); p.scale_gaia(f); c,e,r,_=p.solve(); w=p.raw(c); zG=w[:p.nG]/d['sg'][p.k]; f=max(1.,1.4826*np.median(np.abs(zG))) if scale and p.nG>8 else 1.
-        s=np.sqrt(p.sig**2+p.b**2); zz=np.abs(w/s)[p.nG:]; bad=(zz[:p.ngp]>clip)|(zz[p.ngp:]>clip); g2=gk.copy(); g2[np.flatnonzero(p.m)[bad]]=False; t2=tk.copy(); t2[np.flatnonzero(p.k)[np.abs(zG)>6*f]]=False
+        s=np.sqrt(p.sig**2+p.b**2); zz=np.abs(w/s)[p.nG:]; bad=(zz[:p.ngp]>clip)|(zz[p.ngp:]>clip); ga_=np.ones(len(gk),bool); W2=None; g2=gk.copy(); g2[np.flatnonzero(p.m)[bad]]=False; t2=tk.copy(); t2[np.flatnonzero(p.k)[np.abs(zG)>6*f]]=False
         if (g2==gk).all() and (t2==tk).all() and it: break
         gk,tk=g2,t2
     p.f=f; p.gk=gk; p.tk=tk; p.ngdrop=(~gk).sum(); p.ntdrop=(~tk).sum(); return p

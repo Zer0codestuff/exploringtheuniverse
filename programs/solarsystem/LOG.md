@@ -76,3 +76,18 @@ Not chosen: gravity tests (planetary ranging wins by orders of magnitude for Q2,
 - Forecast for natural impacts above 5.5 sigma in 200,000 asteroids and 5.5 yr: 0.04 (JWST slope 0.97/2.66), 0.1 (slope 2.0), 0.9 (slope 2.5). A null limits the
   number of bodies near 10 m in the belt; a detection would need a steep size distribution.
 - Novelty search (web, 2026-12-22): no census of non-gravitational accelerations in the main belt with an outgassing limit, no natural impact found from an orbit change.
+
+### 2026-12-22 14:20 Restart after a crash; thresholds frozen
+- 14:05 the session died: `ms.py` was run without `bin/capped`. **Every python call goes through `bin/capped`.** Joint jobs: about 2.0 GB of own memory rising to about
+  3 GB at the end plus 1.8 GB of mapped files (reclaimable); b02 finished under a 4 GB cap; cap now 5G, at most 2 at once.
+- `master.py` is now a detached scheduler (joint, repair, census, masses) that recognises running jobs, also orphans. Start line in its docstring.
+- `repair.py`: about 5 percent of the asteroids have Gaia arcs so short that the first orbit misses the ground data by more than 3 arcsec; they are iterated (523 of 526
+  converged in bin 0). Its segmentation fault in bin 2 was a **stale numba cache**: numba checks only the file of the cached function, so `gobs` in joint.py kept an old copy of
+  `core3.dense` without the index clamp. Change the stamp line at the end of joint.py whenever core3.py changes.
+- **Thresholds, fixed from the sign-flip null of bin 0 (10,019 asteroids, `thr.py`) before any other bin was looked at.** The real scatter of z = A/sigma is larger than in the
+  null (ratios about 1.24, 1.06, 1.30 for A1, A2, A3), so z is first divided by that ratio (measured over the whole census, robust scatter). Tail extrapolated as an
+  exponential (conservative, a Gaussian tail gives 5.3 and 6.4):
+  - candidate: |z| > 6.5 (about 1 false alarm in 200,000 asteroids); detection: |z| > 8.5 (false alarm probability about 1 percent in the full census);
+  - impulse, best transverse kick over all dates: candidate dchi2 > 38, detection dchi2 > 52; three-component impulse 66 and 90.
+  - quality cut: at least 12 Gaia transits, 25 normal points, fewer than 20 percent of ground points rejected, Gaia noise factor f < 3.
+  - a detection must also survive leaving out each station and each half of the data in time.

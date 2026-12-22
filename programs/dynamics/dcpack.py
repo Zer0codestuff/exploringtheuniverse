@@ -1,0 +1,9 @@
+"""Tables of the dark companion node"""
+import sys, shutil, numpy as np, pandas as pd; sys.path[:0] = ["programs/dynamics", "."]
+import dcfinal as F, bhallsky as S
+N = "nodes/dark-companions-100pc/"
+d = pd.read_parquet(F.D + "final.parquet"); q = pd.read_parquet(F.D + "rate.parquet")[["source_id", "pp", "eff"]].rename(columns=dict(pp="p_dark_rate", eff="efficiency")); d = d[d.ok].merge(q, on="source_id", how="left"); c = ["source_id", "ra", "dec", "G", "bp_rp", "plxo", "M1", "n", "sg", "jit", "red", "P", "e", "A", "Amin", "m2", "dGK", "fluxratio", "dm1", "dm2", "meas", "pd", "dark", "p_dark_rate", "efficiency", "src"]; d[c].rename(columns=dict(plxo="parallax", sg="dlnL_curvature", m2="M2_if_dark", dGK="K_excess", dm1="M1_dpac", dm2="M2_dpac", pd="p_dark", meas="A_measured")).round(4).to_csv(N + "orbits.csv", index=False)
+m = F.mocks(); m[["kind", "M1", "M2", "P0", "e0", "sel", "n", "jit", "red", "P", "e", "A", "Amin"]].round(4).to_csv(N + "injections.csv.gz", index=False)
+h = pd.read_parquet(F.D + "held_an.parquet"); h[["source_id", "P", "e", "m1", "m2", "fluxratio", "ef", "significance", "pd", "dark", "combination_method"]].round(4).to_csv(N + "heldout.csv.gz", index=False)
+a = pd.read_parquet(S.D + "allsky.parquet"); a = a[a.P0.notna()].copy(); T, _ = S.dpac(); i, j = np.digitize(a.a, S.AB) - 1, np.digitize(a.j9, S.JB) - 1; a["p_dpac"] = T[i.clip(0, 4), j.clip(0, 4)]; a["found"] = (a.sel == True) & (a.Amin > 1) & (a.jit < .5) & (a.e < .93) & (a.red < 2); a[["cls", "G", "plx", "M1", "M2", "P0", "e0", "p_dpac", "found"]].round(4).to_csv(N + "injections_allsky.csv.gz", index=False)
+p = S.parent(); print((p.groupby("cls").weight.sum()).to_dict(), len(p)); f = pd.read_parquet(S.D + "fit.parquet"); f[["source_id", "plxo", "P", "e", "A", "Amin", "jit", "red", "n"]].round(4).to_csv(N + "accelerating_allsky.csv.gz", index=False)

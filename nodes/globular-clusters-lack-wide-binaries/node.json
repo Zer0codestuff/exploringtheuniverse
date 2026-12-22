@@ -1,0 +1,6 @@
+{
+  "parent_ids": ["2a1283d1-0b15-488a-84bf-0670285be93c"],
+  "title": "Globular clusters lack about six of every seven wide binaries, including tight pairs in their quiet outer parts",
+  "summary": "Raw Gaia DR4 epochs of 9,972 giants in 51 globular clusters and of 10,902 halo field giants matched in brightness and distance were searched for companions with one code, the same injected orbits and the same sign-flip null. Wide binaries (periods 0.4 to 30 yr, companions 0.1 to 0.8 solar masses) occur at 1.33 +/- 0.17 percent per decade of period in clusters and 9.17 +/- 0.39 percent in the field: a factor 6.9 (95 percent interval 5.3 to 9.1). The shortage is as strong for tightly bound pairs that have hardly met another star at their present place (13 found, 76 expected at the field rate), so encounters where these stars are now do not explain it. DR4 radial velocities confirm the cluster orbits: 25 of the 26 that can be tested follow the velocity curve predicted from the sky motion alone. M71 is an exception, with a rate close to the field.",
+  "tag_ids": ["9ce0e8f0-3d9f-4676-ae9c-bf19519b7cdb"]
+}

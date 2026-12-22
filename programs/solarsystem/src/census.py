@@ -5,7 +5,7 @@ import sys; sys.path.insert(0,'programs/solarsystem/src')
 import jlib as J, numpy as np, time, os
 COLS=['num','H','a','e','inc','f','nG','ngp','ngdrop','ntdrop','rchi2','A1s','eA1s','A2s','eA2s','A3s','eA3s','A1','eA1','A2','eA2','A3','eA3','A2g','eA2g','hh','nm','cond',
  'k_t','k_S','k_T','k_eT','k_S3','k_R3','k_T3','k_N3','k3_t','k3_S','smin','s_med','smed_gaia',
- 'n_S','n_eT','n3_S','n_A2','n_A3','n_A1','i_t','i_dv','i_eT','i_S','i_t2','i_T','iA2','iA2r','iA2e']
+ 'n_S','n_eT','n3_S','n_A2','n_A3','n_A1','i_t','i_dv','i_eT','i_S','i_t2','i_T','iA2','iA2r','iA2e','rep']
 TK=np.arange(-4600,5900,50.); SMAX=150.
 def best(k,s2):
     k=k[(k[:,3]>0)&(k[:,3]<SMAX)]
@@ -39,14 +39,17 @@ def one(d,rng,inj=True):
         pi=J.fit(dd); k=J.scan(pi,tk); j=np.argmax(k[:,1]); o.update(i_t=t0,i_dv=A,i_eT=kk[i,3],i_S=k[j,1],i_t2=k[j,0],i_T=k[j,2])
         A=o['eA2s']*rng.uniform(3,20)*rng.choice([-1,1]); dd=dict(d); dd['R']=d['R']+d['P'][:,7]*1e-13*A; H=d['h'].copy(); H[:,4]+=d['gP'][:,0,7]*1e-13*A; H[:,5]+=d['gP'][:,1,7]*1e-13*A; dd['h']=H; pi=J.fit(dd); c,e,_,_=pi.solve(pi.Ang[:,1:2]); o.update(iA2=A,iA2r=c[-1],iA2e=e[-1])
     return o
-def main(b,src='data/solarsystem/joint/',dst='data/solarsystem/census/',nmax=None):
-    J.JD=src; B=J.Bin(b); rng=np.random.default_rng(1000+b); rows=[]; t0=time.time(); sel=np.flatnonzero((np.diff(B.a)>=12)&(np.diff(B.ga)>=25)&(B.rec[:,1]>0)); 
-    for n,i in enumerate(sel[:nmax]):
-        try: o=one(B.get(i),rng,inj=n%4==0 or nmax is not None)
-        except Exception as ex: print('fail',B.rec[i,1],repr(ex)[:100],flush=True); continue
-        rows.append([o.get(c,np.nan) for c in COLS])
-        if n%1000==0: print(b,n,len(sel),round(time.time()-t0),flush=True)
+def main(b,src='data/solarsystem/joint/',dst='data/solarsystem/census/',nmax=None,rep=True):
+    rng=np.random.default_rng(1000+b); rows=[]; t0=time.time()
+    for part in ((0,1) if rep else (0,)):
+        J.JD=src if part==0 else 'data/solarsystem/rep/'; B=J.Bin(b); med=np.array([np.median(np.abs(B.gh[B.ga[i]:B.ga[i+1],4:6]).max(1)) if B.ga[i+1]>B.ga[i]+5 else np.nan for i in range(len(B.rec))])
+        sel=np.flatnonzero((np.diff(B.a)>=12)&(np.diff(B.ga)>=25)&(B.rec[:,1]>0)&(med<=3))
+        for n,i in enumerate(sel[:nmax]):
+            try: o=one(B.get(i),rng,inj=n%8==0 or nmax is not None)
+            except Exception as ex: print('fail',B.rec[i,1],repr(ex)[:100],flush=True); continue
+            o['rep']=part; rows.append([o.get(c,np.nan) for c in COLS])
+            if n%1000==0: print(b,part,n,len(sel),round(time.time()-t0),flush=True)
     os.makedirs(dst,exist_ok=True); np.savez(f'{dst}c{b:02d}.npz',x=np.array(rows),cols=COLS); print('census',b,'done',len(rows),round(time.time()-t0),flush=True)
 if __name__=='__main__':
-    if len(sys.argv)>2: main(int(sys.argv[1]),'data/solarsystem/jt/','data/solarsystem/jtc/',int(sys.argv[2]))
+    if len(sys.argv)>2: main(int(sys.argv[1]),'data/solarsystem/jt/','data/solarsystem/jtc/',int(sys.argv[2]),False)
     else: main(int(sys.argv[1]))

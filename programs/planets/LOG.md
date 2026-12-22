@@ -288,3 +288,36 @@ Goal: planets at the astrometric noise floor from raw Gaia DR4 epochs. Newest en
 ## Round 6 (2026-12-22): planets of halo, accreted and metal-poor stars; second goal: Gaia 1651602052744098560 and the brown dwarf desert around binaries
 - Orders: write the cuts before looking at any orbit; thick-disc and matched thin-disc controls processed identically; blind search, visit null, injections, occurrence of 1-13 and 13-80 M_J against [Fe/H] and birth place.
 - First: tags, two sentences in the TIC 140659978 node, audit of tap_async results cut at exactly 50,000 rows.
+- AUDIT of 50,000-row cuts: none of my finished nodes used a cut query (all my tap_async query hashes checked; ultracool sample is from the VizieR nearby-star catalogue; near.parquet was pulled in 48 slices, all below the limit). Nothing to redo.
+- BUG FIXED (found by the coordinator) in src/ecl.py: the template was recentred each iteration, so the absolute time of an eclipse type was lost. TIC 140659978 secondaries were 627 s early, primaries 10 s. Zero point now = symmetry
+  axis of the template; agrees with the coordinator's independent times to 2 and 3 s. etv.py (which calls ecl.mid) only used relative times: unaffected.
+- PRIOR WORK, halo planets: no DR4 epoch occurrence paper (arXiv, DataCite, 2026-12-22). 2605.19000 (transits in the halo), 2612.33023 (DR4 rate against stellar mass), flywheel 36ae61bd (Gaia DR4 4808236061335548544 "10 M_J" on a
+  Gaia-Enceladus orbit, equal-mass twin not excluded; 5 halo brown dwarfs) and a set of 5 halo brown dwarf candidates (LP 994-82 and others): all from catalogue orbits, no completeness, no rate. So the blind rate is open; vet these.
+- TIC 140659978 refit with absolute eclipse times: chi2 285.4 (was 287.9), m 14.3 M_J, P 950.5 d, e 0.68, ecosw_in -0.0414 (was -0.0428), tilt 3 to 9 deg in the best minima: nothing moves outside the old 68% ranges. New posterior running
+  (out/nbmcmc_joint.log, 2 processes; old chain kept as nbmcmc_joint_rel.npz).
+- CUTS FOR THE HALO PROJECT, WRITTEN BEFORE ANY ORBIT WAS LOOKED AT (2026-12-22):
+  Pool: DR4 parallax > 4 mas, parallax/error > 20, 6 < G < 16, no white dwarfs (drop M_G > 9.5 + 3.2 (BP-RP)), no giants (drop M_G < 3.5 with BP-RP > 0.95), at least 30 transits.
+  Velocity: relative to the LSR (Sun 11.1, 12.24, 7.25 km/s). With a DR4 radial velocity (error < 10 km/s, at least 5 transits) the total velocity, else the tangential part alone (a lower limit). A radial velocity that alone
+  makes the star fast (tangential < 150 km/s) needs error < 3 km/s and G < 14.5, because faint red stars have spurious ones.
+  HALO = v > 200 km/s, or v > 150 and (retrograde or eccentricity > 0.8). THICK = 90 to 150 km/s. THIN = below 50 km/s. 50 to 90 and 150 to 200 unclassified except above.
+  ACCRETED flag (needs total velocity, halo only): Gaia-Enceladus = |Lz| < 500 kpc km/s and ecc > 0.8; retrograde (Sequoia-like) = Lz < -500 (retrograde); Helmi = Lz 1000 to 1700 prograde and Lperp 1600 to 3200. HALO IN SITU / heated disc = other
+  halo stars with [Fe/H] > -1 or prograde Lz > 500. Chemistry only confirms: accreted stars with [Fe/H] > -0.6 are removed from the accreted class.
+  Metallicity: GSP-Spec calibrated (good flags) > published surveys (GALAH, APOGEE, LAMOST) > XP (Andrae+2023) > gaia_source.mh. Bins: < -1.5, -1.5 to -1, -1 to -0.5, > -0.5.
+  Controls: one THICK and one THIN star per halo star, nearest in (G / 0.25, log distance / 0.05, transits / 8, BP-RP / 0.3), without replacement. Same code for all.
+  Detection: S > 22, S_acc > 15, visit-null p < 1e-3 (as for the other samples), P 60 to 2500 d; look-elsewhere: list false-alarm rate times number of stars. Mass classes with the dark-companion mass: 1 to 13, 13 to 80 M_J.
+- SAMPLE (src/halopool.py, src/halosel.py -> data/planets/halo/sel.parquet, out/halo_ids.csv): pool 1,462,537 stars; HALO 4041 (3869 with total velocity), THICK 4041, THIN 4041 (matched, median distance 0.4 to 0.5 units),
+  plus 462 slower stars with XP metallicity < -1 (class mpoor). CHANGE to the written cuts, before any orbit was seen: gaia_source.mh is worthless for metal-poor stars (of 16,494 with mh < -1 only 462 have XP [M/H] < -1),
+  so it is not used for metallicity at all. Halo median G 14.2, 177 pc, M_G 8.2 (half are M and late K subdwarfs).
+- GAIA 1651602052744098560 (P_in 0.79 d, src/lttjoint.py): the eclipse times carry a large curvature (a slow period change or a fourth body, about 200 s over 5.4 yr) ON TOP of the 33 s signal; my round 5 text did not say so.
+  With curvature removed timing alone peaks at 968 d (chi2 1806 to 420). Joint (Gaia raw epochs + timing, correlated noise): P 973 +- 10 d, e 0.43, i 131 (115 to 156), 81 (65 to 101) M_J if dark,
+  timing amplitude / dark prediction 1.02 +0.36 -0.19. With a linear trend only, the amplitude is not constrained (0.09 to 1.6): the result needs the curvature term.
+
+### Round 6: Gaia 1651602052744098560, light curve and third light (2026-12-22)
+- Own Roche model (`src/roche.py`, `src/roche_l3.py`; ellc could not be built, no Fortran compiler) on the folded TESS curve. Inner inclination 74.9 to 84.5 deg
+  over all starts and all assumed third-light fractions 0 to 0.4 (chi2 453, 338, 272, 268, 204 for 0, 0.1, 0.2, 0.3, 0.4; none is a formally good fit, gravity darkening
+  sits at its bounds, so the preference for 40% foreign light is not trusted). No catalogued neighbour can supply it (next star within 43 arcsec has G 16.9).
+- Outer inclination (joint fit) 130.6, lower 0.135% point 109.0. Mirror of the lowest inner inclination is 105.1. So the tilt is nonzero at 3 sigma, by as little as
+  4 deg in the worst case; the central minimum tilt is about 35 to 49 deg.
+- If the foreign light is a wide unresolved star, the Gaia orbit is diluted and the companion is heavier than 81 M_J by 1/(1-l3), k would be 1/(1-l3); the measured
+  k 1.02 (+0.35 -0.19) prefers none but allows 0.4 (k = 1.67). The parabola in the eclipse times also hints at a fourth, wide body.
+- Gaia raw epochs alone: 5-parameter chi2 290, with acceleration 287, orbit 89 (n = 77, S 40). The parabola does not show in the astrometry.

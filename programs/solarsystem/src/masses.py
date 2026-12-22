@@ -4,9 +4,12 @@ import sys; sys.path.insert(0,'programs/solarsystem/src')
 import jlib as J, numpy as np, time, os, glob, pandas as pd
 import ephem as E
 def acc(b,src='data/solarsystem/joint/',dst='data/solarsystem/mass/'):
-    J.JD=src; B=J.Bin(b); I=[];Nn=[];bb=[];tg=[];gm=[];qq=[];t0=time.time()
-    for i in np.flatnonzero((np.diff(B.a)>=12)&(np.diff(B.ga)>=25)&(np.diff(B.ma)>0)):
-        d=B.get(i)
+    I=[];Nn=[];bb=[];tg=[];gm=[];qq=[];t0=time.time()
+    def objs():
+        for sdir in (src,'data/solarsystem/rep/'):
+            J.JD=sdir; B=J.Bin(b); med=np.array([np.median(np.abs(B.gh[B.ga[i]:B.ga[i+1],4:6]).max(1)) if B.ga[i+1]>B.ga[i]+5 else np.nan for i in range(len(B.rec))])
+            for i in np.flatnonzero((np.diff(B.a)>=12)&(np.diff(B.ga)>=25)&(np.diff(B.ma)>0)&(med<=3)): yield B.get(i)
+    for d in objs():
         try: p=J.fit(d)
         except Exception: continue
         if p.f>20 or not p.nm: continue
@@ -19,18 +22,24 @@ def acc(b,src='data/solarsystem/joint/',dst='data/solarsystem/mass/'):
 def load(dst='data/solarsystem/mass/'):
     T=[]
     for f in sorted(glob.glob(dst+'m??.npz')):
-        z=np.load(f); k=np.r_[0,np.flatnonzero(np.diff(z['tg']))+1,len(z['tg'])]; o=0
-        for a,b in zip(k[:-1],k[1:]): n=b-a; T.append((z['tg'][a],z['I'][a:b],z['N'][o:o+n*n].reshape(n,n),z['b'][a:b],z['gm'][a:b],z['enc'][a:b])); o+=n*n
+        q_=np.load(f); z={a:q_[a] for a in q_.files}; k=np.r_[0,np.flatnonzero(np.diff(z['tg']))+1,len(z['tg'])]; o=0
+        for a,b in zip(k[:-1],k[1:]): n=b-a; T.append((z['tg'][a],z['I'][a:b],z['N'][o:o+n*n].reshape(n,n).copy(),z['b'][a:b],z['gm'][a:b],z['enc'][a:b])); o+=n*n
     return T
-def solve(T,prior=None,drop=None,w=None):
-    """returns ids, relative correction, error, gm0. prior: function num,gm -> sigma (relative) or None for free"""
-    ids=np.unique(np.concatenate([t[1] for t in T])); ix={int(a):i for i,a in enumerate(ids)}; n=len(ids); N=np.zeros((n,n)); b=np.zeros(n); g=np.zeros(n)
+def info(T):
+    """forecast error of each body if all others were known: dict num -> (error, number of targets, gm0)"""
+    I=np.concatenate([t[1] for t in T]); D=np.concatenate([np.diagonal(t[2]).copy() for t in T]); g=np.concatenate([t[4] for t in T]); u,i=np.unique(I,return_inverse=True); F=np.bincount(i,D); n=np.bincount(i); g0=np.zeros(len(u)); g0[i]=g
+    return {int(a):(1/np.sqrt(max(f,1e-30)),int(c),x) for a,f,c,x in zip(u,F,n,g0)}
+def solve(T,keep,prior,drop=(),w=None):
+    """keep: list of bodies to solve for (the others stay at their reference mass and add no error). prior(num) -> relative sigma.
+    Normal matrix len(keep)^2 float64, Cholesky. Returns relative corrections, errors, covariance"""
+    import scipy.linalg as sl
+    assert len(keep)<4000; ix={int(a):i for i,a in enumerate(keep)}; n=len(keep); N=np.zeros((n,n)); b=np.zeros(n)
     for j,t in enumerate(T):
-        if drop is not None and t[0] in drop: continue
-        k=np.array([ix[int(a)] for a in t[1]]); W=1. if w is None else w[j]; N[np.ix_(k,k)]+=W*t[2]; b[k]+=W*t[3]; g[k]=t[4]
-    for i,a in enumerate(ids):
-        s=prior(int(a),g[i]) if prior else None; 
-        if s: N[i,i]+=1/s**2
-    d=np.sqrt(np.diag(N)); d[d==0]=1; C=np.linalg.pinv(N/np.outer(d,d),rcond=1e-12,hermitian=True); x=C@(b/d)/d; return ids,x,np.sqrt(np.diag(C))/d,g
+        if t[0] in drop: continue
+        l=[(a,ix[int(q)]) for a,q in enumerate(t[1]) if int(q) in ix]
+        if not l: continue
+        a_=np.array([a for a,_ in l]); k=np.array([c for _,c in l]); W=1. if w is None else w[j]; N[np.ix_(k,k)]+=W*t[2][np.ix_(a_,a_)]; b[k]+=W*t[3][a_]
+    for i,a in enumerate(keep): N[i,i]+=1/prior(int(a))**2
+    d=np.sqrt(np.diagonal(N)).copy(); C=sl.cho_solve(sl.cho_factor(N/np.outer(d,d)),np.eye(n)); x=C@(b/d)/d; return x,np.sqrt(np.diagonal(C))/d,C/np.outer(d,d)
 if __name__=='__main__':
     if sys.argv[1]=='acc': acc(int(sys.argv[2]))

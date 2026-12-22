@@ -1,5 +1,5 @@
 """Re-derive the headline numbers of this node from public Gaia DR4 data. Needs numpy, scipy, pandas, pyarrow, numba, datafusion, requests.
- default (about 10 minutes): rates from the per-star tables, then raw epochs of all 645 binaries and 300 random other stars are fetched again from the public bulk files and the statistic is recomputed.
+ default (about 20 minutes): rates from the per-star tables, then raw epochs of all 645 binaries and 300 random other stars are fetched again from the public bulk files and the statistic is recomputed, then the epoch velocities of 26 cluster binaries are fetched (Gaia archive) and compared with the orbits.
  --quick: tables only.  --full: every star, about one hour."""
 import os, sys, numpy as np, pandas as pd
 H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H + "/lib"); from scipy.stats import beta
@@ -24,3 +24,9 @@ if __name__ == "__main__":
         g = E[t.source_id]; R.append(dict(source_id=t.source_id, **wb.test(g[~wb.mask(g, N.get(t.source_id))], t.D)))
     R = pd.DataFrame(R).merge(q[["source_id", "det", "T7", "To"]], on="source_id", suffixes=("", "_tab")); R["now"] = rule(R)
     print("3. raw epochs again: %d stars; binaries confirmed %d of %d, other stars that turn into binaries %d of %d, largest change of T7 or To %.2f" % (len(R), (R.now & (R.det == 1)).sum(), (R.det == 1).sum(), (R.now & (R.det == 0)).sum(), (R.det == 0).sum(), max((R["T7"] - R["T7_tab"]).abs().max(), (R["To"] - R["To_tab"]).abs().max())))
+    # 4. radial velocities: the orbit fitted to the sky motion alone predicts the velocity curve; only the sign is free
+    V = pd.read_csv(H + "/velocity_test.csv"); V = V if "--full" in sys.argv else V[V.cluster != "FIELD"]; E = wb.fetch(V.source_id, H + "/cache", int(os.environ.get("NPROC", 3))); C = []
+    for t in V.itertuples(): g = E[t.source_id]; C.append(dict(cluster=t.cluster, **(wb.check(t.source_id, g[~wb.mask(g, N.get(t.source_id))], t.D, t.P0, H + "/cache") or {})))
+    C = pd.DataFrame(C).dropna(subset=["s"]); C["ok"] = C.s.abs().between(.6, 1.4) & (C.c0 > C.cfix)
+    for n, m in (("cluster", C.cluster != "FIELD"), ("field", C.cluster == "FIELD")):
+        if m.any(): print("4. velocities of %s binaries: %d of %d follow the predicted curve, amplitude ratios %.2f to %.2f" % (n, C[m].ok.sum(), m.sum(), C[m & C.ok].s.abs().min(), C[m & C.ok].s.abs().max()))

@@ -87,3 +87,52 @@ def test(g, D):
     cv = np.linalg.pinv((X7 * ww[:, None]).T @ X7); s = max(1, c7 / max(n - 11, 1))
     return dict(n=n, nout=len(t) - n, sc=sc, T7=(n - 11) * np.log(c0 / c7), To=(n - 13) * np.log(c0 / C[i]), P=1 / FR[i], a=a[i], A=a[i] * D * FR[i] ** (2 / 3), acc=np.hypot(p7[-2], p7[-1]) * D, eacc=np.sqrt((cv[-1, -1] + cv[-2, -2]) / 2 * s) * D,
                 s2=min(C[i], c7) / max(n - 12, 1), Splx=(n - 5) * np.log(C5[0] / C5[1]))
+def xy(t, P, e, ph):
+    u = np.array([F.ecc_E(2 * np.pi * (x / P - ph), e) for x in t]); q = np.sqrt(1 - e * e); n = 2 * np.pi / P / (1 - e * np.cos(u)); return np.cos(u) - e, q * np.sin(u), -np.sin(u) * n, q * np.cos(u) * n
+def orbits(g, D, P0):
+    """Kepler solutions within delta chi2 (scaled) < 9 of the best, on a grid around the best fit. Yields (chi2, predict(t) in km/s)."""
+    t, th, fw, y, se = prep(g); w = 1 / se ** 2; pl = (1 / D + ZP, EPLX); X = F.base(t, th, fw, 1); k = np.ones(len(t), bool)
+    for _ in range(4):
+        z = F.kfit(t[k], th[k], fw[k], y[k], w[k], *pl, [P0, P0 * 1.3, P0 * .8], pmax=40.); x, yy, _, _ = xy(t, z["P"], z["e"], z["ph"]); q = z["p"]
+        r = (y - X @ q[:5] - x * (q[5] * np.cos(th) + q[6] * np.sin(th)) - yy * (q[7] * np.cos(th) + q[8] * np.sin(th))) / se; k2 = np.abs(r) < 4.5 * max(1, 1.4826 * np.median(np.abs(r)))
+        if (k2 == k).all(): break
+        k = k2
+    s2 = max(1, z["chi2"] / (k.sum() - 12)); S = [(z["chi2"], z["P"], z["e"], z["ph"], q)]; rg = np.random.default_rng(1); c = np.array([np.log(z["P"]), z["e"], z["ph"]]); st = np.array([.02, .05, .02]); cur = z["chi2"]
+    for j in range(4000):                                 # short Metropolis chain over (ln P, e, phase); linear parameters at their best
+        n = c + st * rg.normal(size=3) * rg.choice([.3, 1, 3])
+        if not (0 <= n[1] < .95 and np.log(.3) < n[0] < np.log(60)): continue
+        ch, p, _ = F.kchi(t[k], th[k], fw[k], y[k], w[k], np.exp(n[0]), n[1], n[2], *pl)
+        if np.log(rg.uniform()) < (cur - ch) / 2 / s2:
+            c, cur = n, ch
+            if j > 500 and j % 5 == 0: S.append((ch, np.exp(n[0]), n[1], n[2], p))
+    return S, s2, z
+def curve(s, D, tv):
+    ch, P, e, ph, p = s; A, Bq, Fq, G = p[5:9] * D; _, _, dx, dy = xy(tv, P, e, ph)     # AU
+    u, v = (A * A + Bq * Bq + Fq * Fq + G * G) / 2, A * G - Bq * Fq; a2 = u + np.sqrt(max(u * u - v * v, 0)); C = np.sqrt(max(a2 - A * A - Bq * Bq, 0)); H = np.sqrt(max(a2 - Fq * Fq - G * G, 0))
+    if A * Fq + Bq * G > 0: H = -H                                      # C H = -(A F + B G)
+    return 4.74047 * (C * dx + H * dy)
+def rv(i, cache):
+    """valid DR4 epoch velocities of one star (DataLink)"""
+    import requests, zipfile, io
+    f = f"{cache}/rv_{i}.parquet"
+    for k in range(6):
+        if os.path.exists(f): break
+        try:
+            z = zipfile.ZipFile(io.BytesIO(requests.post("https://gea.esac.esa.int/data-server/data", data=dict(ID=str(i), RETRIEVAL_TYPE="EPOCH_PARAMETERS_RVS_SINGLE", DATA_STRUCTURE="DATAMODEL_GAIA", FORMAT="csv", RELEASE="Gaia DR4", USE_ZIP_ALWAYS="true"), timeout=600).content))
+            d = pd.concat([pd.read_csv(io.BytesIO(z.read(n)), low_memory=False) for n in z.namelist() if n.endswith(".csv")]); d[["obs_time_rv", "obs_time_bary_corr", "radial_velocity", "radial_velocity_error", "rv_validity_flag"]].to_parquet(f)
+        except Exception as e: time.sleep(4 * 2 ** k)
+    if not os.path.exists(f): return None
+    d = pd.read_parquet(f); d = d[np.isfinite(d.radial_velocity.astype(float)) & d.rv_validity_flag.astype(str).str.lower().isin(["true", "t", "1", "1.0"])]; return d if len(d) >= 5 else None
+def check(i, g, D, P0, cache):
+    d = rv(i, cache)
+    if d is None: return None
+    tv = (d.obs_time_rv.values.astype(float) + d.obs_time_bary_corr.values / 86400e9) / 365.25 - 7.5; v = d.radial_velocity.values.astype(float); e = np.hypot(d.radial_velocity_error.values.astype(float), .5)
+    m = np.median(v); k = np.abs(v - m) < 5 * max(1.4826 * np.median(np.abs(v - m)), np.median(e)); tv, v, e = tv[k], v[k], e[k]; w = 1 / e ** 2
+    c0 = (w * (v - (w * v).sum() / w.sum()) ** 2).sum(); S, s2, z = orbits(g, D, P0); best = (np.inf,); fs = []; mn = min(x[0] for x in S)
+    for s in S:
+        if (s[0] - mn) / s2 > 9: continue
+        p = curve(s, D, tv); p = p - (w * p).sum() / w.sum(); a = (w * p * v).sum() / max((w * p * p).sum(), 1e-9); ea = 1 / np.sqrt((w * p * p).sum()); fs.append((a, ea))
+        for sg in (1, -1):                               # amplitude fixed to the prediction
+            r = v - sg * p; ch = (w * (r - (w * r).sum() / w.sum()) ** 2).sum() + (s[0] - mn) / s2
+            if ch < best[0]: best = (ch, s[1], s[2], a, ea, np.ptp(p) / 2)
+    return dict(source_id=i, nrv=len(v), erv=np.median(e), c0=c0, cfix=best[0], P=best[1], e=best[2], s=best[3], es=best[4], Kpred=best[5], P0=P0, sols=len(fs))
