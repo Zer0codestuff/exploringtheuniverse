@@ -1,0 +1,27 @@
+"""Forecast for the headline comparison from injections only: companions expected in each group if the rates were those of the thin disc. No detection of the groups is read."""
+import numpy as np, pandas as pd; from scipy.stats import poisson
+O = 'programs/planets/out/'; rng = np.random.default_rng(0); g = pd.read_parquet('data/planets/halo/gse.parquet').set_index('source_id'); i = pd.read_parquet(O + 'halo_inj.parquet'); i = i[i.sid.isin(g.index)]; i['grp'] = i.sid.map(g.grp); i['w'] = i.sid.map(g.w); i['plx'] = i.sid.map(g.parallax); i['cls'] = i.sid.map(g.cls); i['ret'] = i.sid.map((g.cls == 'halo') & (g.Lz3 < -.5) & g.feh.between(-1.6, -.7)); i['det'] = (i.S > 22) & (i.Sacc > 15) & i.Pf.between(100, 2700) & i.P.between(100, 2500)
+d = pd.read_pickle(O + 'halo_d.pkl'); u = d[(d.cls == 'thin') & d.det & d.P.between(100, 2500)]; NT = (d.cls == 'thin').sum(); BX = [(1, 5), (5, 13), (1, 13), (13, 80), (80, 120)]; tj = i[(i.cls == 'thin') & i.P.between(100, 2500)]
+C = lambda j, a, b: np.average(j.det[j.m.between(a, b)], weights=j.w[j.m.between(a, b)]) if j.m.between(a, b).sum() > 5 else np.nan
+J = i[i.P.between(100, 2500)]; J1 = J.copy(); J1['w'] = 1.
+thin = {(13, 80): (u.m.between(13, 80) & (u.dM > -.35)).sum() / NT / C(tj.assign(w=1.), 13, 80), (80, 120): u.m.between(80, 400).sum() / NT / .95}; thin[1, 13] = .0049
+print('thin-disc rates used (%): 1 to 13', .49, '(own 40 pc result, 0.2 to 0.66 Msun); 13 to 80 %.2f; 80 to 400 %.2f (old thin control, dark or dim)' % (100 * thin[13, 80], 100 * thin[80, 120]))
+S = dict(gse=J[J.grp == 'gse'], accreted=pd.concat([J1[(J1.grp == 'gse')], J1[J1.ret & (J1.grp != 'gse')]]), insitu=J[J.grp == 'insitu']); n = {k: x.sid.nunique() for k, x in S.items()}; n = dict(gse=int((g.grp == 'gse').sum()), accreted=int(((g.grp == 'gse') | ((g.cls == 'halo') & (g.Lz3 < -.5) & g.feh.between(-1.6, -.7))).sum()), insitu=int((g.grp == 'insitu').sum())); E = {}
+for k, x in S.items():
+    c = {b: C(x, *b) for b in BX}; E[k] = {b: n[k] * c[b] * thin[b] for b in thin}; print(k, n[k], 'stars; completeness', {f'{a}-{b}': round(v, 2) for (a, b), v in c.items()}, 'expected', {f'{a}-{b}': round(v, 2) for (a, b), v in E[k].items()}, 'P(zero)', {f'{a}-{b}': round(np.exp(-v), 2) for (a, b), v in E[k].items()})
+print('S/N by distance, gse + insitu, completeness 1-13:', {f'{a}-{b} pc': round(C(J1[J1.grp.ne('') & (1000 / J1.plx).between(a, b)], 1, 13), 2) for a, b in ((0, 60), (60, 100), (100, 150), (150, 250))}, 'stars', [int((g.grp.ne('') & (1000 / g.parallax).between(a, b)).sum()) for a, b in ((0, 60), (60, 100), (100, 150), (150, 250))])
+def power(b, scale, f, N=20000):     # chance that the ratio test of two Poisson counts gives p < 0.0027 (3 sigma, one group has f times the rate of the other)
+    from scipy.stats import binomtest; a, c = E['gse'][b] * scale * f, E['insitu'][b] * scale; x, y = rng.poisson(a, N), rng.poisson(c, N); a0 = E['gse'][b] * scale; q = a0 / (a0 + c); K = {}
+    return np.mean([K.setdefault((s, t), binomtest(int(s), int(s + t), q).pvalue if s + t else 1.) < .0027 for s, t in zip(x, y)])
+for b in thin: print(b, 'power at 3 sigma, rate ratio 0 / 0.33 / 3:', {s: [round(power(b, s, f), 2) for f in (0, .33, 3)] for s in (1, 3, 10, 30)}, '(keys: sample size times)')
+
+# what enlarges the sample: completeness as a function of signal / noise, then the same local density carried to larger distance (G < 16, uniform density, stars of 100 to 250 pc moved outward)
+d2 = pd.read_parquet(O + 'halo_b.parquet').drop_duplicates('sid').set_index('sid'); i['x'] = i.a / i.sid.map(d2.se); xb = np.geomspace(.3, 60, 13); cc = i[i.P.between(100, 2500)].groupby(pd.cut(i.x, xb)).det.mean(); xm = np.sqrt(xb[1:] * xb[:-1]); print('completeness against a / sigma', dict(zip(xm.round(1), cc.values.round(2))))
+f = lambda x: np.interp(np.log(x), np.log(xm), np.nan_to_num(cc.values)); gg = g[g.grp.eq('gse')]; se = d2.se.reindex(gg.index); GG = g.phot_g_mean_mag; ss = d2.se.reindex(g.index); gm = np.arange(8, 16.1, .5); sg = np.array([ss[(GG > a - .5) & (GG < a + .5)].median() for a in gm])
+def exp(gr, dlo, dhi, Gmax, a, b, rate, extra=1., N=300000):
+    q = g[g.grp.eq(gr) & (1000 / g.parallax).between(150 if dlo >= 150 else dlo, 250)]; q = q[q.MG.notna()]; T_ = 0; nst = 0; full = 4 / 3 * np.pi * (250 ** 3 - 150 ** 3)      # local density per star of absolute magnitude MG, G < 16 out to 1000/250 pc
+    r = rng.uniform(0, 1, N); D = (dlo ** 3 + r * (dhi ** 3 - dlo ** 3)) ** (1 / 3); s = q.sample(N, replace=True, random_state=1); lim = (10 ** ((15.95 - s.MG.values + 5) / 5)).clip(150, 250); w = len(q) / N * (4 / 3 * np.pi * (dhi ** 3 - dlo ** 3)) / (4 / 3 * np.pi * (lim ** 3 - 150 ** 3)).clip(1e5)
+    G_ = s.MG.values + 5 * np.log10(D) - 5; k = G_ < Gmax; m = np.exp(rng.uniform(np.log(a), np.log(b), N)); P = np.exp(rng.uniform(np.log(100), np.log(2500), N)); al = m * 9.546e-4 / s.M.values ** (2 / 3) * (P / 365.25) ** (2 / 3) * 1000 / D; sig = np.interp(G_, gm, sg); return (w * k).sum(), (w * k * f(al / sig)).sum() * rate * extra
+for gr in ('gse', 'insitu'):
+    for dhi in (350, 500, 700): n1, b1 = exp(gr, 250, dhi, 16, 13, 80, thin[13, 80]); _, p1 = exp(gr, 250, dhi, 16, 1, 13, thin[1, 13]); print(f'{gr} extension 250 to {dhi} pc, G < 16: +{n1:.0f} stars, +{b1:.1f} brown dwarfs, +{p1:.2f} planets')
+q = g[g.grp.ne('') & (1000 / g.parallax < 100)]; print('inside 100 pc now, by M_G:', np.histogram(q.MG, [4, 6, 7, 8, 9, 10, 11, 12, 13])[0], '(G < 16 cuts M_G > 11)')

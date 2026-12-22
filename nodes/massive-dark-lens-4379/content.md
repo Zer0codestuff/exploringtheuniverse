@@ -17,7 +17,7 @@ In September 2017 something dark and heavy passed in front of a faint blue star,
 | All vectors equally likely | 3.3 (2.3 to 5.6) | 1.7 to 13 |
 | Our model of the Galaxy | 5.4 (2.0 to 6.5) | 1.5 to 8.9 |
 
-Under all three, the chance of a mass below 1.4 is 1% or less.
+Under all three, the chance of a mass below 1.4 is 1% or less. These ranges assume that the star itself is steady; see the drift test below.
 
 ## What is not shown
 
@@ -27,7 +27,17 @@ A neutron star of 2 solar masses fits worse by only 3.8 in chi-square, so a heav
 
 ## Tests that could have killed it
 
-- **A lighter lens in disguise.** We put lenses of 1.33, 1.49 and 1.71 solar masses into the data with the real scatter, 400 times each. They looked as heavy as this one 0, 0 and 3 times.
+- **A lighter lens in disguise.** We put lighter lenses into the data with the real scatter, 400 of each, and counted how often the fit makes them as heavy as this one. A second set of simulations, with a separate model and 120 lenses of each mass, gives higher rates. We trust the higher ones.
+
+  | True mass | First set | Second set |
+  |---|---|---|
+  | 1.3 | 0 of 400 | not run |
+  | 1.5 | 2 of 400 | 4 of 120 |
+  | 2.0 | 10 of 400 | 12 of 120 |
+  | 2.3 | 34 of 400 | 19 of 120 |
+
+  So the mass is above 1.5 with about 97% confidence, and a neutron star is far from excluded.
+- **A star that slowly drifts in brightness.** A drift could hide part of the bend. In 29 stars of like colour and brightness Gaia's G drifts by about 2 millimagnitudes in five years. Allowing that, 1.5 solar masses fits worse by 7.0 instead of 9.9. With any smooth (cubic) drift it is still worse by 5.4, but 2.0 solar masses by only 1.4. The star itself looks steady: its yearly ZTF levels from 2019 to 2025 stay within 5 millimagnitudes in g and 2 in r.
 - **One bad visit.** Leaving out each Gaia visit near the event in turn, 1.5 solar masses still fits worse by 6.8 to 11.0.
 - **Two independent halves.** Positions and brightness disfavour 1.5 solar masses by almost the same amount (4.9 and 5.1).
 - **Error bars matter.** We scaled Gaia's errors to the observed scatter, and decided this before seeing its effect. With our earlier, larger errors the mass falls to 2.5 (1.7 to 4.5) for equally likely vectors, and the chance of less than 1.4 rises to 5%.
@@ -51,7 +61,7 @@ An image cannot tell a black hole from a neutron star. For that, someone needs u
 
 ## How to check
 
-`verify.py` downloads the Gaia and ZTF data and recomputes every number above except the "earlier, larger errors" line and the archive searches (about 25 minutes). `injection.py` runs the disguise test. ASAS-SN limits daily requests, so its nightly table is in `data/`, as are the SkyMapper and NEOWISE visits.
+`verify.py` downloads the Gaia and ZTF data and recomputes every number above except the "earlier, larger errors" line, the second set of simulations and the archive searches (about 35 minutes). `injection.py` runs the disguise and drift tests. ASAS-SN limits daily requests, so its nightly table is in `data/`, as are the SkyMapper and NEOWISE visits.
 
 **The model of the Galaxy.** Local numbers per cubic parsec: white dwarfs 0.0047, close pairs of them 0.00028, neutron stars 0.001, black holes 0.00017. Spread of velocities: 38, 38, 200 and 60 km/s. Black hole masses run from 5 to 40 with a slope of -2.3; neutron stars are 80% near 1.35 and 20% near 1.8, up to 2.3.
 

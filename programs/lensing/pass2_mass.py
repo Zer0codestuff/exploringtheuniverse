@@ -33,7 +33,8 @@ def one(s, kind):
     return out
 if __name__ == "__main__":
     tag = "_jc" if "jc" in sys.argv else ""; F = f"data/lensing/pass2_mass{tag}.parquet"; O = pd.read_parquet(F).to_dict("records") if os.path.exists(F) else []; done = {(int(x["source_id"]), x["kind"]) for x in O}; J = [(int(4379409552792501376), "real")] if not tag else []
-    for kind in ("real", "mirror"): d = pd.read_parquet(f"data/lensing/final2_{kind}{tag}.parquet"); J += [(int(s), kind) for s in d[d.ok].source_id if (int(s), kind) not in J]
+    for kind in ("real", "mirror"):
+        d = pd.read_parquet(f"data/lensing/final2_{kind}{tag}.parquet"); J += [(int(s), kind) for s in d[d.ok].source_id if (int(s), kind) not in J]
     for s, kind in J:
         if (s, kind) in done: continue
         T = time.time()

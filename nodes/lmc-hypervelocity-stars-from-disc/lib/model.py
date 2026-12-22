@@ -60,7 +60,8 @@ class Runs:
         sv = (d.m > 2.5) & (d.m < 4.2) & (G0 > 17) & (G0 < 20.25) & (d.dec > -4) & (d.dec < 68) & (np.abs(d.gb) > 30) & (d.R > 15) & (d.vr > L.vesc14(d.R.clip(15, 150))); near = (G < 19.6) & (G > 12.4) & (d.bp_rp < .04); return obs(d[near].copy()), d[sv].copy()
 
 # ---------- fits
-def inside(d, lim=(12.5, 19.5)): return d[(d.ds > 7) & (d.bp_rp < .03) & d.G.between(*lim) & d.th.between(4, 30)]
+SMC = 7.                                                          # radius of the mask around the SMC [deg]
+def inside(d, lim=(12.5, 19.5)): return d[(d.ds > SMC) & (d.bp_rp < .03) & d.G.between(*lim) & d.th.between(4, 30)]
 def hist(d, lim=(12.5, 19.5)): d = inside(d, lim); return np.histogramdd(np.c_[d.th, d.v, np.abs(d.phi)], E)[0]
 def em(h, T, n=2500, fixed=0.):
     """Poisson fit of the amplitudes of the templates T to the counts h"""

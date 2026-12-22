@@ -50,6 +50,7 @@ if act == 'get':
     print('DONE', f'{time.time()-t:.0f}s'); sys.exit()
 
 import epimg_fit as EF; EF.O = W; from epimg_fit import key, val, der, der2, basis, NB; from ucdblind import *
+from epimg_fit import key, val, der, der2, basis, NB
 g = cat(); T = pd.read_parquet(TR, filters=[('sid', 'in', L.source_id.tolist())]); PC = {}
 def track(sid, P0, M):
     """relative separation vector (E, N) in mas as a function of time for an equal pair of total mass M on the fitted orbit; None if no orbit"""

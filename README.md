@@ -46,7 +46,8 @@ A search for new astronomy in public survey archives, above all the raw epoch da
 | [Triple stars are aligned when compact](nodes/triple-star-alignment/content.md) | yes |
 | [A companion of about 15 Jupiter masses around both stars of an eclipsing binary](nodes/circumbinary-companion-tic-140659978/content.md) | yes |
 | [Wide binaries show no MOND-like boost of gravity](nodes/wide-binaries-epoch-vetoed/content.md) | yes |
-| [Open clusters keep their star pairs, globular clusters lost them](nodes/open-clusters-keep-their-star-pairs/content.md) | in review |
+| [Open clusters keep their star pairs, globular clusters lost them](nodes/open-clusters-keep-their-star-pairs/content.md) | yes |
+| [The dark halo suspected around the globular cluster NGC 3201 is not seen](nodes/ngc-3201-has-no-dark-halo/content.md) | yes |
 
 ## Layout
 

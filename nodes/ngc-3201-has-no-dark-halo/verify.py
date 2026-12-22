@@ -4,7 +4,9 @@ import os, sys, numpy as np, pandas as pd
 H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H + "/lib"); import dmprof as M, dmjeans as J
 K = pd.read_csv(H + "/mocks.csv"); a = K[K.cluster == "NGC_3201"]; f = np.sqrt((((a.fitted - a.true) / a.error) ** 2).mean())
 print("1. simulated clusters like NGC 3201 (thousand Msun of dark mass inside 50 pc)"); print("   true  ", a.true.tolist()); print("   fitted", a.fitted.tolist()); print("   mean pull %.2f, scatter %.2f times the formal error" % (((a.fitted - a.true) / a.error).mean(), f))
+lim = a.fitted.clip(lower=0) + 1.645 * f * a.error; print("   95 percent limits below the truth: %d of %d with formal errors, %d with enlarged errors" % (((a.fitted.clip(lower=0) + 1.645 * a.error) < a.true).sum(), len(a), (lim < a.true).sum()))
 S = pd.read_csv(H + "/sample.csv").set_index("cluster")
+for t, w in (("all wide-orbit clusters", S[S.group == "wide"]), ("without 47 Tuc", S[(S.group == "wide") & (S.index != "NGC_104")])): print("   mean dark mass from the table, %s: %.0f +- %.0f" % (t, (w.dark / w.error ** 2).sum() / (1 / w.error ** 2).sum(), (1 / w.error ** 2).sum() ** -.5))
 for n in (S.index if "--full" in sys.argv else ["NGC_3201"]):
     d, q = M.load(n, 18.); O, p, tab, pn = J.run(n, data=(d, q), verbose=False, steps=2500); D = O["darkfree"]["Md50"]; m, e = D[2] / 1e3, (D[3] - D[1]) / 2e3; e *= max(f, 1)
     print(f"2. {n}: {len(d)} stars"); print("   radius [pc]            ", p.r.round(0).astype(int).tolist()); print("   speed spread [km/s]    ", np.sqrt((p.sr ** 2 + p.st ** 2) / 2).round(2).tolist()); print("   error                  ", (np.hypot(p.sr * p.esr, p.st * p.est) / np.sqrt(2 * (p.sr ** 2 + p.st ** 2))).round(2).tolist())

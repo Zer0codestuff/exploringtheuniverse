@@ -1,5 +1,5 @@
-"""Goal D: dark companions of FGK dwarfs at 100 to 200 pc from DPAC acceleration stars. dc200.py select | fetch NPROC | fit NPROC
-Selection: jerk solutions with F = (a/plx)(2 pi a/j)^(4/3)/4 pi^2 > 0.05 (keeps ~90% of injected dark companions above 0.7 Msun at 7 to 30 yr, dcmock200), G < 16, M_G 3 to 8.2."""
+"""Goal D: dark companions of FGK dwarfs at 100 to 200 pc. Selection by dcsel2.py (DR4 orbits with P > 4 yr, A > 0.30: sel200b.parquet). dc200.py fetch NPROC | fit NPROC
+`select` is the first attempt from acceleration stars, dropped before any mass was seen: heavy dark companions have DR4 orbits, not accelerations."""
 import sys, glob, os, time, numpy as np, pandas as pd
 sys.path[:0] = ["programs/dynamics", "."]
 D = "data/dynamics/vol/"
@@ -12,7 +12,7 @@ if __name__ == "__main__":
         s = pd.read_parquet(D + "sel200b.parquet").sort_values("source_id"); import bhwide as B, volextfit as X; from concurrent.futures import ProcessPoolExecutor; t0 = time.time()
         if k == "fetch": B.C.fetch(s.source_id.values, int(sys.argv[2])); print("fetch done %.0fs" % (time.time() - t0))
         else:
-            f = D + "fit200b.parquet"; done = pd.read_parquet(f) if os.path.exists(f) else pd.DataFrame(dict(source_id=[])); s = s[~s.source_id.isin(done.source_id) & [os.path.exists(f"{B.C.RAW}/{i}.parquet") for i in s.source_id]]; print("to fit", len(s), flush=True); R = []
+            f = D + "fit200b.parquet"; done = pd.read_parquet(f) if os.path.exists(f) else pd.DataFrame(dict(source_id=[])); s = s[~s.source_id.isin(done.source_id) & np.array([os.path.exists(f"{B.C.RAW}/{i}.parquet") for i in s.source_id])]; print("to fit", len(s), flush=True); R = []
             with ProcessPoolExecutor(int(sys.argv[2])) as ex:
                 for i, u in enumerate(ex.map(X.one, [(int(r.source_id), r.G, r.parallax) for r in s.itertuples()], chunksize=16)):
                     R.append(u)

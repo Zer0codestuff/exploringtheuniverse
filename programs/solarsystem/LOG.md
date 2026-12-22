@@ -183,3 +183,13 @@ Not chosen: gravity tests (planetary ranging wins by orders of magnitude for Q2,
 - Stacking residual accelerations on a grid in space: forecast on paper. A bound body moves around the Sun in 4 yr, so the grid must be in orbits, not places. Only flybys wider than the orbit uncertainty
   (0.2 au) can be stacked, which keep a few percent of the mass information (error about 1.5e18 kg instead of 0.2e18), and 1e5 to 1e6 templates need 7 sigma: the limit is again 1e19 kg. No gain over the scan. Dropped.
 - When all bins are done, `chainC.sh` runs final, rank, autovet, limits, limits2, masses, node data and hide.
+
+### 2026-12-22 20:20 Novelty fix of the ultradense node, independent check of the census (11 bins)
+- Ultradense node, what was known: Fuentes-Munoz+2025 (DOI 10.3847/1538-3881/ae0cc9) measured 16 of the 66 claims (agreement rms 0.9). It lists Polyhymnia, Atala, Mombasa with masses assumed from size and
+  class, Ludmilla with a starting value and no result, and not De Sitter. Text and perturbers.csv labels corrected. These edits came after the clean check, so `bin/cleanverify` must run again.
+- Census node `nodes/no-hidden-comets-in-main-belt/`: data tables and figure from `mknode_census.py`, `verify.py` from `data/solarsystem/mkverC.py`. content.md and node.json still to write.
+- First run of that verify.py (437 s, not a clean check; A2 in 1e-13 au/d2): 141531 0.251 +- 0.032, 86667 0.118 +- 0.015, 86666 -0.220 +- 0.033, Phaethon -0.059 +- 0.009, all near JPL.
+  139359 gives -2.714 +- 0.097 against JPL -2.40 and pipeline -2.30 +- 0.24: about 3 of its own formal errors off, so that error is too small (real comet forces do not follow r^-2 exactly). To be stated in the node.
+  20 random main-belt asteroids: rms 1.02 sigma, largest 2.24. Injected 10 sigma forces come back at 99 to 100 percent.
+- In the pooled ranking Phaethon (5.8 sigma) and 86666 (6.3) are below the 6.5 sigma candidate line; only 2001 ME1, 141531 and 86667 pass it. The first two count as recovered because their values match JPL.
+- Next: when `chainC.sh` ends, rerun `mknode_census.py`, write the text, run cleanverify on both nodes.

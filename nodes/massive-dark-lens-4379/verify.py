@@ -1,8 +1,9 @@
 """Gaia DR4 4379409552792501376: every headline number from public data (numpy, scipy, pandas, dynesty, requests; about 15 minutes on one core). Own code, independent of the search pipeline.
 Downloaded at run time: Gaia DR4 epoch astrometry and epoch photometry (ESA DataLink), ZTF light curves of the star and its comparison stars (SNAD copy of the public ZTF archive).
 In data/: asassn.csv.gz (ASAS-SN Sky Patrol V3 nightly differential magnitudes of the star and comparison stars; the public service allows a limited number of requests a day), other.csv (SkyMapper DR4 and NEOWISE visits),
-comparison.csv (positions and colours of comparison stars), photometry.csv (catalogue magnitudes outside the event), models.npz (Castelli and Kurucz 2004 fluxes through SVO filter curves, made by models.py), dwarfs.csv (Pecaut and Mamajek main sequence).
-Step 7 (injection.py) puts lighter lenses into the data and counts how often they look as heavy as this one.
+comparison.csv (positions and colours of comparison stars), photometry.csv (catalogue magnitudes outside the event), models.npz (Castelli and Kurucz 2004 fluxes through SVO filter curves, made by models.py), dwarfs.csv (Pecaut and Mamajek main sequence),
+similar.csv (stars of like colour and brightness, for the drift test).
+Step 7 (injection.py) puts lighter lenses into the data and counts how often they look as heavy as this one, then lets the star drift slowly in brightness.
 verify.py [fast]   fast: smaller sampler and fewer injections, for a quick look"""
 import os
 os.environ["OMP_NUM_THREADS"] = os.environ["OPENBLAS_NUM_THREADS"] = "1"

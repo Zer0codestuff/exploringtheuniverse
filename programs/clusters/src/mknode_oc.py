@@ -17,3 +17,10 @@ for cl in ("NGC_6838", "NGC_6121"):
         b = N.neigh(cl, a)
         if b is not None and len(b[0]): L.append(pd.DataFrame(dict(source_id=a, dx_arcsec=np.round(b[0], 3), dy_arcsec=np.round(b[1], 3), dG=np.round(b[2], 2))))
 pd.concat(L).to_csv(O + "neighbours.csv.gz", index=False); print(len(t), len(o), len(q), q.det.sum(), len(L), rf)
+import ocmil, contextlib, io
+y = pd.read_csv("data/clusters/oc/cg20.tsv", sep="\t", comment="#").iloc[2:]; y.columns = [v.strip() for v in y.columns]; ag = pd.Series(10 ** (pd.to_numeric(y.AgeNN, errors="coerce").values - 9), index=y.Cluster.str.strip().values); ag = ag[~ag.index.duplicated()]
+z = pd.read_csv(O + "open_clusters.csv"); z["age_cg2020"] = z.name.map(ag).round(2); z.to_csv(O + "open_clusters.csv", index=False)
+import gctab as gt; k = ocmil.read(); t = gt.load().set_index("name"); k["birth_mass"] = (10 ** t.lMini.reindex(k.index)).round(0); k["young"] = k.index.isin(["Pal_1", "Pal_12", "Ter_7", "Arp_2"]).astype(int); k = k[["mid", "emid", "all", "eall", "birth_mass", "young"]].rename(columns=dict(mid="f_core_to_half_mass", emid="e1", all="f_whole_field", eall="e2")); k.index.name = "name"; k.to_csv(O + "photometric_fractions.csv")
+sys.argv = ["strate.py", "expected"]
+with contextlib.redirect_stdout(io.StringIO()): exec(open("programs/clusters/src/strate.py").read())
+v = pd.concat([st.assign(set=st.grp), ctl.assign(set="halo dwarfs")]); v["exposure"] = v.e.fillna(ctl.e.mean()); v["false"] = v.b.fillna(0); v = v.reset_index()[["source_id", "set", "name", "g", "D", "evolved", "k", "exposure", "false", "T7", "To", "P", "A", "s2"]].rename(columns=dict(k="det")); v["evolved"] = (v.evolved == True).astype(int); v.round(dict(g=2, D=3, exposure=4, T7=1, To=1, P=3, A=3, s2=2)).to_csv(O + "stream_stars.csv.gz", index=False); print(v.groupby("set").det.agg(["size", "sum"]))
