@@ -1,0 +1,10 @@
+{
+  "parent_ids": [
+    "2a1283d1-0b15-488a-84bf-0670285be93c"
+  ],
+  "title": "Nitrogen-rich giants have two origins: those rich in cerium were fed by a companion that died, the others may have escaped from globular clusters",
+  "summary": "Field giants rich in nitrogen are used to count halo stars born in dissolved globular clusters. Cluster stars have only 0.16 times the usual share of pairs with periods of 0.4 to 30 yr, so pairs test the origin. A first sample suggested that cerium separates two kinds. The prediction was written down and tested on 230 new giants from SDSS DR19 with Gaia DR4 epochs: above [Ce/Fe] = 0.3 there are 18 pairs where 5.1 are expected (ratio 3.5, 95 percent 2.1 to 5.6), so a companion that died fed them. Below it there are 7 where 12.3 are expected (0.57, 0.23 to 1.17; chance 8 percent for normal giants). With the first sample: 30 of 8.9 and 12 of 22.5 (1 percent). The size of the stars does not explain the lack of pairs; velocity scatter neither confirms nor excludes it (SDSS 4 of 9.0, Gaia 17 of 13.1). If the stars with normal cerium are a mix of normal and escaped stars, 4.7 percent (95 percent 1.0 to 7.3) of the halo giants studied were born in dense clusters; counting all as escaped gives 8.0 percent. A temperature limit of 5,300 K was added after the first result, because hotter stars had false nitrogen abundances.",
+  "tag_ids": [
+    "9ce0e8f0-3d9f-4676-ae9c-bf19519b7cdb"
+  ]
+}

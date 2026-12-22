@@ -1,0 +1,14 @@
+"""Independent route to the two kinds of nitrogen-rich giants: velocity scatter (SDSS visits) and SDSS minus Gaia DR3 velocity. dr19rv.py forecast (controls only) | open"""
+import sys, os, numpy as np, pandas as pd; from scipy.stats import poisson, gamma, binom
+C = "data/clusters/dr19/nodestars_rv.parquet"
+if not os.path.exists(C):
+    from astropy.io import fits
+    S = pd.read_parquet("data/clusters/dr19/nodestars.parquet"); h = fits.open("data/clusters/dr19/aspcap.fits", memmap=True)[2].data; g = np.asarray(h["gaia_dr3_source_id"]).astype("i8"); k = np.flatnonzero(np.isin(g, S.dr3.values.astype("i8"))); N = h.names; q = pd.DataFrame({c: np.asarray(h[c][k]).astype(float) for c in ("n_good_visits", "n_good_rvs", "v_rad", "std_v_rad", "median_e_v_rad", "e_v_rad", "gaia_v_rad", "gaia_e_v_rad", "snr", "min_mjd", "max_mjd", "n_apogee_visits") if c in N}); q["dr3"] = g[k]; q = q.sort_values("snr", ascending=False).drop_duplicates("dr3"); S.merge(q, on="dr3", how="left").to_parquet(C)
+S = pd.read_parquet(C); mode = sys.argv[1]; S["base"] = S.max_mjd - S.min_mjd if "min_mjd" in S else np.nan; c = S[(S.n_rich == 0) & (S.ce_fe <= .3)]; r = S[(S.n_rich == 1)]; lo, hi = r[r.ce_fe <= .3], r[r.ce_fe > .3]
+print(S.columns.tolist()[18:]); v = lambda s: s[(s.n_good_rvs >= 2) & (s.std_v_rad >= 0)]
+print("stars with 2 or more visits: controls %d of %d, N-rich normal Ce %d of %d, Ce-rich %d of %d" % (len(v(c)), len(c), len(v(lo)), len(lo), len(v(hi)), len(hi))); print("visits median", v(c).n_good_rvs.median(), v(lo).n_good_rvs.median(), v(hi).n_good_rvs.median(), "baseline d", v(c).base.quantile([.25, .5, .75]).tolist())
+x = v(c); print("controls std_v_rad quantiles", x.std_v_rad.quantile([.1, .25, .5, .75, .9, .95, .99]).round(3).tolist(), "typical visit error", round(x.median_e_v_rad.median(), 3)); d = c.dropna(subset=["gaia_v_rad"]); z = d.v_rad - d.gaia_v_rad; print("SDSS minus Gaia DR3: controls", len(d), "median", round(z.median(), 2), "Gaia error median", round(d.gaia_e_v_rad.median(), 2), "spread", round(1.4826 * (z - z.median()).abs().median(), 2), "Ce-normal N-rich", lo.gaia_v_rad.notna().sum())
+print("astrometric pairs among controls, std_v_rad median: pairs %.3f, others %.3f" % (x[x.det == 1].std_v_rad.median(), x[x.det == 0].std_v_rad.median()))
+for T in (.5, 1, 2, 3): print(f"std > {T} km/s: controls {(x.std_v_rad > T).sum()} of {len(x)} = {100*(x.std_v_rad > T).mean():.2f} percent; expected in normal-Ce N-rich {(x.std_v_rad > T).mean()*len(v(lo)):.1f}, Ce-rich {(x.std_v_rad > T).mean()*len(v(hi)):.1f}")
+zp = z.median(); s = lambda q: (q.v_rad - q.gaia_v_rad - zp).abs() / np.sqrt(q.gaia_e_v_rad ** 2 + .3 ** 2)
+for T in (3, 4, 5): f = (s(d) > T).mean(); print(f"|SDSS - Gaia| > {T} sigma: controls {100*f:.2f} percent; expected normal-Ce {f*lo.gaia_v_rad.notna().sum():.1f}, Ce-rich {f*hi.gaia_v_rad.notna().sum():.1f}; share among astrometric pairs {(s(d[d.det==1])>T).mean():.2f}")

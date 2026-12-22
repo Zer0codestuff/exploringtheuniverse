@@ -66,7 +66,7 @@ def rows(a):
 def sample(mode, N=0):
     s, st = O.table()
     if mode == "ctl": raise SystemExit("see ctl()")
-    s = s.join(st[["det", "T7", "To"]], on="source_id"); s = s[s.M1.notna() & (s.MGi > np.interp(s.la, *TO))]; return s[s.det == 1] if mode == "real" else s[(s.det == 0) & (s.T7 < 12) & (s.To < 20)].sample(N, random_state=3)
+    s = s.join(st[["det", "T7", "To"]], on="source_id"); s = s[s.M1.notna() & (s.MGi > np.interp(s.la, *TO))]; return s[s.det == 1] if mode == "real" else s[(s.det == 1) & ~s.source_id.isin(pd.read_parquet("data/clusters/oc/wdfit_real.parquet").source_id)] if mode == "add" else s[(s.det == 0) & (s.T7 < 12) & (s.To < 20)].sample(N, random_state=3)
 TO = (O.I0[O.I0.eep <= 454].groupby("la").G.min().index.values, O.I0[(O.I0.eep >= 202) & (O.I0.eep <= 454)].groupby("la").G.min().values)
 if __name__ == "__main__":
     mode = sys.argv[1]; s = sample(mode, int(sys.argv[2]) if mode == "inj" else 0); npr = int(sys.argv[-1]); print(mode, len(s), flush=True)

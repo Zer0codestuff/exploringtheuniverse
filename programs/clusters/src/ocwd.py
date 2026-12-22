@@ -4,7 +4,7 @@ from scipy.interpolate import RegularGridInterpolator
 O = "data/clusters/oc/"; AG, RK = .86, .118                                 # A_G / A_V, A_K / A_V
 def iso(z="p0.00"):
     """MIST: age, mass, G, Ks of the main sequence and turn-off (EEP below 605 = before the giant branch) and the largest living mass"""
-    f = glob.glob(f"data/clusters/iso/MIST*/*feh_{z}_*cmd")[0]; h = [l for l in open(f) if l.startswith("# EEP")][0].split()[1:]; d = pd.read_csv(f, sep=r"\s+", comment="#", header=None, names=h, usecols=["EEP", "log10_isochrone_age_yr", "initial_mass", "Gaia_G_EDR3", "2MASS_Ks", "Gaia_BP_EDR3", "Gaia_RP_EDR3"]); d.columns = ["eep", "la", "m", "G", "K", "BP", "RP"]; return d
+    f = glob.glob(f"data/clusters/iso/MIST*/*feh_{z}_*cmd")[0]; h = [l for l in open(f) if l.startswith("# EEP")][0].split()[1:]; d = pd.read_csv(f, sep=r"\s+", comment="#", header=None, names=h, usecols=["EEP", "log10_isochrone_age_yr", "initial_mass", "Gaia_G_EDR3", "2MASS_Ks", "Gaia_BP_EDR3", "Gaia_RP_EDR3"]); return d.rename(columns={"EEP": "eep", "log10_isochrone_age_yr": "la", "initial_mass": "m", "Gaia_G_EDR3": "G", "2MASS_Ks": "K", "Gaia_BP_EDR3": "BP", "Gaia_RP_EDR3": "RP"})
 I0 = iso(); MTO = I0[I0.eep <= 454].groupby("la").m.max(); MMAX = I0.groupby("la").m.max()
 def mass(MG, la):                                                           # main sequence mass at absolute G; brighter than the turn-off: turn-off mass
     o = np.full(len(MG), np.nan); lg = np.array(sorted(I0.la.unique())); k = lg[np.abs(lg[:, None] - la[None]).argmin(0)]

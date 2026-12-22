@@ -1,5 +1,5 @@
 """Re-derive the headline numbers of this node from public Gaia DR4 data. Needs numpy, scipy, pandas, pyarrow, numba, datafusion, requests.
- default (about 20 minutes): rates from the per-star tables, then raw epochs of all 1,041 binaries and 300 random other stars are fetched again from the public bulk files and the statistic is recomputed, then the epoch velocities of 26 cluster binaries are fetched (Gaia archive) and compared with the orbits.
+ default (about 20 minutes): rates from the per-star tables, then raw epochs of all 1,072 binaries and 300 random other stars are fetched again from the public bulk files and the statistic is recomputed, then the epoch velocities of 26 cluster binaries are fetched (Gaia archive) and compared with the orbits.
  --quick: tables only.  --full: every star, about one hour."""
 import os, sys, numpy as np, pandas as pd
 H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H + "/lib"); from scipy.stats import beta

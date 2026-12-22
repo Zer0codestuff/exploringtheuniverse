@@ -2,9 +2,9 @@
 
 Globular clusters have six times fewer star pairs with periods of 0.4 to 30 years than the field around them (node "Star pairs that nothing disturbs are missing from globular clusters too"). Is that true for all star clusters?
 
-**Result: no. Open clusters keep their pairs, at every density, mass and age.** The companion rate in 528 open clusters and moving groups is 1.23 times that of matched field stars (95% interval 1.19 to 1.27). In 79 globular clusters it is 0.16 times the rate of halo stars (0.13 to 0.20).
+**Result: no. Open clusters keep their pairs, at every density, mass and age.** The companion rate in 528 open clusters and moving groups is 1.23 times that of matched field stars (95% interval 1.19 to 1.27). In 79 globular clusters it is 0.16 times the rate of halo stars (0.12 to 0.20).
 
-**The density of today does not decide.** Between 3 and 60 solar masses per cubic parsec, open clusters have 1.21 (1.13 to 1.30) and globular clusters 0.36 (0.24 to 0.52).
+**The density of today does not decide.** Between 3 and 60 solar masses per cubic parsec, open clusters have 1.21 (1.13 to 1.30) and globular clusters 0.37 (0.25 to 0.53).
 
 **Mass at birth fits best. In these data age fits nearly as well, and only the cluster M71 separates them.** Published photometric pair counts of old clusters do separate them, and they favour mass.
 
@@ -17,23 +17,23 @@ One code, one rule and one kind of artificial orbit were used on Gaia DR4 epochs
 | | Stars | Pairs found | Pairs expected at the field rate | Rate relative to the field (95%) |
 |---|---|---|---|---|
 | Open clusters | 51,274 | 5,364 | from 100,932 field stars of the same region, distance and brightness (9,435 pairs) | **1.23 (1.19-1.27)** |
-| Globular M71, born with 170,000 solar masses | 230 | 10 | 12.6 | 0.8 (0.4-1.4) |
-| Globulars born with 200,000 to 350,000 | 657 | 2 | 19.5 | 0.10 (0.02-0.32) |
-| Globulars born with 350,000 to 1 million | 5,193 | 25 | 154 | 0.15 (0.10-0.22) |
-| Globulars born with more than 1 million | 7,275 | 37 | 265 | 0.14 (0.10-0.19) |
+| Globular M71, born with 170,000 solar masses | 231 | 11 | 13.2 | 0.8 (0.4-1.4) |
+| Globulars born with 200,000 to 350,000 | 658 | 3 | 20.3 | 0.15 (0.04-0.38) |
+| Globulars born with 350,000 to 1 million | 5,193 | 25 | 161 | 0.15 (0.10-0.22) |
+| Globulars born with more than 1 million | 7,275 | 37 | 276 | 0.13 (0.09-0.18) |
 
-**A prediction that was tested.** The mass limit was first seen in 51 globular clusters. M4 (too near) and very red stars had been left out of that sample. Before their counts were read, the prediction was written down: 0.13 of the field rate. M4 has 2 pairs among 627 giants where 46 are expected.
-All left-out stars of clusters above 300,000 solar masses together have 10 pairs where 72 are expected (0.13).
+**A prediction that was tested.** The mass limit was first seen in 51 globular clusters. M4 (too near) and very red stars had been left out of that sample. Before their counts were read, the prediction was written down: 0.13 of the field rate. M4 has 2 pairs among 627 giants where 48 are expected.
+All left-out stars of clusters above 300,000 solar masses together have 10 pairs where 75 are expected (0.13).
 
 **One step in one property, fitted to all clusters:**
 
 | Property | Step at | Worse than birth mass by (log likelihood) | The same without M71 |
 |---|---|---|---|
 | Mass at birth | 280,000 solar masses | 0 | 0 |
-| Mass today | 47,000 solar masses | 0.7 | 0.7 |
-| Age | 12 billion years (globular or not) | 7 | -0.2 |
-| Escape speed today | 8.4 km/s | 8 | 0.5 |
-| Density today | 18 solar masses per cubic parsec | 21 | 14 |
+| Mass today | 47,000 solar masses | 0.6 | 0.7 |
+| Age | 12 billion years (globular or not) | 9 | -0.2 |
+| Escape speed today | 8.4 km/s | 10 | 0.5 |
+| Density today | 35 solar masses per cubic parsec | 21 | 14 |
 
 ## Age or mass? Three tests
 
@@ -50,18 +50,20 @@ All left-out stars of clusters above 300,000 solar masses together have 10 pairs
 
 | Stream stars | Stars | Pairs found | Expected at the halo rate | Expected if like globular clusters |
 |---|---|---|---|---|
-| From light, dissolved clusters | 308 | 5 | 11.9 | 2.5 |
-| Pulled out of living globular clusters | 259 | 2 | 7.5 | 1.2 |
+| From light, dissolved clusters | 308 | 5 | 12.4 | 2.6 |
+| Pulled out of living globular clusters | 259 | 2 | 7.8 | 1.2 |
 
-**The light streams do not decide.** Five lies in the range that had been called undecided in advance. One stream (ED-2, 4.7 of the 11.9 expected pairs) was selected with a quality cut that removes most pairs. Without it 4 are found and 7.3 expected.
-Stars pulled out of massive clusters lack pairs just as the clusters do: 0.27 (0.03 to 0.96).
+**The light streams do not decide.** Five lies in the range that had been called undecided in advance. One stream (ED-2, 4.8 of the 12.4 expected pairs) was selected with a quality cut that removes most pairs.
+A second search added 309 fainter stars (G = 16 to 17), with the expected numbers written down first: 3.5 pairs at the field rate, 0.8 if like globular clusters. **It found 5.** That looked like a decision for mass. But velocities show that two of the older pairs are not stream stars, and one of the new ones is in a list that is more than half wrong.
+Without these and ED-2, 6 pairs are found where 10.1 are expected at the field rate: 0.65 of the field (0.25 to 1.30). The field rate is 7 times more likely than the globular rate (3 to 9, depending on the share of field stars), less than the factor of 20 asked for in advance. So the streams lean towards mass, and no more.
+Stars pulled out of massive clusters lack pairs just as the clusters do: 0.26 (0.03 to 0.92).
 
 ## Inferred
 
 **Break-up in dense birth clusters gives about the right mass.** Stars that pass close by tear pairs apart. How often depends on how dense the cluster was when young. A relation from [Marks & Kroupa (2012)](https://arxiv.org/abs/1205.1508) gives the size at birth from the mass. Such a cluster then expands slowly.
 Three-body simulations give the share of pairs that survives.
 
-- The best fit needs birth clusters 1.2 to 1.6 times larger than that relation, which is about its stated uncertainty. A cluster of 300,000 solar masses was then born with half its mass inside 0.6 to 0.8 parsecs, at 140,000 to 340,000 stars per cubic parsec.
+- The best fit needs birth clusters 1.2 to 1.6 times larger than that relation, which is about its stated uncertainty. A cluster of 300,000 solar masses was then born with half its mass inside 0.6 to 0.8 parsecs, at 140,000 to 280,000 stars per cubic parsec.
 - The model gives a smooth fall: almost no loss below 10,000 solar masses, half near 150,000, nearly all above 1 million. For M71 it predicts 0.55.
 - About 8% of the stars must have escaped the dense phase. Otherwise the heaviest clusters would have no pairs at all.
 - It is not a perfect fit. It predicts that pairs above 4.5 years are 11 times rarer than in the field, while 5.5 (3.7 to 8.4) is measured.
@@ -69,21 +71,22 @@ Three-body simulations give the share of pairs that survives.
 **This changes the balance between two explanations.** Either globular cluster stars were born with few companions, or a dense early phase removed them. The second now explains, without a new ingredient, at which mass the change comes. The first is not excluded.
 
 **Second-generation stars explain only part of it.** Globular clusters contain stars born in a second, chemically different generation, which have the fewest pairs. M71 has the largest share of first-generation stars, 62%, among the well measured clusters ([Milone et al. 2017](https://arxiv.org/abs/1610.00451)).
-But first-generation stars in the other clusters also have only a third of the field rate. With M71's mix this gives 3 pairs. It has 10 (chance 0.1%).
+But first-generation stars in the other clusters also have only a third of the field rate. With M71's mix this gives 3 pairs. It has 11 (chance 0.03%).
 
 ## Attempts to break it
 
 - **Pairs pushed out of the member lists.** The orbit of a pair disturbs its measured motion. Members were selected in a wide window of 6 km/s; 98% of the artificial pairs that can be detected stay inside.
 - **Field stars in the member lists.** Their share is measured in a ring around each cluster (17% on average) and corrected. With less than 5% contamination the rate is 1.25 (1.11 to 1.41).
 - **Different stars.** Giants older than 1 billion years in rich open clusters, the stars most like those in globular clusters, have 1.25 (1.05 to 1.47).
+- **Lost pairs.** The main table `gaia_source` gives no proper motion for stars that DR4 solved as accelerating. A member list made from it would have lost 2,214 of the 5,364 cluster pairs and 4,074 of the 9,435 field pairs. These lists use my own fits to the raw epochs, so nothing was lost. The globular and halo lists did use the main table; their 2 and 24 lost giants were put back with the same cuts, which moved the globular rate by less than 3%.
 - **Quality cuts.** Gaia DR4 has no RUWE value for stars that it solved as pairs, so a cut on it would remove them. No such cut was used for the clusters. With one, the globular deficit hardly changes (5.6 to 6.1).
-- **M71 as a polluted sample.** Its star counts fall by a factor of 300 per area from the centre to the edge, so field stars cannot supply 10 pairs.
-- **Raw data again.** `verify.py` fetches the raw epochs of all 857 giants of M71 and M4 and finds the same 12 pairs and no other. For the open cluster samples it finds 199 of 200 pairs again and no new pair among 200 other stars, for the streams 7 of 7 and none among 60. New artificial orbits put into raw data are found at the same rate as in the tables (0.410 against 0.415).
+- **M71 as a polluted sample.** Its star counts fall by a factor of 300 per area from the centre to the edge, so field stars cannot supply 11 pairs.
+- **Raw data again.** `verify.py` fetches the raw epochs of all 858 giants of M71 and M4 and finds the same 13 pairs and no other. For the open cluster samples it finds 199 of 200 pairs again and no new pair among 200 other stars, for the streams 7 of 7 and none among 60. New artificial orbits put into raw data are found at the same rate as in the tables (0.410 against 0.415).
 
 ## Limits
 
 - M71 was noticed after the fit. The chance that it follows the other globulars is 1 in 100,000, or about 1 in 1,000 after allowing for 79 clusters.
-- No other light globular cluster has enough stars brighter than G = 16. IC 1276 and NGC 6366 (280,000 and 300,000 solar masses) have 2 pairs together where 11 are expected.
+- No other light globular cluster has enough stars brighter than G = 16. IC 1276 and NGC 6366 (280,000 and 300,000 solar masses) have 3 pairs together where 11 are expected.
 - Masses at birth are estimates: published models for globular clusters, and a standard formula for the mass loss of open clusters (Lamers et al. 2005).
 - The photometric pairs include orbits much tighter and wider than those searched here. They test the trend with mass, not the size of the shortage.
 - The excess of 23% over the field should not be over-read. It is larger in the inner parts of clusters (1.32) than outside (1.10), as expected if heavy pairs sink inwards, and small mismatches of the field stars can add to it.
@@ -98,8 +101,8 @@ New: orbits of 0.4 to 30 years instead of colours; one scale from the loosest gr
 
 ## Next test
 
-Light streams, chosen without any cut that removes pairs, with stars down to G = 17. About twice the present sample would separate the two causes.
+Velocities for the three pairs in light streams that have none (in Leiptr, New-7 and Hrid, all near G = 16) are cheap to get, but would raise the factor only to about 12. A decision needs more members of light streams within 2 kpc.
 
 ## Files
 
-`open_stars.csv.gz`, `globular_stars.csv.gz` and `stream_stars.csv.gz` (every star searched), `open_clusters.csv`, `globular_clusters.csv`, `halo_field.csv`, `photometric_fractions.csv` (values of Milone et al. 2012), `survival.csv` (three-body results), `neighbours.csv.gz`, `lib/` (code). `verify.py --quick` recomputes all numbers from the tables, `verify.py` also repeats the search on raw epochs.
+`open_stars.csv.gz`, `globular_stars.csv.gz` and `stream_stars.csv.gz` (every star searched), `stream_stars_faint.csv` (light streams to G = 17, with membership), `open_clusters.csv`, `globular_clusters.csv`, `halo_field.csv`, `photometric_fractions.csv` (values of Milone et al. 2012), `survival.csv` (three-body results), `neighbours.csv.gz`, `lib/` (code). `verify.py --quick` recomputes all numbers from the tables, `verify.py` also repeats the search on raw epochs.

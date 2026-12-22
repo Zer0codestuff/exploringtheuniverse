@@ -1,0 +1,11 @@
+"""Goal D (a): forecast of white dwarfs too heavy for the age of their cluster (merger products). No real orbit is read."""
+import sys, numpy as np, pandas as pd; sys.path[:0] = ["programs/clusters/src"]; import ocwd as O, ocwdfit as F
+def mmax(mto):                                                              # heaviest white dwarf a single star can have left: Cummings+ 2018 MIST relation, +0.08 for its scatter
+    mi = np.maximum(mto, .87); f = np.where(mi < 2.85, .08 * mi + .489, np.where(mi < 3.6, .187 * mi + .184, .107 * mi + .471)); return f + .08
+if __name__ == "__main__":
+    s, st = O.table(); s = s[s.M1.notna() & (s.MGi > np.interp(s.la, *F.TO))].copy(); s["mw"] = mmax(s.mto.values)
+    x = pd.read_parquet(O.O + "wide_oc.parquet", columns=["kind", "source_id", "T7", "To", "P", "A", "s2", "iP", "iM2"]); x = x[(x.kind == "inj") & x.iM2.between(.6, .8) & x.iP.between(.5, 9)].merge(s[["source_id", "g", "Dcl"]], on="source_id"); al = ((x.P - 1).abs() < .04) | ((x.P - .5).abs() < .015); x["det"] = ((x.T7 > 35) | ((x.To > 45) & ~al)) & (x.s2 < 2.5) & (x.A < 1.3)
+    b = [[0, 13, 14, 15, 15.5, 16.1], [0, .4, .8, 1.2, 1.6, 2.2, 9]]; key = lambda z: [pd.cut(z.g, b[0], labels=False), pd.cut(z.Dcl, b[1], labels=False)]; j = pd.MultiIndex.from_arrays(key(s)); s["e"] = x.det.groupby(key(x)).mean().reindex(j).values * .57      # .57: share of detected dark ones that pass the rules
+    r = 12 / (30566 + 170442) / np.log10(30 / 4) * np.log10(9 / .5); print("field rate 0.95 to 1.2 Msun, scaled to 0.5 to 9 yr: %.1e per star" % r)
+    for n, k in (("all", s.mw > 0), ("a single star cannot make 0.95", s.mw < .95), ("turn-off 2 to 5 Msun and cannot", (s.mw < .95) & (s.mto > 2)), ("older than 1 Gyr", s.age > 1)): print(f"{n:34s} clusters {s[k].ID.nunique()} stars {k.sum()} effective {s.e[k].sum():.0f}: expected {r*s.e[k].sum():.2f}, 95 percent limit from a zero {3/s.e[k].sum():.1e}")
+    print("ordinary dead companions of 0.5 Msun or more, usable:", round((1 / 420 / np.log10(20 / 3) * np.log10(9 / .5) * s.e * O.reservoir(s.mto.values, s.M1.values) / O.reservoir(np.array([1.]), np.array([.95]))[0]).sum(), 1)); s[["source_id", "ID", "e", "mw", "mto", "age"]].to_parquet("data/clusters/oc/wdeff.parquet")
