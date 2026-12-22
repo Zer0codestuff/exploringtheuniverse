@@ -198,3 +198,40 @@ Goal: planets at the astrometric noise floor from raw Gaia DR4 epochs. Newest en
 - STATE: no job of mine running. Not done: posteriors for the four clean companions, spectra or archive search for double lines in the twins, periods above 1400 d around ultracool dwarfs.
 - Most valuable next step: one near-infrared high-resolution spectrum of 2MASS J0835+0548 or Gaia DR4 183740006593245568 near quadrature (twin: about 10 km/s split; planet: none).
 - 2026-12-22 later: coordinator review of the twin node received (5 corrections: J2314 disputed, twin model tuned, 9 of 11 in twin range, title). Task 0 of round 5 done: giants-around-smallest-stars rescoped, GJ 12531 caveat with rates. Now J2314+6939 vetting (src/j2314.py), then round 5.
+- COORDINATOR CORRECTIONS APPLIED to `gaia-brown-dwarf-planets-are-twins`: title "mostly too bright to be single"; six of seven (chance 4e-5), 9 + 2 of 13; conservative limits 1.13% (1 to 13 M_J) and 0.69% (3 to 13), 0.71% and 0.44% if J2314 is a pair; pair model described as scaled to the total, split tested for q^0 to q^15; p = 0.019 (0.003) against stars above 0.66 Msun. New j2314.py in the node. verify.py passes.
+- J2314+6939 VERDICT: undecided, probably a pair. Photometry in nine bands equals a median L5 (single), but the published NIR type is L8, for which it is 0.95 to 1.6 mag too bright (more than equal twins). L6.5 + L9 blends fit a little better (5.7 against 11.3), not decisive (33% of singles gain as much). No imaging or public spectrum found. 12.4 +- 2.2 M_J if dark.
+- ROUND 5 STARTED: tilts of outer companions of transiting planets and eclipsing binaries.
+
+### 2026-12-22 ROUND 5 novelty search
+- (a) tilt of cold giants outside transiting planets: ALREADY PUBLISHED. 2612.10883 (21 systems, epochs + RV: only hot singles tilted), 2612.07913 (13 super-Earth
+  systems, sigma 15 deg), 2609.01377 (19 systems, HGCA), 2612.15481 (occurrence, 290 K dwarfs). A repeat adds nothing. DROPPED unless hot Jupiters offer more hosts.
+- (b) tertiary stars: 2612.32025 (Dec 19; 1668 DR4 catalogue orbits of eclipsing binaries, 100 to 1600 d, edge-on excess +11.5 points, ZTF + TESS timing);
+  DPAC 2612.06171 (730 two-Keplerian solutions; Gaia-14 circumbinary ~20 M_J). 2611.22454 gives a method paper for the tilt distribution.
+- OPEN: substellar companions of eclipsing binaries from raw epochs, incl. tilted ones; tilt against companion mass; occurrence rate. ALL EFFORT GOES THERE.
+- Key vetting idea: eclipse timing (light-travel time) measures the true motion of the binary, astrometry the motion of the light. A dark companion must give both
+  the same size; a luminous tertiary that hides its photocentre motion cannot. Light travel 1 s = 0.002 au.
+- Data: bulk tables in data/planets/eb/ (src/ebbulk.py: VariEclipsingBinary 2.39 M, NssTwoBodyOrbit 5.90 M, MultipleOrbits); near.parquet = 1.55 M DR4 stars with
+  plx > 3.33, G < 15 (src/ebmatch.py); TESS EB (Prsa 2022) and VSX lists (src/ebext.py). src/ebsel.py merges them: 6693 eclipsing binaries within 300 pc, 6642 matched controls.
+- DR4 catalogue: 16280 astrometric orbits (P > 80 d) of Gaia eclipsing binaries, 71 with dark-companion mass < 80 M_J, 320 below 150 (src/dpaceb.py -> out/dpaceb.csv).
+- src/etv.py: eclipse timing per half sector from TESS (SPOC, TESS-SPOC, QLP; 2018 to 2026). First tests: Gaia 1569635556837246976 (P 233 d, "71 M_J" if dark) shows +-60 s
+  at 233 d, i.e. a companion of >= 0.24 Msun: luminous tertiary. The timing test separates impostors cleanly.
+- Pipeline: SMP=eb / SMP=ebc in ucdbase.py (total mass from colour and excess light), ebblind.py (inner orbit wobble in the null model when P_in > 0.8 d). Calibration trained on controls only.
+- 08:40 to 09:05: epochs of 13262 stars fetched (EBs + controls). TIMING WORKS: src/etvsum.py compares the TESS timing amplitude at the Gaia period with the dark-companion
+  prediction. Confirmed dark: Gaia 1651602052744098560 (P 1020 d, 81 M_J, i 127.8 deg, A 33.1 +- 2.1 s against 33.4 predicted, inner P 0.79 d); consistent: 165794950334184320
+  (100 M_J, i 99.7), 3163099931534214656 (125 M_J, i 105), 6073040192709709056 (105 M_J, i 88). Most others are luminous tertiaries (ratio 2 to 30).
+- 09:12 POPULATION SIGNAL (src/ebctl.py controls = 1.68 M non-eclipsing DR4 orbits, 10 matched per system on P, significance, size, parallax). 8239 DR4 outer orbits of
+  eclipsing binaries: the edge-on share (|i-90| < 15 deg) falls smoothly with the period ratio P_out/P_in: 0.77 (10 to 30), 0.82, 0.73, 0.58 (100 to 200), 0.44, 0.37, 0.33, 0.31, 0.29
+  (3200 to 1e4); controls 0.23 to 0.25 everywhere. At fixed ratio the share barely depends on P_in. Explains why 2612.32025 found that no single alignment model fits.
+  TO DO: inner-orbit aliases can fake edge-on outer orbits for long P_in (ratio < 10 is unstable, so those 34 are false): refit raw epochs with inner terms; timing check.
+- src/tiltmix.py deconvolves the tilt (unknown node, inner inclination spread, Gaia error, control-measured bias): share of tertiaries within 10 deg = 0.71 +- 0.08 (ratio 10 to 30),
+  0.69 +- 0.05 (30 to 100), 0.47 +- 0.04 (100 to 200), 0.35 +- 0.03 (200 to 400), 0.13 (400 to 3200), 0.00 +- 0.03 (> 3200). Tilts of 60 to 90 deg are depleted at every ratio.
+  src/tiltreg.py: aligned share depends on P_out (slope -3.3 per dex), P_in (+2.1), total mass (-5) and weakly on companion mass.
+- Prior claims to cite: Doos 2026 (Zenodo 25047082, abstract read through DataCite; Zenodo refuses this address): edge-on excess above 3 Msun companions, 64 systems; 2612.32025: pooled excess;
+  DPAC 2612.06171: ratio below 30 more aligned. None gives the trend with period ratio or a deconvolved tilt distribution of eclipsing triples.
+- 10:30 BLIND SEARCH of 6178 EBs done (out/eb_b.parquet; S > 22, S_acc > 15, visit null < 1e-3: 1049 orbits, 39 below 85 M_J if dark and P 60 to 2500 d, out/eb_low.csv). Note: `inc` is in degrees.
+  Best: **Gaia 4653000064764423040 = TIC 140659978** (G 11.3, 192 pc, genuine detached eccentric EB, P_in 9.4401 d, eclipses 33% and 20%, 42 TESS sectors): 15 M_J if dark, P 950 d, e 0.62,
+  i 90.1 deg, S 29.9 (15.7 and 15.2 in the two telescopes), no DR4 catalogue orbit. src/ecl.py times single eclipses (15 s each, spot noise up to 60 s): a stellar tertiary would give > 200 s.
+  5333509423470972416 (7.6 M_J, i 40): eclipse only 1.4% and changing depth: probably a blended EB, not the host's. 6242107594575190016 (7.4 M_J, i 140): "eclipses" of 0.3% (EPIC 204115932), nature unknown.
+- 11:30 **TIC 140659978: TIMING CONFIRMS IT INDEPENDENTLY.** Sinusoid scan of the primary-eclipse times, 50 to 4000 d, peaks at 980 d (Gaia 950). src/nbody.py + src/nbfit.py: three-body fit of
+  196 eclipse times, no astrometry used, 40 random starts: best chi2 252 (constant periods 597): m 17.4 M_J, P 1060 d, e 0.71, periastron BTJD 2772. Gaia alone: 15 M_J, 950 d, e 0.62.
+  Most of the signal is the companion pulling on the binary (15 M_J gives 96 s peak to peak), light travel is only 10 s. TO DO: convergence, spot noise null, astrometric posterior, joint fit, images.

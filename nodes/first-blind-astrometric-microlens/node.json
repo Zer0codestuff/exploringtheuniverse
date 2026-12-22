@@ -1,6 +1,8 @@
 {
-  "parent_ids": ["2a1283d1-0b15-488a-84bf-0670285be93c"],
+  "parent_ids": [
+    "2a1283d1-0b15-488a-84bf-0670285be93c"
+  ],
   "title": "A dark lens found blind from the motion of a background star in Gaia DR4, with a brightening of only 15 millimagnitudes",
-  "summary": "To our knowledge, every microlensing event so far was found because a star brightened or because the encounter was predicted. We searched raw Gaia DR4 positions for the shift itself. The first clear hit is star 6054502667204629760 (G = 15), displaced by up to 0.5 milliarcseconds along the scan around January 2017. A lens fitted to the positions alone gives the date, and for a given height the duration, of a small brightening; Gaia's light curve, not used in that fit, shows it. A brightening neighbour or a binary orbit fits clearly worse. The Einstein radius is 2.06 +/- 0.16 milliarcseconds and the mass 1.4 (+1.4, -0.6) solar masses. The raw images show no light from the lens, which leaves an ordinary star about a 1% chance: it is probably an isolated white dwarf, neutron star or black hole.",
+  "summary": "To our knowledge, every microlensing event so far was found because a star brightened or because the encounter was predicted. We searched raw Gaia DR4 positions for the shift itself. The first clear hit is star 6054502667204629760 (G = 15), displaced by up to 0.5 milliarcseconds along the scan around January 2017. A lens fitted to the positions alone gives the date, and for a given height the duration, of a small brightening; Gaia's light curve, not used in that fit, shows it; ground-based images only hint at it (1.5 to 3 sigma). A brightening neighbour or a binary orbit fits clearly worse. The Einstein radius is 2.06 +/- 0.16 milliarcseconds and the mass 1.4 (+1.4, -0.6) solar masses. The raw images show no light from the lens, which leaves an ordinary star about a 1% chance: it is probably an isolated white dwarf, neutron star or black hole.",
   "tag_ids": []
 }

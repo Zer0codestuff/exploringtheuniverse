@@ -20,8 +20,38 @@ We fitted a lens to the positions alone and compared the result with the light c
 
 - **What is forecast:** the date, and one duration for each height. With the height matched, that forecast explains the light curve: chi2 146 for 103 points, against 417 for constant brightness and 139 for a free fit.
 - **What is not:** the height. A wide pass with a large Einstein radius shifts the star almost exactly like a closer pass with a small one.
-- **Chance match:** of 81,850 other Gaia light curves of similar brightness, 1 matches the allowed forecasts better at best fit, and none does averaged over all of them. This only rules out coincidence. A physical link
-  between brightness and position, such as a blend, can pass it: one of our six control stars did. The next table covers those.
+- **Chance match:** of 81,850 other Gaia light curves of similar brightness, 1 matches the allowed forecasts better at best fit, and none does averaged over all of them. That rules out coincidence with an unrelated star.
+- **False passes: 1 of 6.** The same test on six control stars, with their light curves reflected so that no lens is possible, was passed by one. So the test is far weaker than "1 in 81,850" suggests when a star's motion and brightness are
+  both unusual. That control star (6053429131564561536) fades by about 20 mmag for 1.5 years, and an orbit fits its motion better than a lens. A smooth curve describes its brightness better than the forecast does (chi2 144 against 220 for 59
+  visits). Our star does the opposite: 190 for the smooth curve, 92 for the lens (58 visits), and a lens beats every orbit. The tests in the next section are therefore needed, not optional.
+
+## Ground-based images hint at the same brightening
+
+The Dark Energy Camera took three red images on 2017 January 20 and 21, a few days after the peak. We compared them with its images from 2014 and 2016, using constant neighbouring stars as the reference.
+
+| Measurement | Star in January 2017 | Forecast | Scatter of other stars treated the same way (68%) | Other stars as bright or brighter |
+|---|---|---|---|---|
+| Aperture 4 arcsec | +11.3 mmag | +15.2 | 4.3 | 3 of 80 |
+| Aperture 8 arcsec | +14.6 | +13.9 | 4.9 | 2 of 65 |
+| Fitted star profile | +12.2 | +15.8 | 6.0 | 2 of 55 |
+| Mean of the three | **+12.7** | +15.0 | 3.7 | **0 of 39** |
+
+- The cuts were chosen on the other stars alone, before looking at this one. The three rows use the same images, so they are not independent.
+- **The neighbour is not the source.** The profile fits separate it: it changed by +27 +/- 22 mmag, while it would need about +80 to cause the signal.
+- One 2016 image was left out: its aperture values put the star 48 mmag too faint, but its profile fit is normal. We made that choice after seeing the value; keeping the image would make the brightening larger.
+
+We found three more data sets inside the event window. None is sharp enough alone, and two lean the other way. In units of the forecast (1 = brightening as forecast, 0 = none):
+
+| Data | Amplitude |
+|---|---|
+| Dark Energy Camera, red, January 2017 (above) | 0.85 +/- 0.25 |
+| Dark Energy Camera, blue, April 2017 | 0.5 +/- 0.9 |
+| SkyMapper, one night, 2017 March 11 | -0.4 +/- 0.95 |
+| ASAS-SN, 834 images, 201 of them near the peak | -1.25 +/- 1.2 |
+| **All together** | **0.67 +/- 0.23** |
+
+The four agree with each other (chi2 4.6 for 3 degrees of freedom). If the red error is set by the full spread of the other stars, outliers included, the total becomes 0.50 +/- 0.34. So the ground-based data favour the brightening at
+1.5 to 3 sigma. They do not confirm it. ASAS-SN is weak because only 39% of the light in its large pixels comes from this star.
 
 ## What we tried in order to break it
 
@@ -81,8 +111,8 @@ costs 12.5 in chi2 for three constraints, so it is possible but not favoured by 
 ## What could still kill it
 
 - **The star varies a little.** It faded by 5 to 9 mmag in mid 2019. A 15 mmag brightening of its own is possible, but it would have to coincide with the shift.
-- **No independent light curve exists for early 2017.** VISTA (VVV/VVVX) has 254 images but none during the event; NEOWISE is good to 20 to 60 mmag per visit; TESS observed in 2019; the ASAS-SN server did not answer. OGLE monitors
-  this part of the plane, and its photometry could settle the matter.
+- **There is no decisive independent light curve.** The ground-based data favour the brightening at only 1.5 to 3 sigma, mostly from two nights. VISTA (VVV/VVVX) has 254 images but none during the event; NEOWISE is good to 20 to 60 mmag
+  per visit; TESS observed in 2019. OGLE monitors this part of the plane, and its photometry could settle the matter.
 - Colour is no help: the G = 17 neighbour contaminates Gaia's colours. The ratio to the G brightening is 1.2 +/- 0.3 in blue and 0.7 +/- 0.7 in red.
 - The event comes from the first 9% of the search files. The false-alarm test will be repeated on the full sky.
 
@@ -92,5 +122,5 @@ The lens should be 190 mas (162 to 223) from the star in early 2027, at position
 about 7 to 10 magnitudes fainter than the star, a task for a 30 to 40 m telescope. Existing survey images cannot help: the two were less than 150 mas apart when they were taken, well inside the blur of ground-based images. The next Gaia
 release doubles the time span and should reach roughly ten times fainter lens light by the same method.
 
-`verify.py` repeats the fits, the forecast, the light test and the mass from the tables in `data/` (7 minutes). The chance-match count, the reflected-star test, the object-type table and the companion test come from the search code; the
-best 1,000 chance matches are listed in `data/`. Data: ESA Gaia DR4; VISTA VIRAC2; NEOWISE; TESS (TGLC).
+`verify.py` repeats the fits, the forecast, the light test, the mass and the Dark Energy Camera check from the tables in `data/` (8 minutes; `verify_decam.py` alone takes 20 seconds). The chance-match count, the reflected-star tests, the SkyMapper, ASAS-SN and April 2017 numbers, the object-type table and the companion test come from the search code; the
+best 1,000 chance matches are listed in `data/`. Data: ESA Gaia DR4; NOIRLab Source Catalog DR2; DECaPS1; SkyMapper DR4; ASAS-SN Sky Patrol V3 ([Shappee et al. 2014](https://doi.org/10.1088/0004-637X/788/1/48), [Kochanek et al. 2017](https://doi.org/10.1088/1538-3873/aa80d9)); VISTA VIRAC2; NEOWISE; TESS (TGLC).

@@ -3,7 +3,7 @@ its likelihood in the raw-window variance data is compared with a dark lens. Evi
 import sys, numpy as np, pandas as pd
 sid, G, AG = int(sys.argv[1]), float(sys.argv[2]), float(sys.argv[3]); V = pd.read_parquet(f"data/lensing/win/V_{sid}.parquet"); d = pd.read_parquet(f"data/ogle/nest/A{sid}_1.parquet").sample(4000, random_state=1); x = V[V.sid == sid]; S, C = np.sin(x.th.values), np.cos(x.th.values); y = x.y.values; t = x.t.values
 MM = np.array([.102, .162, .23, .37, .44, .50, .57, .70, .88, 1.0, 1.33, 1.61, 1.88]); MG = np.array([14.26, 12.45, 11.21, 10.05, 9.29, 8.82, 8.16, 6.83, 5.55, 4.64, 3.26, 2.51, 1.98]); REC = .84
-plxS = .57; plxL = d.pirel.values + plxS; ph = np.arctan2(d.pE.values, d.pN.values); mu = -np.c_[np.sin(ph), np.cos(ph)] * d.mu.values[:, None]
+plxS = float(sys.argv[5]) if len(sys.argv) > 5 else .57; plxL = d.pirel.values + plxS; ph = np.arctan2(d.pE.values, d.pN.values); mu = -np.c_[np.sin(ph), np.cos(ph)] * d.mu.values[:, None]
 N = np.c_[np.ones(len(y)), np.sin(2 * x.th), np.cos(2 * x.th)]; Q = np.linalg.qr(N)[0]; pr = lambda z: z - Q @ (Q.T @ z); r0 = pr(y); s = 1.4826 * np.median(np.abs(r0)); k = np.abs(r0) < 4 * s; Q = np.linalg.qr(N[k])[0]; r0 = pr(y[k]); s = r0.std(ddof=3); infl = float(sys.argv[4]) if len(sys.argv) > 4 else 1.; s *= infl
 def lnr(f): D = ((t[k] - d.t0.values[:, None]) * (mu[:, :1] * S[k] + mu[:, 1:] * C[k])) ** 2 * (f * (1 - f) * REC)[:, None]; D = D - (D @ Q) @ Q.T; return (D @ r0 - .5 * (D * D).sum(1)) / s ** 2
 print(sid, "visits", k.sum(), "sigma q %.1f mas^2" % s, "| posterior M %.2f (%.2f to %.2f), 1%% lower %.2f" % tuple(d.M.quantile([.5, .16, .84, .01])))

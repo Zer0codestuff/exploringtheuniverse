@@ -50,26 +50,39 @@ def ens(fn, x0, sc, nw=40, ns=2500, seed=1):
     return np.vstack(O)
 
 
+def rvstarts(t, s, c, W, Q, r, tv, v, ev, n=5):
+    """(P, e, phase) cells ranked by astrometric plus velocity chi2, each with its own linear solve"""
+    PP = np.geomspace(3, 120, 34); EE = np.array([0, .15, .3, .45, .6, .75, .87]); FF = np.arange(30) / 30 * 2 * np.pi; o, _ = B.grid(PP, EE, FF, t, s, c, W, Q, r); w = 1 / np.hypot(ev, .3); z = np.empty_like(o)
+    for i, P in enumerate(PP):
+        for j, e in enumerate(EE):
+            for k, f in enumerate(FF): E = np.array([ecc_anom(2 * np.pi * x / P + f, e) for x in tv]); d = 1 - e * np.cos(E); X = np.c_[np.ones(len(tv)), -np.sin(E) / d, np.cos(E) / d] * w[:, None]; y = v * w; q = np.linalg.lstsq(X, y, rcond=None)[0]; z[i, j, k] = ((y - X @ q) ** 2).sum()
+    T = o / max(1, o.min() / max(len(t) - 12, 5)) + z; R = []
+    for i in np.argsort(T.reshape(len(PP), -1).min(1))[:n]: j, k = np.unravel_index(T[i].argmin(), T[i].shape); R.append((PP[i], EE[j], FF[k]))
+    return R
+
+
 NOH = np.empty((0, 5))
 
 
-def fit(sid, plx, M1, rv, seed=1, ns=2500, nstart=6, H_=NOH, extra=()):
+def fit(sid, plx, M1, rv, seed=1, ns=2500, nstart=6, H_=NOH, extra=(), dk=False):
     b = C.load(sid); t, s, c, w, sg = b.t.values, np.sin(b.th.values), np.cos(b.th.values), b.w.values, b.s.values; X = F_.design(b, 1); tv, v, ev = (np.asarray(x, float) for x in rv)
     W = 1 / np.hypot(sg, .02); Q = np.ascontiguousarray(np.linalg.qr(X * W[:, None])[0]); r = w * W; r = r - Q @ (Q.T @ r); o, _ = B.grid(B.PG, B.EG, B.FG, t, s, c, W, Q, r); a = (t, s, c, w, sg, X, tv, v, ev, H_); red = o.min() / max(len(t) - 12, 5); jj = np.log(max(.012, np.median(np.hypot(sg, .02)) * np.sqrt(max(red - 1, .05)))); S = []
     from scipy.optimize import minimize
-    for i in np.argsort(o.reshape(len(B.PG), -1).min(1))[:nstart]:
-        j, k = np.unravel_index(o[i].argmin(), o[i].shape); p = B.shape(B.PG[i], B.EG[j], B.FG[k], t, s, c, W, Q, r)[1]; E_ = np.array([ecc_anom(2 * np.pi * x / B.PG[i] + B.FG[k], B.EG[j]) for x in t]); x_, y_ = np.cos(E_) - B.EG[j], np.sqrt(1 - B.EG[j] ** 2) * np.sin(E_); px = np.linalg.lstsq(X * W[:, None], (w - c * (p[0] * x_ + p[2] * y_) - s * (p[1] * x_ + p[3] * y_)) * W, rcond=None)[0][2]; px = max(px, .1); aa, inc, om, Om = F_.campbell(*p); ci = np.cos(inc if inc < 7 else np.radians(inc)); om, Om = (om, Om) if max(abs(om), abs(Om)) < 7 else (np.radians(om), np.radians(Om))
+    CL = [(B.PG[i], *(lambda u: (B.EG[u[0]], B.FG[u[1]]))(np.unravel_index(o[i].argmin(), o[i].shape))) for i in np.argsort(o.reshape(len(B.PG), -1).min(1))[:nstart]]
+    if len(tv) > 6 and nstart > 6: CL += rvstarts(t, s, c, W, Q, r, tv, v, ev)
+    for P_, e_, F_0 in CL:
+        p = B.shape(P_, e_, F_0, t, s, c, W, Q, r)[1]; E_ = np.array([ecc_anom(2 * np.pi * x / P_ + F_0, e_) for x in t]); x_, y_ = np.cos(E_) - e_, np.sqrt(1 - e_ ** 2) * np.sin(E_); px = np.linalg.lstsq(X * W[:, None], (w - c * (p[0] * x_ + p[2] * y_) - s * (p[1] * x_ + p[3] * y_)) * W, rcond=None)[0][2]; px = max(px, .1); aa, inc, om, Om = F_.campbell(*p); ci = np.cos(inc if inc < 7 else np.radians(inc)); om, Om = (om, Om) if max(abs(om), abs(Om)) < 7 else (np.radians(om), np.radians(Om))
         for fl in (0, np.pi):
-            for f0 in (.95, .5): S.append(np.array([np.log(B.PG[i]), B.EG[j] + .02, B.FG[k], aa, np.clip(ci, -.98, .98), om + fl, Om + fl, np.median(v), f0, np.log(.3), jj, px]))
+            for f0 in (.95, .5): S.append(np.array([np.log(P_), e_ + .02, F_0, aa, np.clip(ci, -.98, .98), om + fl, Om + fl, np.median(v), f0, np.log(.3), jj, px]))
     S += [np.asarray(x, float) for x in extra]; sc = np.array([.1, .05, .15, 0, .05, .15, .15,   .5, .1, .3, .3, .1]); R = {}
     for dark in (True, False):
-        best = None; q_ = sorted(S, key=lambda q: -lnl(q, *a, dark))[:4]
+        best = None; q_ = sorted(S, key=lambda q: -lnl(q, *a, dark))[:4 if nstart <= 6 else 12]
         for q in q_:
             x = q.copy(); st = sc.copy(); st[3] = .05 * q[3]
             for rep in range(4): g = minimize(lambda y: -lnl(y, *a, dark), x, method="Nelder-Mead", options=dict(maxiter=4000, xatol=1e-5, fatol=1e-3, adaptive=True, initial_simplex=np.vstack([x] + [x + st * np.eye(12)[m] * (-1) ** (rep + (m == 8)) for m in range(12)]))); x = g.x
             if best is None or g.fun < best[0]: best = (g.fun, x)
         R[dark] = best
-    q = R[False][1]; st = sc.copy(); st[3] = .05 * q[3]; st = st * .3; H = ens(lambda y: lnp(y, a, False, M1), q, st, seed=seed, ns=ns); P = np.exp(H[:, 0]); f = H[:, 8]; plx = H[:, 11]; Ad = H[:, 3] / plx / P ** (2 / 3); A1 = Ad / f; o = dict(source_id=sid, n=len(t), nrv=len(tv), dlnl_dark=R[False][0] - R[True][0], lnL=-R[False][0], P0=np.exp(q[0]), e0=q[1], f0=q[8])
+    q = R[dk][1]; st = sc.copy(); st[3] = .05 * q[3]; st = st * .3; H = ens(lambda y: lnp(y, a, dk, M1), q, st, seed=seed, ns=ns); P = np.exp(H[:, 0]); f = np.ones(len(H)) if dk else H[:, 8]; plx = H[:, 11]; Ad = H[:, 3] / plx / P ** (2 / 3); A1 = Ad / f; o = dict(source_id=sid, n=len(t), nrv=len(tv), dlnl_dark=R[False][0] - R[True][0], lnL=-R[False][0], P0=np.exp(q[0]), e0=q[1], f0=q[8])
     for nm, z in (("P", P), ("e", H[:, 1]), ("f", f), ("A", Ad), ("A1", A1), ("K", VK * 2 * np.pi / P * H[:, 3] / plx / f * np.sqrt(1 - H[:, 4] ** 2) / np.sqrt(1 - H[:, 1] ** 2)), ("plx", plx), ("inc", np.degrees(np.arccos(H[:, 4]))), ("rvj", np.exp(H[:, 9]))): o[nm + "_lo"], o[nm], o[nm + "_hi"] = np.percentile(z, [2.5, 50, 97.5])
     m = np.array([m2dark(x, M1) for x in A1[::max(1, len(A1) // 400)]]); o["m2_lo"], o["m2"], o["m2_hi"] = np.percentile(m, [2.5, 50, 97.5]); m = np.array([m2dark(x, M1) for x in Ad[::max(1, len(Ad) // 400)]]); o["m2d_lo"], o["m2d"] = np.percentile(m, [2.5, 50]); return o, H
 

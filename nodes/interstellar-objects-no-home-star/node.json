@@ -1,0 +1,6 @@
+{
+  "parent_ids": ["2a1283d1-0b15-488a-84bf-0670285be93c"],
+  "title": "Gaia DR4 finds no home star for the interstellar objects 1I, 2I and 3I",
+  "summary": "The past paths of 1I/'Oumuamua, 2I/Borisov and 3I/ATLAS were compared with 34.9 million Gaia DR4 stars with velocities over the last 15 million years. Each object passed within 1 pc of 23 to 35 stars, which is the number expected by chance: 30 control paths per object, with the same velocity but shifted 4 to 9 pc sideways, give 29 to 31. The slowest passes (9, 19 and 19 km/s) are also no slower than on the control paths. A star that ejected the object should show a close and slow pass, and none does. Only about 10 to 20% of the stars along the paths have a measured velocity, so a home star may still be hidden among the faint ones.",
+  "tag_ids": ["14f8c06f-90df-439e-901d-0a34393a8b2f"]
+}

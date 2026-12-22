@@ -88,6 +88,6 @@ We found no high-resolution imaging and no public copy of its spectrum. A pair w
 
 ## Reproduce
 
-`python verify.py` recomputes the brightness test, the pair model and all rates from `data/`, then refits the 29 orbits with separate code. `--raw` compares one host with the Gaia archive.
+`python verify.py` recomputes the brightness test, the pair model and all rates from `data/`, then refits the 29 orbits with separate code. `--raw` compares one host with the Gaia archive. `python j2314.py` repeats the photometric test of 2MASS J2314+6939.
 
 [1] Gaia Collaboration 2026, arXiv:2612.15775. [2] Fontanive et al. 2018, arXiv:1806.08737. [3] Laithwaite & Warren 2020, arXiv:2006.11092, who used overluminosity to count ultracool pairs. [4] Sahlmann et al. 2026, arXiv:2610.09965. [5] Sahlmann et al. 2015, arXiv:1505.07972.

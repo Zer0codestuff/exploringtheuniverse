@@ -81,3 +81,5 @@ if __name__ == "__main__":
     def lr(f_): Z = P(D2 * (f_ * (1 - f_) * .84)[:, None]); return np.exp((Z @ r0 - .5 * (Z * Z).sum(1)) / sg ** 2)
     ff = np.linspace(0, .06, 301); p_ = np.array([lr(np.full(6000, v)).mean() for v in ff]); lim = ff[np.searchsorted(np.cumsum(p_) / p_.sum(), .95)]; print(f"  over the whole posterior: flux fraction < {lim:.4f} (95%), so the lens is fainter than G = {14.98 - 2.5 * np.log10(lim):.1f}")
     gl = np.interp(np.log(M), np.log(MM), MG) + .57 - 5 * np.log10(pl / 100); f_ = 10 ** (-.4 * (gl - 14.98)); f_ = np.minimum(f_ / (1 + f_), .5); print(f"  evidence for a main-sequence lens relative to a dark one of the same mass: {lr(f_).mean():.1e}")
+
+    import runpy; runpy.run_path(os.path.join(os.path.dirname(os.path.abspath(__file__)), "verify_decam.py"), run_name="__main__")

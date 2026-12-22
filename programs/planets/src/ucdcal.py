@@ -1,7 +1,7 @@
 """Ultracool telescope/colour calibration in 5 folds -> out/calib_ucd.npz, with held-out test"""
 from ucdbase import *
 def go(f):
-    t = pd.read_parquet(TR); g = cat(); S = load_stars(t, g, 1, 6, 4 if SMP == 'fgk' else 12, 21.5, nmin=25, maxjit=.15 if SMP == 'fgk' else 5.); S = [s for s in S if fold(s['sid']) != f][:1400]; c, H, tot = solve_calib(S, KU, order=2, floor=FL, lam=(.15, .06), verbose=False, iters=5); print(f, len(S), 'scatter/noise', np.median(tot).round(3), flush=True); return f, c
+    t = pd.read_parquet(TR); g = cat(); S = load_stars(t, g, 1, 6, 4 if SMP != 'ucd' else 12, 21.5, nmin=25, maxjit=.15 if SMP != 'ucd' else 5.); S = [s for s in S if fold(s['sid']) != f][:1400]; c, H, tot = solve_calib(S, KU, order=2, floor=FL, lam=(.15, .06), verbose=False, iters=5); print(f, len(S), 'scatter/noise', np.median(tot).round(3), flush=True); return f, c
 def test(a):
     s, b, r = a; o = [s, r.G]
     for cal in (False, True):
