@@ -1,74 +1,92 @@
-# Globular clusters lack about six of every seven wide binaries
+# Star pairs that nothing disturbs are missing from globular clusters too
 
-Stars often come in pairs. In a globular cluster, passing stars can tear apart a loose pair, so clusters are expected to lose their widest binaries. Velocity surveys of single clusters
-have long found few binaries ([M22, 1996](https://arxiv.org/abs/astro-ph/9605013); [ten clusters, 2015](https://arxiv.org/abs/1509.05014); [close binaries with Gaia, 2025](https://arxiv.org/abs/2507.00131)).
-What was missing was one measurement for many clusters and a matched field sample, at separations of about 0.6 to 10 AU, where theory says some pairs should survive and others not.
+Stars often come in pairs. In a globular cluster, passing stars can tear apart a loose pair, but a tight pair in the quiet outer parts should survive for longer than the age of the Universe.
 
-**Result: giants in globular clusters have 6.9 times fewer wide binaries than halo field giants (95% interval 5.3 to 9.1).**
+**Result: those safe pairs are missing.** Of the pairs that are tightly bound everywhere in their cluster and meet fewer than 0.3 stars closely in 12 billion years, 24 are found where 91 are expected from giants of the Galactic halo.
 
-**The surprise: the pairs that should survive are missing too.** Tightly bound pairs in quiet outer regions are as rare as loose ones.
+**All pairs together:** giants in globular clusters have 6.1 times fewer companions with periods of 0.4 to 30 years than halo giants (95% interval 4.7 to 8.1).
 
-![Rates in clusters and field, rates against how tightly the pair is bound, and two orbits checked with velocities](figure1.png)
+![Companion rates against period, by origin of the star, against the number of close encounters, and one orbit checked with velocities](figure1.png)
+
+## What was known and what is new
+
+Velocity surveys already showed that cluster giants have few companions: about 2.2% against about 16% for metal-poor field giants ([M22, 1996](https://arxiv.org/abs/astro-ph/9605013); [ten clusters, 2015](https://arxiv.org/abs/1509.05014)).
+They also found fewer in the second generation of cluster stars. The size of the shortage is therefore not new.
+
+New here: one method for cluster and field stars, 51 clusters at once, orbits instead of velocity scatter, and the test that places near other stars do not matter.
 
 ## Measured
 
-One code was run on the raw Gaia DR4 epochs of both samples. The field giants are halo stars (sideways speed above 200 km/s) from the same sky files, matched in G magnitude and distance (2.2 to 9 kpc).
+One code was run on the raw Gaia DR4 epochs of all samples. The main comparison sample is giants that orbit the Galaxy backwards, so that no disc star is among them.
 
-| | Clusters | Halo field |
+| | Cluster giants | Halo giants, backward orbits | Fast field giants, matched in brightness and distance |
+|---|---|---|---|
+| Stars searched | 9,972 | 10,641 | 10,902 |
+| Pairs found | 62 | 530 | 583 |
+| False detections expected | 1.7 | 10.3 | 13.0 |
+| Rate per star per decade of period, corrected for missed pairs | **1.33 +/- 0.17%** | **8.14 +/- 0.36%** | 9.17 +/- 0.39% |
+| Field over clusters | | **6.1 (4.7-8.1)** | 6.9 (5.3-9.1) |
+
+The rate is for companions of 0.1 to 0.8 solar masses. One third of the third sample turned out to be thick-disc stars, so it is now the second line. The backward sample contains 7,907 stars that were searched only after the first result was written down. They alone give 6.1.
+
+**The shortage does not depend on the period.** The ratio is 7.3 (4.3-13), 5.4 (3.5-8.5) and 5.5 (3.7-8.4) for fitted periods below 2.2, 2.2 to 4.5 and above 4.5 years.
+
+**Velocities give the same answer.** A separate search of 3 million DR4 epoch velocities finds 6 cluster orbits with periods of 146 to 2,000 days where 32 are expected. The official DR4 orbit tables, reweighted to the same stars, give a ratio of 7.0 both for
+astrometric orbits (23 cluster giants, 264 field giants) and for spectroscopic orbits above 146 days (6 and 55).
+
+**The two generations differ.** Cluster stars come in two chemical generations. Where spectra tell them apart, the first has 2.9 +/- 0.7% per decade and the second 0.55 +/- 0.27% (17 and 4 pairs). Ultraviolet colours of 5,012 stars, mostly others, point the same way (ratio 2.9, 1.2 to 7.4).
+Even the first generation has about three times fewer pairs than the halo.
+
+**Stars believed to have escaped from clusters are different.** Some field giants are rich in nitrogen like second-generation cluster stars. Of 250 such stars ([APOGEE](https://arxiv.org/abs/2112.02026) abundances), 22 have a companion, where the cluster rate predicts 3 and the second-generation rate 1.
+Their rate is 9.2 +/- 2.0%, equal to the 8.0 +/- 0.7% of 1,681 nitrogen-normal giants from the same survey. A [velocity study (2026)](https://arxiv.org/abs/2608.03288) had already found equal shares of closer pairs.
+
+**No part of the halo lacks pairs.** Stars from the Gaia-Sausage-Enceladus merger, the inner halo, fast backward orbits and the most metal-poor giants all have 7.9 to 9.2%.
+
+**Pairs that should be safe.** Each cluster was modelled with its published mass, size and central density. The models reproduce the measured central speeds within about 10%. For each star the density was averaged over the orbits it can have, not taken where it is now.
+
+| Pairs counted | Found | Expected at the halo rate |
 |---|---|---|
-| Giants searched | 9,972 in 51 clusters | 10,902 |
-| Binaries found | 62 | 583 |
-| False detections expected (sign flips) | 1.7 | 13.0 |
-| Rate per star per decade of period, corrected for missed ones | **1.33 +/- 0.17%** | **9.17 +/- 0.39%** |
+| At least 10 times harder than the break-up limit, fewer than 0.1 close encounters | 10 | 41 |
+| At least 3 times harder even at the cluster centre, fewer than 0.3 close encounters | 24 | 91 |
+| The same, if all stars had mixed completely through the cluster | 23 | 53 |
 
-The rate is for companions of 0.1 to 0.8 solar masses and periods of 0.4 to 30 years. The efficiency comes from 79,272 artificial orbits added to the real data of the same stars.
-
-| Split | Field / clusters (95% interval) |
-|---|---|
-| Fitted period below 2.2 yr / 2.2 to 4.5 yr / above 4.5 yr | 7.5 (4.4-13.7) / 6.2 (4.1-9.8) / 6.6 (4.5-10.0) |
-| Inside 1 / 1 to 2 / 2 to 3 / beyond 3 half-light radii | 4.2 (2.6-7.3) / 12.3 (6.8-24.8) / 7.0 (4.3-12.4) / 5.9 (3.7-10.1) |
-| Clusters with central speeds below 5 / 5 to 9 / above 9 km/s | 3.3 (2.2-4.9) / 19 (9-47) / 7.5 (5.1-11.3) |
-
-**Clusters differ.** M71 (NGC 6838) has 10 binaries where the cluster average predicts 2.0 (chance 2.6e-3 after allowing for 51 clusters). Its rate, 6.8 +/- 2.1%, is compatible with the field.
-47 Tuc has 1.1 +/- 0.3%, omega Centauri 1.5 +/- 0.4%, NGC 6397 0.2 +/- 0.2%.
-
-**The binaries are real.** An orbit seen on the sky predicts how the velocity of the star must change, with no free amplitude because the distance is known. DR4 epoch velocities can test 26 cluster binaries
-to 0.3 or better (22 of the 62, and 4 found by the same search in clusters outside the matched distance range). 25 match (observed over predicted amplitude between 0.66 and 1.36, mean 0.95 +/- 0.03). One in omega Centauri does not and is probably one of the 1.7 false detections. With shuffled velocities only 9% would match.
-
-The same test on 44 field binaries gives 38 matches. All 21 orbits that are clearly tilted (cos i below 0.5) match. The failures are orbits seen closer to face-on, where the velocity change is small and its prediction uncertain.
-If all six were false detections, the ratio would drop from 6.9 to 6.2.
+A close encounter is a star passing within twice the size of the orbit, counted over 12 billion years.
 
 ## Inferred
 
-- **Encounters at the present place of these stars did not remove them.** For each star the number of close encounters (inside twice the orbit size) in 12 billion years at its present place was estimated. Among pairs bound at least ten times more
-  tightly than passing stars can break on average, with fewer than 0.1 such encounters, 13 are found and 76 expected at the field rate.
-- **So the shortage is old.** Either cluster stars were born with fewer companions, or most pairs were destroyed or tightened out of the period range when the clusters were young and much denser. These data do not
-  separate the two. They do rule out that the present size and density of the clusters explain the shortage, unless most of these outer stars pass through the core often.
-- **Most halo field giants did not come from clusters like today's**, or they would share the shortage. Smaller clusters like M71, now dissolved, remain possible.
+- **The clusters as they are today did not remove these pairs.** This holds for average orbits and even for complete mixing.
+- **Uniform destruction in a denser past does not fit either.** Three-body simulations show that encounters always remove wide pairs before tight ones. A past dense enough to remove 5 of 6 pairs would leave a ratio of about 3 below 2.2 years and 10 to 40 above 4.5 years. The measured ratio is flat.
+- **Two pictures remain.** Cluster stars were born with few companions at all separations, or about five of six stars passed through a phase so dense that nearly every pair was removed, while the rest never did. The second needs density times duration above
+  about 5e14 stars per cubic parsec times years, for example a million stars per cubic parsec for 500 million years. The clusters as they are today reach less than a hundredth of that over 12 billion years and would keep 91 to 100% of the pairs.
+- **What the second picture says about birth.** With a simple rule for how clusters expand, a cluster born with a million solar masses must have had half of its mass inside about 0.9 parsecs, and one with 300,000 inside about 0.3. That is a surface density of 300,000 to 800,000 solar masses per square parsec,
+  several times the roughly 100,000 reported for the young clusters that JWST sees in the early Universe ([Cosmic Gems, 2024](https://arxiv.org/abs/2401.03224)). This is an estimate for one of two pictures, not a measured birth density.
+
+- **Nitrogen-rich field giants did not come from clusters like those that survive, after their pairs were lost.** Three explanations remain: most never lived in a cluster; they left before the pairs were destroyed; or a minority got its nitrogen from a dying companion, so that nearly all of that minority are pairs and hide escaped single stars.
+  The orbit sizes hint at the last case but do not show it.
+- **Few halo stars can be former cluster stars that lost their pairs there.** If all stars started with the rate of thick-disc giants (10.5%), at most 37% of the backward halo (95% limit) can be such stars. The limit depends on that assumption.
 
 ## Attempts to break it
 
-- **Efficiency in crowded fields.** Artificial orbits went into the real cluster data, including all transits disturbed by neighbours. The ratio is 9.5 for bright, 7.3 for middle and 4.7 for faint stars; the 95% intervals overlap.
-- **Blends.** Gaia's own flag misses neighbours that line up with the scan direction. All transits with a catalogued neighbour inside the window were removed, and scan-angle patterns were fitted away in every test.
-- **Thresholds and membership.** Looser and tighter limits, velocity-confirmed members only, no membership refinement, orbits below 4 years only, only the cleanest stars, field stars split by speed, and leaving out omega Centauri, 47 Tuc or M71: the ratio stays between 6.1 and 9.7.
-- **Binaries lost in the selection.** The parallax cut removes 74 of 8,559 stars that are members by motion and velocity, mostly clear foreground stars.
-- **A check without astrometry.** The scatter of DR4 velocities, sensitive mostly to periods below about a year, shows 2.2 to 4.7 times fewer variable stars in clusters where velocities are precise. Where they are imprecise the test has no power (ratio 1).
-- **Companion masses.** With white dwarfs only, light, heavy or mixed companions the ratio is 6.8 to 7.2. The orbit sizes for a given period, which measure the companion mass, are alike in both samples (same median, KS p = 0.53).
-- **Known orbits.** 21 of the 62 cluster binaries are in the official DR4 table of orbits. For the 16 with periods below 4 years the periods agree within 8%.
+- **Stars scattered into the field sample by their own orbits.** Artificial orbits were put into 17,000 field giants inside and outside the sample and the whole selection was repeated. As many enter as leave: the correction is 1.002 +/- 0.025. For clusters 99.4% stay members.
+- **Metallicity.** At equal metallicity 373 pairs are expected in clusters and 60 found (ratio 6.2). The field rate does not change with metallicity.
+- **Size of the giants.** Below the horizontal branch, where giants have only 4 to 8 solar radii, the ratio is 5.2 (2.8-10.6).
+- **Speed.** The field rate is 9.4, 9.4, 9.0 and 7.8% for sideways speeds of 200-250, 250-300, 300-400 and above 400 km/s.
+- **Missed pairs.** Official DR4 orbits used as artificial signals, with new code, change the ratio of the search efficiencies by 2%.
+- **False orbits.** An orbit seen on the sky predicts how the velocity must change. Of 26 cluster pairs that DR4 velocities can test, 25 follow the prediction.
+- **Crowding.** All transits with a catalogued neighbour inside the window were removed. Artificial orbits went into the real cluster data.
 
 ## What could still kill it
 
-- The encounter estimate uses the projected radius and a simple density profile. Stars on elongated orbits have visited denser regions.
-- "Halo field" is a mixture selected by speed. If its giants were far more binary-rich than the population in which clusters formed, the comparison would overstate the loss.
-- The absolute rates depend on the assumed companion masses (field 6 to 30% per decade for only heavy or only light companions). The ratio does not, as long as both samples share the same mix. Hiding the effect would need
-  heavy companions in the field and light ones in clusters, which the signal sizes do not show (below).
+- The encounter numbers rest on today's cluster models. Clusters that lost most of their mass were denser once. That is the second picture above, not an error, but it cannot be excluded.
+- Periods below 146 days are undecided: no safe cluster orbit is found where 2.7 are expected. If tight pairs turned out to be normal, destruction would be favoured again.
+- The absolute rates depend on the assumed companion masses and orbit shapes (by 20% or more). The ratio does not, as long as both samples share them.
+- Clusters differ. M71 (NGC 6838) has 10 pairs where the average predicts 2 and is compatible with the field.
 
 ## Tried and not claimed
 
-The first idea was that the rate falls with the speed of the stars in a cluster. It does not (change of -0.38 +/- 0.50 in ln rate per factor of ten in speed, over all distances). A fall with central density looks like 4 sigma, but with nine cluster properties
-tested the chance is 9%, so it is not claimed.
+Trends with the speed or density of today's clusters are not significant once nine tested properties are counted.
 
 ## Files
 
-`stars.csv.gz` (every star searched), `binaries.csv` (all 645), `injections_recovered.csv.gz`, `neighbours.csv.gz`, `lib/` (code). `verify.py --quick` recomputes the rates from the tables. `verify.py` also fetches the raw epochs of all 645 binaries
-and 300 other stars again and repeats the search (last run: 645 of 645 confirmed, 0 of 300 others). `verify.py --full` repeats it for every star.
+`stars.csv.gz` (every star searched), `binaries.csv` (all 1,041), `injections_recovered.csv.gz`, `velocity_orbits.csv`, `velocity_rates.csv`, `velocity_test.csv`, `nitrogen_rich.csv`, `neighbours.csv.gz`, `lib/` (code). `verify.py --quick` recomputes all rates from the tables.
+`verify.py` also fetches the raw epochs of all 1,041 pairs and 300 other stars and repeats the search.

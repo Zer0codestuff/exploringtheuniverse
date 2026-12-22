@@ -114,7 +114,8 @@ costs 12.5 in chi2 for three constraints, so it is possible but not favoured by 
 - **There is no decisive independent light curve.** The ground-based data favour the brightening at only 1.5 to 3 sigma, mostly from two nights. VISTA (VVV/VVVX) has 254 images but none during the event; NEOWISE is good to 20 to 60 mmag
   per visit; TESS observed in 2019. OGLE monitors this part of the plane, and its photometry could settle the matter.
 - Colour is no help: the G = 17 neighbour contaminates Gaia's colours. The ratio to the G brightening is 1.2 +/- 0.3 in blue and 0.7 +/- 0.7 in red.
-- The event comes from the first 9% of the search files. The false-alarm test will be repeated on the full sky.
+- The event comes from the first 9% of the search files. On the full sky, the same filter passes 16 real stars, 6 of them known events, and 2 upside-down light curves. Of 33 upside-down stars given the forecast test, one passes, and an orbit
+  fits that one better than a lens.
 
 ## How to test it
 

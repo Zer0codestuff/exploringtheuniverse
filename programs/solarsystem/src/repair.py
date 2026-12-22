@@ -4,10 +4,15 @@ import sys; sys.path.insert(0,'programs/solarsystem/src')
 import joint as Jn, jlib as J, numpy as np, os, time
 from joint import *
 def offs(B): return np.array([np.median(np.abs(B.gh[B.ga[i]:B.ga[i+1],4:6]).max(1)) if B.ga[i+1]>B.ga[i]+5 else np.nan for i in range(len(B.rec))])
-def main(b,TT,lim=3.):
-    out=f'data/solarsystem/rep/b{b:02d}.npz'
-    if os.path.exists(out) or not os.path.exists(f'data/solarsystem/joint/b{b:02d}.npz'): return
-    T,T2,L,ref,G=TT; B=J.Bin(b); m=offs(B); rec=B.rec.copy(); sel=np.flatnonzero(m>lim); pos={int(rec[i,0]):i for i in sel}; del B
+def main(b,TT,lim=3.,only=None,dst='data/solarsystem/rep'):
+    out=f'{dst}/b{b:02d}.npz'
+    if os.path.exists(out) or (only is None and not os.path.exists(f'data/solarsystem/joint/b{b:02d}.npz')): return
+    T,T2,L,ref,G=TT
+    if only is None: B=J.Bin(b); m=offs(B); rec=B.rec.copy(); sel=np.flatnonzero(m>lim); del B
+    else:
+        rec=np.load(f'data/solarsystem/fit/b{b:02d}.npz')['rec']; sel=np.flatnonzero(np.isin(rec[:,1],only)&(rec[:,3]>0))
+        if not len(sel): return
+    pos={int(rec[i,0]):i for i in sel}
     A=[[] for _ in range(8)]; mc=[]; mp=[]; gi=[];gh=[];gp=[];gm_=[]; inf=np.zeros((len(rec),3)); t0=time.time(); n=0; keep=np.zeros(len(rec),bool)
     for s,mm,q in objects(b,ids=list(pos)):
         i=pos[int(s)]; r=rec[i]; num=int(r[1]); o=mk(T.eph,q); x,v=r[10:13].copy(),r[13:16].copy(); d=G.get(num); w=None; ok=False
@@ -32,11 +37,17 @@ def main(b,TT,lim=3.):
         n+=1; rec[i,10:13]=x; rec[i,13:16]=v; inf[i]=hh,ne,len(gr[0]); gm=np.array([o.g[o.ts[a]] for a in range(o.nt)])
         for a,xx in enumerate((np.full(o.nt,i,np.int32),R,sg.astype('f4'),np.c_[P[:,:9],P[:,-1]].astype('f4'),geo,nu.astype('i1'),gm.astype('f4'),o.tid)): A[a].append(xx)
         for a,c in enumerate(cols): mc.append((i,)+c); mp.append(P[:,9+a].astype('f4'))
+        if gr is None: continue
         gi.append(np.full(len(gr[0]),i,np.int32)); gh.append(gr[0]); gp.append(gr[1][:,:,:9].astype('f4'))
         for a in range(len(cols)): gm_.append(gr[1][:,:,9+a].astype('f4'))
-    names=['ix','R','sg','P','geo','nu','g','tid']; os.makedirs('data/solarsystem/rep',exist_ok=True); np.savez(out+'.tmp.npz',rec=rec,inf=inf,mc=np.array(mc),mp=np.concatenate(mp),gi=np.concatenate(gi),gh=np.concatenate(gh),gp=np.concatenate(gp),gm=np.concatenate(gm_),**{k:np.concatenate(A[a]) for a,k in enumerate(names)})
+    if not n: return
+    names=['ix','R','sg','P','geo','nu','g','tid']; os.makedirs(dst,exist_ok=True); np.savez(out+'.tmp.npz',rec=rec,inf=inf,mc=np.array(mc).reshape(-1,6),mp=np.concatenate(mp) if mp else np.zeros(0,"f4"),gi=np.concatenate(gi),gh=np.concatenate(gh),gp=np.concatenate(gp),gm=np.concatenate(gm_) if gm_ else np.zeros((0,2),"f4"),**{k:np.concatenate(A[a]) for a,k in enumerate(names)})
     os.rename(out+'.tmp.npz',out); print('repair',b,'done',n,'of',len(sel),round(time.time()-t0),flush=True)
 if __name__=='__main__':
-    k,nw=int(sys.argv[1]),int(sys.argv[2]); TT=setup()
-    for b in range(20):
-        if b%nw==k: main(b,TT)
+    if sys.argv[1]=='only':   # repair.py only DST num num ...
+        TT=setup()
+        for b in range(20): main(b,TT,only=[int(a) for a in sys.argv[3:]],dst=sys.argv[2])
+    else:
+        k,nw=int(sys.argv[1]),int(sys.argv[2]); TT=setup()
+        for b in range(20):
+            if b%nw==k: main(b,TT)

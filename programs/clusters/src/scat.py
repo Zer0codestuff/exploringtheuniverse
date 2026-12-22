@@ -60,6 +60,13 @@ def run(m1, m2, m3, a, e, v, b, u, eta, nmax=150000):
                 if ep >= 0:
                     if R > r0 / 2 and np.sqrt(((x[k] - x[i]) ** 2).sum()) > 5 * a: code = 3; break
                 elif R > max(r0 / 2, 15 * aa * (1 + ee)) and .5 * (dv * dv).sum() - Mt / R > 0: oa = aa; oe = ee; code = 0 if l == 2 else (1 if l == 1 else 2); om = m[2] if l == 1 else m[1]; break
+    if code == 4:
+        # resonance not resolved within nmax steps: the most bound pair of the moment is taken as the final binary (counted by the caller through s)
+        be = 1e30; bi = 0; bk = 1; bl = 2
+        for (i, k, l) in ((0, 1, 2), (0, 2, 1), (1, 2, 0)):
+            ep, aa, ee = pair(x, w3, m, i, k); q = ep * m[i] * m[k] / (m[i] + m[k])
+            if q < be: be = q; bi = i; bk = k; bl = l
+        if be < 0: ep, aa, ee = pair(x, w3, m, bi, bk); oa = aa; oe = min(ee, .99); code = 0 if bl == 2 else (1 if bl == 1 else 2); om = m[2] if bl == 1 else m[1]
     dE = abs((energy(x, w3, m) - E0) / (.5 * m1 * m2 / a)); return code, oa, oe, om, dE, s
 @njit(cache=True)
 def safe(m1, m2, m3, a, e, v, b, u):

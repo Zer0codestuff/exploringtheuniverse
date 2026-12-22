@@ -105,3 +105,12 @@ Not chosen: gravity tests (planetary ranging wins by orders of magnitude for Q2,
   So a measured mass that excludes this is still missing.
 - `encspec.py` finds all encounters of 69 special bodies with all asteroids, `forced.py` refits the best targets with mass columns for them.
 - Memory bug of the first `ms.py`: every access to a member of an npz file loads it again, and slices kept each copy alive. Load once.
+
+### 2026-12-22 15:20 Positive controls pass
+- `repair.py only data/solarsystem/ctl NUM...` + `ctleval.py` -> `controls.csv`: all 41 asteroids of the JPL list (published A2, mostly near-Earth) in our tables plus known active bodies.
+  36 usable: our A2 against JPL slope 0.887 +- 0.049, pull 0.86 (robust), 1.13 (rms). Phaethon -0.065 +- 0.011 (JPL -0.063), (139359) 2001 ME1 -2.30 +- 0.24 (JPL -2.40 +- 0.19; 1e-13 au/d2).
+  Not converged: 387733, 1566, 11054, 3908. 2003 RM, 133P, 288P, 433P and 2008 GO98 have no usable Gaia data.
+- Known active bodies in the belt: no force found on 176P (A2 0.9 +- 0.6), Gault (-0.03 +- 0.21), 2000 SY178 (-0.5 +- 0.7), Scheila (-0.2 +- 0.5), Griseldis (0.9 +- 0.5). (3552) Don Quixote -2.8 +- 0.9.
+- Census of bins 0 and 2 (19,594 good main-belt asteroids): strongest |z(A2)| 4.90 real, 4.82 null; |z(A1)| 4.95 and 5.59. A3 has a tail in bright, large bodies (521 Brixia 6.8): centre-of-light shifts, not a force.
+- Tools: `final.py` (thresholds and candidate list), `vet.py NUM` (leave one station out, halves, free masses), `controls.py`, `limits.py`.
+- `chainA.sh` runs controls, forced mass runs (69 special bodies, best 150 targets each) and `ultra.py`.

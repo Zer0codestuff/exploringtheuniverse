@@ -1,15 +1,18 @@
-"""Write the tables of nodes/globular-clusters-lack-wide-binaries"""
+"""Write the tables of nodes/globular-clusters-lack-wide-binaries (second version: retrograde control, metallicity, generations, orbit-averaged surroundings, velocity orbits)"""
 import sys, numpy as np, pandas as pd
-sys.path.insert(0, "programs/clusters/src"); import compare as C, nbmask as N, gctab as gt
-O = "nodes/globular-clusters-lack-wide-binaries/"; c, f = C.load(); t = gt.load().set_index("name"); s0 = pd.read_parquet("data/clusters/stars.parquet", columns=["source_id", "zplx"]).set_index("source_id")
-c["lrhoh"] = c.cluster.map(t.lrhoh); d = pd.concat([c, f], ignore_index=True); K = ["source_id", "cluster", "D", "phot_g_mean_mag", "bp_rp", "rrh", "sig0", "lrhoh", "vt", "n", "T7", "To", "P", "a", "A", "acc", "s2", "det"]
-R = {"D": 3, "phot_g_mean_mag": 3, "bp_rp": 3, "rrh": 3, "vt": 1, "T7": 2, "To": 2, "P": 4, "a": 4, "A": 4, "acc": 4, "s2": 3}
-S = d[d.kind == "data"][K].round(R); S["det"] = S.det.astype(int); S["flips"] = S.source_id.map(d[d.kind == "flip"].groupby("source_id").size()).fillna(0).astype(int); S["flips_det"] = S.source_id.map(d[d.kind == "flip"].groupby("source_id").det.sum()).fillna(0).astype(int); S["inj"] = S.source_id.map(d[d.kind == "inj"].groupby("source_id").size()).fillna(0).astype(int)
+sys.path.insert(0, "programs/clusters/src"); import compare as C, nbmask as N, gctab as gt, rvrate as RV
+O = "nodes/globular-clusters-lack-wide-binaries/"; c, f = C.load(); F = pd.read_parquet("data/clusters/fieldall.parquet"); mat = set(f.source_id); p = pd.read_parquet("data/clusters/props.parquet").drop_duplicates("source_id").set_index("source_id"); e = pd.read_parquet("data/clusters/b2_expo.parquet").drop_duplicates("source_id").set_index("source_id")
+sp = pd.read_parquet("data/clusters/b3spec.parquet").sort_values("cat").drop_duplicates("source_id", keep="last").set_index("source_id"); ph = pd.read_parquet("data/clusters/b3pop.parquet").set_index("source_id")
+c["feh"] = c.source_id.map(p.feh); F["feh"] = F.Z; d = pd.concat([c, F], ignore_index=True); d["cluster"] = d.cluster.fillna("FIELD"); d["matched"] = d.source_id.isin(mat).astype(int); d["MG0"] = d.source_id.map(p.MG0); d["c0"] = d.source_id.map(p.c0); d["n_orbit"] = d.source_id.map(e.n_orb); d["n_mixed"] = d.source_id.map(e.n_mix); d["s0model"] = d.source_id.map(e.s0m)
+d["gen_spec"] = d.source_id.map(sp.g1).map({True: 1, False: 2}); d["gen_phot"] = d.source_id.map(pd.Series(np.where(np.where(ph.sepc > 1.5, ph.p1 > .5, ph.rk < .35), 1, 2), index=ph.index))
+K = ["source_id", "cluster", "matched", "D", "phot_g_mean_mag", "bp_rp", "MG0", "c0", "feh", "rrh", "sig0", "s0model", "n_orbit", "n_mixed", "gen_spec", "gen_phot", "vt", "vphi", "n", "T7", "To", "P", "a", "A", "acc", "s2", "det"]
+R = {"D": 3, "phot_g_mean_mag": 3, "bp_rp": 3, "rrh": 3, "vt": 1, "T7": 2, "To": 2, "P": 4, "a": 4, "A": 4, "acc": 4, "s2": 3, "MG0": 2, "c0": 3, "feh": 2, "vphi": 2, "n_orbit": 1, "n_mixed": 1, "s0model": 2}
+S = d[d.kind == "data"][K].round(R); S["det"] = S.det.astype(int); S["gen_spec"] = S.gen_spec.astype("Int64"); S["gen_phot"] = S.gen_phot.astype("Int64"); S["flips"] = S.source_id.map(d[d.kind == "flip"].groupby("source_id").size()).fillna(0).astype(int); S["flips_det"] = S.source_id.map(d[d.kind == "flip"].groupby("source_id").det.sum()).fillna(0).astype(int); S["inj"] = S.source_id.map(d[d.kind == "inj"].groupby("source_id").size()).fillna(0).astype(int)
 S.sort_values(["cluster", "source_id"]).to_csv(O + "stars.csv.gz", index=False)
 I = d[(d.kind == "inj") & d.det][["source_id", "iP", "iM2", "ie", "ici", "T7", "To", "P", "A", "s2"]].round(4); I.to_csv(O + "injections_recovered.csv.gz", index=False)
-B = []
-for i, cl in zip(S.source_id, S.cluster):
-    if cl == "FIELD": continue
-    nb = N.neigh(cl, i)
-    if nb is not None: B += [(i, x, y, g) for x, y, g in zip(*nb) if g < 5 and np.hypot(x, y) < 2.1]
-pd.DataFrame(B, columns=["source_id", "dx_arcsec", "dy_arcsec", "dG"]).round(4).to_csv(O + "neighbours.csv.gz", index=False); D = S[S.det == 1].drop(columns=["flips", "flips_det", "inj"]); D.to_csv(O + "binaries.csv", index=False); print(len(S), len(I), len(B), len(D), D.cluster.ne("FIELD").sum())
+D = S[S.det == 1].drop(columns=["flips", "flips_det", "inj"]); D.to_csv(O + "binaries.csv", index=False)
+v = RV.load(); q = v[(v.kind == "data") & (v["T"] > 25) & (v.P < 1990) & (v.n >= 8)]; q = q[["source_id", "cluster", "MG0", "c0", "Rs", "n", "T", "P", "K", "fill", "host", "det", "retro"]].round({"MG0": 2, "c0": 3, "Rs": 1, "T": 1, "P": 1, "K": 2, "fill": 3}); q["host"] = q.host.astype(int); q["det"] = q.det.astype(int); q["retro"] = q.retro.astype(int); q.sort_values("T", ascending=False).to_csv(O + "velocity_orbits.csv", index=False); pd.read_csv("data/clusters/b0_bins.csv").query("kind == 'velocity'").round(4).to_csv(O + "velocity_rates.csv", index=False)
+print(len(S), len(I), len(D), D.cluster.ne("FIELD").sum(), "retro", ((D.cluster == "FIELD") & (D.vphi < 0)).sum(), "velocity orbits", len(q))
+import c1rate as Q
+z = Q.d; q = z[z.kind == "data"][["source_id", "phot_g_mean_mag", "D", "feh", "N", "C", "Al", "vphi", "rich", "T7", "To", "P", "A", "s2", "det"]].round({"phot_g_mean_mag": 3, "D": 3, "feh": 2, "N": 2, "C": 2, "Al": 2, "vphi": 1, "T7": 2, "To": 2, "P": 4, "A": 4, "s2": 3}); i = z[z.kind == "inj"].groupby("source_id").det
+q["inj"] = q.source_id.map(i.size()).fillna(0).astype(int); q["inj_found"] = q.source_id.map(i.sum()).fillna(0).astype(int); q["flips"] = q.source_id.map(z[z.kind == "flip"].groupby("source_id").size()); q["flips_det"] = q.source_id.map(z[z.kind == "flip"].groupby("source_id").det.sum()); q["rich"] = q.rich.astype(int); q["det"] = q.det.astype(int); q.sort_values(["rich", "source_id"], ascending=False).to_csv(O + "nitrogen_rich.csv", index=False); print("nitrogen", len(q), q.rich.sum())

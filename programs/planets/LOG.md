@@ -332,3 +332,11 @@ Goal: planets at the astrometric noise floor from raw Gaia DR4 epochs. Newest en
   Gaia's 985 d. BUT the phase gives no support: the dark companion predicted by Gaia alone fits as well after 12 of 39 phase shifts. No node yet: with only period and amplitude agreeing, an unexplained curvature and possible third light,
   "81 M_J, dark" is not safe, and tilts above 20 deg are common among triples of this period ratio (our own triple node). Kept as candidate.
 - RUNNING: halo download (out/halocdn.log), `SMP=eb ebblind.py inject 2` (out/ebinj.log), then SMP=ebc.
+
+### Round 6: is the brown dwarf desert empty around close binaries too? (src/bdrate.py -> out/bdrate.txt, out/bdrate_eb.csv; injections out/eb_inj.parquet, out/ebc_inj.parquet)
+- 6178 eclipsing binaries against 6060 single stars matched in colour, G, distance; same blind search, S > 22, S_acc > 15, visit null < 1e-3, 1 to 5 au, two isotropic injections per star.
+- 13 to 80 M_J if dark: binaries 27 found (4 shown luminous by eclipse timing, 1 confirmed dark = TIC 140659978, 1 probably dark, 21 without usable timing), completeness 0.70: at most 0.53 +0.12 -0.10% (95% < 0.74%).
+  Singles 107 found, completeness 0.80: 2.2 +- 0.2%. CMD offsets of the singles' candidates show almost no equal-brightness twins (0 to 8% at more than 0.9 mag above the sequence, same as non-candidates).
+- At the same TOTAL mass there is no significant difference: 0.3 to 1.2 Msun binaries 1.2% (<= , open ones counted) against singles 0.8 to 1.2 Msun 1.4%; 1.2 to 2.0 Msun binaries 0.37% against singles 1.2 to 3 Msun 0.62%.
+  Single stars 0.3 to 0.8 Msun: 4.7 +- 0.6%, 1.2 to 3 Msun: 0.6 +- 0.2%: the desert depends strongly on host mass. Answer so far: the desert is there around close binaries too, set by total mass, not by being double.
+- Mass ratio 0.02 to 0.05: binaries < 0.6% (95%), singles 0.71 +- 0.12%.

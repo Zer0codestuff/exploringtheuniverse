@@ -1,8 +1,8 @@
 """Positive controls: every object of the census with a published non-gravitational acceleration (JPL) or known activity."""
 import json,glob,numpy as np,pandas as pd
 D='data/solarsystem/'; z=[np.load(f) for f in sorted(glob.glob(D+'census/c??.npz'))]; c=pd.concat([pd.DataFrame(q['x'],columns=q['cols']) for q in z]); c['num']=c.num.astype(int); c=c.set_index('num')
-j=json.load(open(D+'cat/jplA2.json')); f=j['fields'] if isinstance(j,dict) and 'fields' in j else None; r=pd.DataFrame(j['data'],columns=f) if f else pd.DataFrame(j); print(r.columns.tolist())
-key=[k for k in r.columns if k in ('pdes','num','des')][0]; r=r[r[key].astype(str).str.fullmatch(r'\d+')]; r['num']=r[key].astype(int); r=r.set_index('num'); m=c.join(r,how='inner',rsuffix='_j'); a=[k for k in r.columns if k.startswith('A2')][0]; s=[k for k in r.columns if 'A2' in k and k!=a]
+j=json.load(open(D+'cat/jplA2.json')); f=j['fields'] if isinstance(j,dict) and 'fields' in j else None; r=pd.DataFrame(j['data'],columns=f) if f else pd.DataFrame(j); r=r[r.A2.notna()]
+key=[k for k in r.columns if k in ('pdes','num','des')][0]; r=r[r[key].astype(str).str.fullmatch(r'\d+')]; r['num']=r[key].astype(int); r=r.set_index('num'); m=c.join(r.add_prefix('J_'),how='inner'); a='J_A2'; s=['J_A2_sigma']
 print(len(m),'in common'); m['JA2']=m[a].astype(float)*1e13; m['eJ']=m[s[0]].astype(float)*1e13 if s else np.nan; m=m[(m.f<3)&(m.eA2s<1e3)]; m['pull']=(m.A2s-m.JA2)/np.hypot(m.eA2s,m.eJ.fillna(0)); m['sj']=m.JA2/m.eA2s
 print(m[['H','a','nG','ngp','ngdrop','f','rchi2','A2s','eA2s','JA2','eJ','pull']].sort_values('eA2s').round(3).head(60).to_string()); w=1/np.hypot(m.eA2s,m.eJ.fillna(0))**2; print('slope',(w*m.A2s*m.JA2).sum()/(w*m.JA2**2).sum(),'+-',(w*m.JA2**2).sum()**-.5,'pull robust',1.48*np.median(np.abs(m.pull)))
 act={596:'Scheila impact 2010',493:'Griseldis impact 2015',62412:'2000 SY178',6478:'Gault',3200:'Phaethon',3552:'Don Quixote',2201:'Oljato',118401:'176P LINEAR',2060:'Chiron',60558:'Echeclus',944:'Hidalgo',10199:'Chariklo',24:'Themis',162173:'Ryugu',248370:'433P',7968:'133P',300163:'288P',457175:'2008 GO98',523599:'2003 RM'}

@@ -42,7 +42,12 @@ def job(s):
             k = np.isfinite(y) & use & (np.abs(y) < 700)
             for _ in range(6): c = np.linalg.lstsq(Y[k] * W[k, None], y[k] * W[k], rcond=None)[0]; v = (y - Y @ c) * W; k = np.isfinite(y) & use & (np.abs(v) < 4 * 1.4826 * np.median(np.abs(v[k])))
             return c[0], np.sqrt(np.linalg.pinv((Y[k] * W[k, None]).T @ (Y[k] * W[k, None]))[0, 0]) * v[k].std()
+        def slide(y):   # forecast moved in time by up to 2 yr either way, amplitude free: which date do the ground-based data prefer?
+            D_ = np.arange(-2, 2.01, .1); k = np.isfinite(y) & use & (np.abs(y) < 700); H_ = []; sc_ = None
+            for d in sorted(D_, key=abs): m_ = mag(np.r_[q[0] + d, q[1:]], tt, *sun(tt, *POS[s])); A = np.column_stack([-2500 * np.log10(sh * (10 ** (m_ / 2500) - 1) + 1), cam]) * W[:, None]; c = np.linalg.lstsq(A[k], (y * W)[k], rcond=None)[0]; v = (y * W - A @ c)[k]; sc_ = sc_ or 1.4826 * np.median(np.abs(v)); H_.append((np.minimum((v / sc_) ** 2, 25).sum() if c[0] > 0 else np.inf, d))
+            b_ = min(H_); near = [d for x, d in H_ if x < b_[0] + 4]; return b_[1], min(near), max(near)
         am, ew = amp(z.star.values.astype(float)); N = np.array([amp(z[c].values.astype(float))[0] for c in C_[1:] if z[c].notna().mean() > .4]); sc = (np.quantile(N, .84) - np.quantile(N, .16)) / 2 if len(N) >= 8 else np.nan; ee = np.nanmax([ew, sc]); AA.append((am, ee)); out.append("  %-9s %4d nights, forecast peak in the data %5.1f mmag: brightening %.2f +- %.2f of the forecast (formal %.2f); comparison stars at least as high: %d of %d" % (lab, len(z), L.max(), am, ee, ew, (N >= am).sum(), len(N)))
+        if am > 2.5 * ee: out.append("             date: the ground-based data prefer the forecast moved by %+.1f yr (%+.1f to %+.1f, chi2 within 4 of the best; -2 to +2 yr tried)" % slide(z.star.values.astype(float)))
     if AA: v, e_ = np.array(AA).T; W_ = e_ ** -2.; out.append("  ALL ground-based data: %.2f +- %.2f of the forecast" % ((v * W_).sum() / W_.sum(), W_.sum() ** -.5))
     return "\n".join(out)
 if __name__ == "__main__":

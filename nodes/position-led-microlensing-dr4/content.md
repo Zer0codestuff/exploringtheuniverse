@@ -1,16 +1,16 @@
-# Seven microlensing events missing from the Gaia DR4 event list, found with the help of the shift in star positions
+# Six microlensing events and one candidate missing from the Gaia DR4 event list, found with the help of the shift in star positions
 
 When a dark or faint object passes almost in front of a star, its gravity does two things: it brightens the star and it moves the star's apparent position by a fraction of a milliarcsecond. Event searches so far start from the
 brightening. The Gaia team did the same for its [DR4 event list](https://arxiv.org/abs/2612.04044) of 1,360 candidates, and states that no candidates based on positions alone were considered.
 
-We searched Gaia DR4 for stars that show both effects together. Seven events are not in that list, nor in the other event lists we could check. For four of them, images from ground-based surveys, which were not used in the search, show
-the brightening that Gaia alone predicts.
+We searched Gaia DR4 for stars that show both effects together. Six events and one weaker candidate are not in that list, nor in the other event lists we could check. For four of them, images from ground-based surveys, which were not
+used in the search, show the brightening that Gaia alone predicts, at the predicted time.
 
 ![Light curves and position shifts of the seven stars](figure1.png)
 
 *Left: brightness. The black line is a lens fitted to Gaia only; orange squares are ground-based data that the fit never saw. Right: shift of the star along Gaia's scan direction at each visit, with the lens model.*
 
-## The seven events
+## The six events and the candidate
 
 | Star (Gaia DR4) | G | Peak | Date | Einstein radius (mas) | Lens mass (Sun = 1) | Ground-based brightening / forecast | Status |
 |---|---|---|---|---|---|---|---|
@@ -42,13 +42,13 @@ Mass ranges are 68%. The date is the closest approach without the Earth's motion
 | Star | Ours (mas) | Gaia team (mas) |
 |---|---|---|
 | 5842035376687579904 | 3.05 +/- 0.13 | 2.89 +/- 0.10 |
-| 4042375841302532608 (OGLE-2018-BLG-0988) | 1.64 +/- 0.23 | 1.55 +/- 0.11 |
-| 5882451358234169984 | 1.27 +/- 0.14 | 0.97 +/- 0.12 |
-| 5230425299224777088 (Gaia19bcm) | 1.39 +/- 0.12 | 1.53 +/- 0.10 |
-| 5835099485607694848 | 0.95 +/- 0.12 | 0.57 +/- 0.07 |
-| 4504428594756839168 | 1.10 +/- 0.09 | -0.14 +/- 0.06 (poor fit, chi2 per degree of freedom 6.9) |
+| 4504428594756839168 | 1.66 +/- 0.18 | 1.55 +/- 0.11 |
+| 5882451358234169984 | 1.26 +/- 0.14 | 0.97 +/- 0.12 |
+| 4042375841302532608 (OGLE-2018-BLG-0988) | 1.39 +/- 0.12 | 1.53 +/- 0.10 |
+| 5835099485607694848 | 0.96 +/- 0.12 | 0.57 +/- 0.07 |
+| 5230425299224777088 (Gaia19bcm) | 1.09 +/- 0.10 | -0.14 +/- 0.06 (poor fit, chi2 per degree of freedom 6.9) |
 
-The first four agree within 1.6 sigma. The fifth differs by 2.7 sigma. In the last case the two fits contradict each other and we do not know which is right.
+The first four agree within 1.6 sigma. The fifth differs by 2.8 sigma. In the last case the two fits contradict each other and we do not know which is right.
 
 **False alarms.** We repeated the search with every light curve turned upside down, which no lens can produce. Two stars pass the final filter, against 16 real ones. Of the 33 upside-down stars that reached the step before the filter, one
 passes the forecast test, and a binary orbit fits that one better: none passes both.
@@ -65,6 +65,25 @@ For each star we fitted the lens to Gaia alone and computed the brightening it p
 - 1995583578305878528: ZTF g gives 1.03 +/- 0.27 (none of 26), ZTF r 0.65 +/- 0.19 (none of 25), ASAS-SN g 0.76 +/- 0.53.
 - 1823388856154896768: ZTF started after the peak and follows the predicted decline over 2,430 nightly points in two colours, from half a magnitude down to nothing. It was tested without comparison stars. Fits of single ZTF fields range from 0.99 to 1.08.
 
+**The date is right too.** We moved the forecast in time by up to two years either way, in steps of 0.1 year, and asked which date the ground-based data prefer. The best shift is zero for ZTF g and r of 1823388856154896768, for ASAS-SN V of
+1784457073519965824 and for ZTF g and r of 1995583578305878528. For ASAS-SN V of 5913863963069914368 it is -0.2 years (-0.3 to -0.1), small against an event that lasts about a year and a half. A second fit with separate code gives the same shifts.
+
+## How this compares with expectations
+
+A [simulation of DR4](https://arxiv.org/abs/2609.10705) predicts 322 +/- 70 events with a measurable shift, 209 +/- 57 of them with a measurable brightening as well. The Gaia team reports 336 with a reliable Einstein radius, at all magnitudes. Our 12 secure
+events are all brighter than G = 16, and half of them were not known: for bright stars, a search that uses the positions doubles the sample that passes our filter. [GAME](https://arxiv.org/abs/2412.14844) is a published filter for
+events in the positions alone; it has been tested on simulated data only.
+
+## How complete is the search? Not very
+
+The DR4 event list is a test we did not design. It holds 40 events in our sample of stars whose Einstein radius the Gaia team measures above 5 sigma. Our filter keeps **5 of these 40, or 12% (8 to 19%)**. Artificial events added to real stars had suggested
+about 60% for close passages. The difference has three main causes: real measurements in crowded fields scatter more than their stated errors, our test against binary orbits was too strict for events with a strong parallax, and our light curve
+filter lost long events.
+
+**An extrapolation, not a measurement.** If our search and the Gaia team's each pick events independently, the overlap tells how many both miss, as in counting fish by tagging them. With 40 events in their list and 11 in ours (5 shared, 6 new), the DR4
+list lacks **about 41 +/- 20** events of this strength among stars brighter than G = 16, six of which are given here. The two searches are not truly independent: ours does better on faint bumps in uncrowded fields, theirs on strong brightenings.
+That makes the number uncertain by more than the quoted error. A second, more tolerant pass over the same stars is running and will test it.
+
 ## Why they were missed
 
 This is our reading of the published selection rules, not a statement by the Gaia team. Their search asks for a single rise and fall, a constant level outside it, and a median colour BP - RP between 1 and 4. Star 1995583578305878528 is
@@ -74,22 +93,24 @@ bluer than that (0.64), 1823388856154896768 has two bumps, and the 1% events are
 
 - **The limits in step 4 were written down after we had seen the table** of the 16 stars. The filter in step 3 was not. Without step 4, about 2 of the 16 stars are expected to be false.
 - **4048964900863796992 fails the strict form of step 4.** Its best-fit forecast passes (no comparison star does as well), but the average over all allowed lenses does not (chance 1.6%). It is a red giant flagged as a long-period variable. The
-  positions favour the lens strongly (chi2 22 for 34 visits, against 437 for a brightening neighbour). We could not reach the MOA event pages.
+  positions favour the lens strongly (chi2 22 for 34 visits, against 437 for a brightening neighbour). It is in no MOA alert list of 2016, 2017 or 2019 (archived copies): the nearest
+  MOA event is 49 arcmin away, so the star is probably outside the MOA fields.
 - **2934883545734923392 is the weakest.** Its light curve alone fits a smooth curve as well as a lens (chi2 82 and 84), there is no ground-based check, and the lens beats the best orbit only narrowly.
 - **Positions alone cannot always exclude an orbit.** For 1823388856154896768, 1995583578305878528 and 2934883545734923392 the lens wins by only 0.4, 2.1 and 3.6 in log likelihood. For the first two, the case rests on positions and brightening together.
 - **An oddity:** ASAS-SN g data of 5913863963069914368, taken after the peak, give 6.9 +/- 2.9 times a forecast of only 5 mmag. The excess is 2 sigma, and we do not understand it.
 - The masses assume a single lens and all the light coming from the lensed star. Light from a blended star would change them.
-- This is not a rate. The search needs bright stars, large Einstein radii and a good light curve, and we do not give its efficiency here.
+- This is not a rate. The search needs bright stars, large Einstein radii and a good light curve, and it misses most events (see above).
 
-We compared the seven positions with the Gaia, OGLE and KMTNet alert lists, the DR3 and DR4 event lists, the variable star index, and four ZTF event papers (Mroz et al. 2020, Rodriguez et al. 2022, Medford et al. 2023, Zhai et al. 2023). SIMBAD did not answer.
+We compared the seven positions with the Gaia, OGLE and KMTNet alert lists, the DR3 and DR4 event lists, the variable star index, and four ZTF event papers (Mroz et al. 2020, Rodriguez et al. 2022, Medford et al. 2023, Zhai et al. 2023). SIMBAD's search page does not answer at present; its
+name service knows none of the seven Gaia names. Of the seven, the variable star index lists only 1823388856154896768 (queried again on 2026-12-22).
 
 ## How to test it
 
-Existing OGLE, ATLAS or MOA images may cover 4048964900863796992, and any survey that watched 2934883545734923392 in early 2019 can settle that star with 5 mmag photometry. The next Gaia release doubles the time span and will tighten all seven.
+Existing OGLE or ATLAS images may cover 4048964900863796992, and any survey that watched 2934883545734923392 in early 2019 can settle that star with 5 mmag photometry. The next Gaia release doubles the time span and will tighten all seven.
 
 ## Checking the numbers
 
-`verify.py` repeats the Gaia fits, the masses and the ground-based tests for the seven stars from the tables in `data/` (about 10 minutes on 3 cores), with code written separately from the search. The counts of the search, the forecast test, the orbit fits, the
+`verify.py` repeats the Gaia fits, the masses and the ground-based tests for the seven stars from the tables in `data/` (about 10 minutes on 3 cores), with code written separately from the search. The counts of the search, its completeness, the forecast test, the orbit fits, the
 lens light and the comparison with the Gaia team's radii come from the search code and are not repeated there. The ground-based result for 6054502667204629760 is derived in that star's own node.
 
 Data: ESA Gaia DR4 epoch astrometry and photometry. ASAS-SN Sky Patrol V3 ([Shappee et al. 2014](https://doi.org/10.1088/0004-637X/788/1/48), [Kochanek et al. 2017](https://doi.org/10.1088/1538-3873/aa80d9)). ZTF public data release light curves through the SNAD service.

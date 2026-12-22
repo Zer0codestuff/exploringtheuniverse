@@ -23,5 +23,17 @@ for M0, M1 in ((.5, .85), (.85, 1.2)):
     for p, q_ in ((3, 5), (5, 10), (10, 20), (3, 20)): z = c[c.M2_if_dark.between(M0, M1) & c.P.between(p, q_)]; v = (z.p_dark_rate / z.efficiency).values; r = [v[g.integers(len(v), size=g.poisson(len(v)))].sum() for _ in range(2000)]; print("   %.2f to %.2f Msun, %2d to %2d yr: %.1f stars, %.1e +- %.1e per star and decade" % (M0, M1, p, q_, z.p_dark_rate.sum(), *[t / NF / np.log10(q_ / p) for t in (v.sum(), np.std(r))]))
 def test(e, h, wl, wh, n):
     st = lambda h: (e * wh * h).sum() / (wh * h).sum() - (e * wl * ~h).sum() / (wl * ~h).sum(); o = st(h); return o, (1 + sum(st(g.permutation(h)) >= o for _ in range(n))) / (n + 1)
-print("5. eccentricity against companion mass (0.45 to 0.80 against 0.95 to 2.0 Msun)"); u = pd.read_csv(H + "/heldout.csv.gz"); u = u[u.dark & (u.m2.between(.45, .8) | u.m2.between(.95, 2))]; h = (u.m2 >= .95).values; o = test(u.e.values, h, np.ones(len(u)), np.ones(len(u)), 20000); print("   held-out DPAC orbits, 100 to 250 pc: %d and %d, mean e %.2f and %.2f, p = %.4f; share with e < 0.3: %.2f and %.2f" % ((~h).sum(), h.sum(), u.e[~h].mean(), u.e[h].mean(), o[1], (u.e[~h] < .3).mean(), (u.e[h] < .3).mean()))
+def matched(u, keys, n=20000):
+    g_ = u.groupby(keys).ngroup().values if keys else np.zeros(len(u), int); h = (u.m2 >= .95).values; e = u.e.values.copy(); I = [np.flatnonzero(g_ == k) for k in np.unique(g_)]; c = 0
+    for i in I: e[i] -= e[i].mean()
+    o = e[h].mean()
+    for _ in range(n):
+        x = h.copy()
+        for i in I: x[i] = h[g.permutation(i)]
+        c += e[x].mean() >= o
+    return (c + 1) / (n + 1)
+print("5. eccentricity against companion mass, held-out DPAC orbits, 100 to 250 pc"); D = pd.read_csv(H + "/heldout.csv.gz"); L_ = D[~D.dark]; D = D[D.dark]; D["pb"] = pd.cut(D.P, [0, 2.5, 3, 3.5, 4.5, 50], labels=False)
+for a, b in ((.45, .5), (.5, .55), (.55, .65), (.65, .8), (.8, .95), (.95, 1.1), (1.1, 2)): q = D[D.m2.between(a, b)]; y = L_[L_.m2.between(a, b)]; print("   %.2f to %.2f Msun: %3d dark, mean e %.2f +- %.2f, share below 0.15: %.2f | %3d luminous, mean e %.2f" % (a, b, len(q), q.e.mean(), q.e.std() / len(q)**.5, (q.e < .15).mean(), len(y), y.e.mean()))
+for lo, nm in ((.45, "rule set before the test"), (.55, "light bin without red dwarfs, chosen afterwards")):
+    u = D[D.m2.between(lo, .8) | D.m2.between(.95, 2)].copy(); u["mb"] = pd.qcut(u.m1, 3, labels=False); h = u.m2 >= .95; print("   %s: %.2f to 0.80 against 0.95 to 2.0: %d and %d, mean e %.2f and %.2f; p = %.5f, matched in period %.5f, in period and host mass %.5f" % (nm, lo, (~h).sum(), h.sum(), u.e[~h].mean(), u.e[h].mean(), matched(u, []), matched(u, ["pb"]), matched(u, ["pb", "mb"])))
 z = d[d.dark & d.P.between(3, 30) & (d.M2_if_dark.between(.45, .8) | d.M2_if_dark.between(.95, 2))]; h = (z.M2_if_dark >= .95).values; o = test(z.e.values, h, 1 / z.efficiency.values, 1 / z.efficiency.values, 20000); print("   100 pc: %d and %d, mean e %.2f and %.2f, p = %.4f" % ((~h).sum(), h.sum(), z.e[~h].mean(), z.e[h].mean(), o[1]))
