@@ -8,8 +8,8 @@ RC = "source_id radial_velocity radial_velocity_error obs_time_rv obs_time_bary_
 
 
 def rvs(ids, o, nproc):
-    q = pd.read_parquet(o) if os.path.exists(o) else pd.DataFrame(dict(source_id=[], asked=[])); new = [i for i in ids if i not in set(q.source_id)]
-    if new: d = K.rows(K.RVS, new, RC, nproc); d = pd.concat([d, pd.DataFrame(dict(source_id=[i for i in new if i not in set(d.source_id)]))]); q = pd.concat([q, d], ignore_index=True) if len(q) else d; q.to_parquet(o)
+    q = pd.read_parquet(o) if os.path.exists(o) else pd.DataFrame(dict(source_id=np.array([], dtype='int64'))); new = [i for i in ids if i not in set(q.source_id)]
+    if new: d = K.rows(K.RVS, new, RC, nproc); d = pd.concat([d, pd.DataFrame(dict(source_id=np.array([i for i in new if i not in set(d.source_id)], dtype='int64')))]); q = pd.concat([q, d], ignore_index=True) if len(q) else d; q.to_parquet(o)
     return q
 
 

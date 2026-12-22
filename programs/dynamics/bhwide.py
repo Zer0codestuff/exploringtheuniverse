@@ -47,7 +47,7 @@ def prof(t, s, c, w, sg, X, G, plx, nst=3):
         red = z.fun / max(n - 12, 5)
         if red <= 1.1 or it == 2: break
         jit = np.hypot(jit, np.median(sg) * .5) * np.sqrt(red) if it == 0 else jit * np.sqrt(red)
-    P, e, ph = np.exp(np.clip(z.x[0], .7, 5.7)), np.clip(abs(z.x[1]), 0, .95), z.x[2]; p = shape(P, e, ph, t, s, c, W, Q, r)[1]; best = z.fun; Ab = semi(p) / P ** (2 / 3) / plx
+    P, e, ph = np.exp(np.clip(z.x[0], .7, 5.7)), np.clip(abs(z.x[1]), 0, .95), z.x[2]; p = shape(P, e, ph, t, s, c, W, Q, r)[1]; best = z.fun; plx0 = plx; E_ = np.array([ecc_anom(2 * np.pi * x / P + ph, e) for x in t]); x_, y_ = np.cos(E_) - e, np.sqrt(1 - e * e) * np.sin(E_); plx = max(np.linalg.lstsq(X * W[:, None], (w - c * (p[0] * x_ + p[2] * y_) - s * (p[1] * x_ + p[3] * y_)) * W, rcond=None)[0][2], .05); Ab = semi(p) / P ** (2 / 3) / plx
     # starts for the smallest A: the smallest-A grid orbits in several chi2 shells, and the best orbit
     F = lambda q: obj(q, best + S2, t, s, c, W, Q, r); st = [np.r_[np.log(P), e, ph, p]]
     for w_ in (30, 200):
@@ -60,7 +60,7 @@ def prof(t, s, c, w, sg, X, G, plx, nst=3):
         f, x2 = F(x)
         if x2 < best + S2 + 1.5: R.append((np.log(semi(x[3:])) - 2 / 3 * x[0], np.exp(x[0]), x[1]))
     R = min(R) if R else (np.nan, np.nan, np.nan)
-    return dict(n=n, jit=jit, floor=fl, red=red, chi5=float(r @ r), chi=best, P=P, e=e, A=Ab, Amin=np.exp(R[0]) / plx, Pmin=R[1], emin=R[2])
+    return dict(n=n, plxo=plx, jit=jit, floor=fl, red=red, chi5=float(r @ r), chi=best, P=P, e=e, A=Ab, Amin=np.exp(R[0]) / plx, Pmin=R[1], emin=R[2])
 
 
 def one(a):

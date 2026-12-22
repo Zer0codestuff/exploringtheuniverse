@@ -1,4 +1,4 @@
-# Giant planets do not become rarer around the smallest stars
+# Within M dwarfs, giant planets do not become rarer around the smallest stars
 
 Core accretion should struggle to build giant planets around the smallest stars. A standard population model forms them only above 0.5 solar masses unless migration is slowed [1]. Velocity surveys of 0.1 to 0.3 solar-mass stars gave only upper limits, 1.5% at 95% confidence for more than one Jupiter mass inside the snow line [2].
 
@@ -20,6 +20,7 @@ Fraction of stars with a planet of period 100 to 1400 days:
 
 - For 0.3 to 3 Jupiter masses, the smallest stars have 2.4 times the rate of larger ones (95% range 0.84 to 7.0). Equal rates give such an excess with probability 0.09, so we do not claim a rise. A drop of more than 16% is excluded at 97.5%.
 - Above one Jupiter mass the search finds 97% of planets, so that comparison barely depends on corrections: ratio 0.97 (0.27 to 3.0).
+- **Scope.** This holds between 0.075 and 0.66 solar masses only. Our companion node "Gaia's planet hosts among brown dwarfs are mostly too bright to be single, and giant planets there are rare" runs the same search from 0.03 to 1.12 solar masses. There the rate for 1 to 13 Jupiter masses grows as host mass to the power 1.0 (0.5 to 1.6 at 95%), or 0.8 (0.3 to 1.4) if one disputed candidate is a planet. The M dwarfs alone are too few to show or exclude that slope.
 
 The eight planets behind the first rate:
 
@@ -55,6 +56,7 @@ GJ 11758 b appears new as an orbit. Its false-alarm probability is 2e-5 for that
 
 - **Closer pairs.** The known pairs that validate the image cut are mostly brighter and wider than an equal pair would be here at periods below 500 days. A binary model scaled to the binaries we detect predicts 0.4 to 1.0 fakes among the small-star planets of 0.3 to 3 Jupiter masses before the cut. Removing one leaves the result unchanged.
 - **GJ 773 B** (5.9 Jupiter masses, star of 0.17) is 0.5 magnitudes too bright for its colour and is probably such a pair. It counts in the 1 to 13 column.
+- **GJ 12531** (1.8 Jupiter masses, star of 0.23) is 0.56 magnitudes too bright for its colour and may be another. It counts in both columns for the larger stars. Without it their rates are 0.53% (0.33 to 0.80) and 0.43% (0.29 to 0.61), and the 0.3 to 3 ratio becomes 2.8 (0.97 to 9.1). Without both stars the 1 to 13 rates are 0.36% (0.20 to 0.60) and 0.43%.
 - **Stellar masses** come from absolute magnitude, with 0.03 dex scatter.
 - **Missed systems.** GJ 3512, which has a published giant and a second planet, fails the one-orbit residual cut. The small-star rate is therefore conservative.
 - Most of these planets are candidates in Gaia's own catalogue. The new result is the corrected rate.

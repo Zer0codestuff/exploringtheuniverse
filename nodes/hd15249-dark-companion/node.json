@@ -1,0 +1,6 @@
+{
+  "parent_ids": ["2a1283d1-0b15-488a-84bf-0670285be93c"],
+  "title": "HD 15249: a dark companion of about 1.45 solar masses, 75 parsecs away, on a 41-year orbit",
+  "summary": "The Sun-like star HD 15249 (Gaia DR4 4633684295458208128, G 8.95, 75.2 pc) has no orbit or acceleration solution in Gaia DR4. Its raw epochs, the Gaia epoch velocities and the 1991 Hipparcos measurement all fit one orbit: 40.7 years (95% interval 38.9 to 42.9), eccentricity 0.51. The companion has 1.45 solar masses (1.36 to 1.54, host mass 0.98 +/- 0.07) and gives no detectable light: more than 6.1 mag fainter than the star, which excludes every normal star above about 0.3 solar masses. The mass is above the white-dwarf maximum of 1.38 with 94% probability, so it is a neutron star or a hidden close pair containing a white dwarf. If it is a neutron star, it is nearer than HD 165353 (77 pc), the nearest published candidate around a Sun-like star.",
+  "tag_ids": ["9ce0e8f0-3d9f-4676-ae9c-bf19519b7cdb"]
+}

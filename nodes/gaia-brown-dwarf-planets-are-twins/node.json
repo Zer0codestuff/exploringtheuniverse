@@ -1,0 +1,10 @@
+{
+  "parent_ids": [
+    "2a1283d1-0b15-488a-84bf-0670285be93c"
+  ],
+  "title": "Gaia's planet hosts among brown dwarfs are mostly too bright to be single, and giant planets there are rare",
+  "summary": "A pair of near-equal brown dwarfs wobbles like a single dwarf with a planet, but shines up to twice as bright. Of the 13 brown dwarfs with planet candidates in Gaia DR4, 11 are too bright to be single: nine by the amount expected of a pair, two probably because they are young. Our own search of the raw epochs of 1603 ultracool dwarfs within 40 pc finds seven signals of 1 to 13 Jupiter masses; six hosts are too bright and the seventh, 2MASS J2314+6939, is disputed. Counting it as a planet, fewer than 1.13% of ultracool dwarfs have one of 1 to 13 Jupiter masses at 100 to 1400 days (95% confidence); if it is a pair, 0.71%. One search code from brown dwarfs to Suns gives a giant-planet rate that rises with host mass.",
+  "tag_ids": [
+    "f9a7c482-0373-4a88-be36-53ebe7414eab"
+  ]
+}

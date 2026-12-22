@@ -2,8 +2,8 @@
   "parent_ids": [
     "2a1283d1-0b15-488a-84bf-0670285be93c"
   ],
-  "title": "Giant planets do not become rarer around the smallest stars: a Gaia DR4 count within 25 parsecs",
-  "summary": "We searched Gaia DR4 epoch astrometry of 2816 M dwarfs within 25 pc for giant planets with periods of 100 to 1400 days and measured what the search misses with 12,250 injected planets. Stars of 0.08 to 0.2 solar masses host planets of 0.3 to 3 Jupiter masses at a rate of 1.5% (1.0 to 2.1), against 0.6% (0.4 to 0.9) for 0.2 to 0.66 solar masses. For 1 to 13 Jupiter masses the rates are equal: 0.47% and 0.49%. Standard core-accretion models predict giants only above about 0.5 solar masses. The higher rate at low mass is a 1.4 sigma hint; the absence of a steep decline is the result.",
+  "title": "Within M dwarfs, giant planets do not become rarer around the smallest stars: a Gaia DR4 count within 25 parsecs",
+  "summary": "We searched Gaia DR4 epoch astrometry of 2816 M dwarfs within 25 pc for giant planets with periods of 100 to 1400 days and measured what the search misses with 12,250 injected planets. M dwarfs of 0.08 to 0.2 solar masses host planets of 0.3 to 3 Jupiter masses at a rate of 1.5% (1.0 to 2.1), against 0.6% (0.4 to 0.9) for 0.2 to 0.66 solar masses. For 1 to 13 Jupiter masses the rates are equal: 0.47% and 0.49%. Standard core-accretion models predict giants only above about 0.5 solar masses. The higher rate at low mass is a 1.4 sigma hint; the absence of a steep decline within M dwarfs is the result. Over the wider range from brown dwarfs to Sun-like stars the rate does rise, roughly in proportion to host mass.",
   "tag_ids": [
     "f9a7c482-0373-4a88-be36-53ebe7414eab"
   ]

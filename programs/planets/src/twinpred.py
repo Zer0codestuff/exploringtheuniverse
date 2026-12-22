@@ -1,0 +1,11 @@
+"""Predicted dark-mass distribution and overluminosity of unresolved ultracool binaries put through the survey completeness (from ucd_inj), against the overluminous signals found."""
+from ucdbase import *
+rng=np.random.default_rng(2); MGk=np.array([12.3,13.0,13.8,14.66,15.35,16.0,16.6,17.1,18.1,18.9,20.0,22.,24.]); MKk=np.array([8.2,8.6,9.1,9.5,9.82,10.18,10.54,10.84,11.36,11.95,12.9,13.9,15.]); Mm=hostmass(MKk); o=np.argsort(Mm)
+b=pd.read_parquet(O+'ucd_b.parquet').drop_duplicates('sid'); L=pd.read_parquet(O+'ucd_lum.parquet'); us=b[(b.rms1<2.2*b.se)&b.sid.map(L.core).fillna(False).astype(bool)]; I=pd.read_parquet(O+'ucd_inj.parquet'); us=us[us.mk.notna()&us.plx.notna()]; I=I[I.sid.isin(us.sid)&I.P.between(100,1400)&(I.a>0)]; det=((I.S>22)&(I.Sacc>15)).values.astype(float)
+# completeness as a function of signal-to-noise a*sqrt(n)/se
+q=us.set_index('sid'); x=np.log(I.a*np.sqrt(I.n)/I.sid.map(q.se)); e=np.quantile(x,np.linspace(0,1,41)); mid=.5*(e[1:]+e[:-1]); k=np.clip(np.searchsorted(e,x)-1,0,39); cc=np.array([det[k==j].mean() for j in range(40)])
+d=pd.read_csv(O+'ucd_det.csv'); d=d[d.ok]; tw=~d.clean; obs=[int((tw&d.m.between(*r)).sum()) for r in ((.2,1),(1,13.3),(13.3,40))]; print('observed overluminous 0.2-1, 1-13.3, 13.3-40:',obs)
+for gam in (0.,2.,3.4,4.5,6.1,10.1):
+    n=600000; r=us.iloc[rng.integers(0,len(us),n)]; mk=r.mk.values; qq=rng.uniform(.15**(gam+1),1,n)**(1/(gam+1)); P=np.exp(rng.uniform(np.log(100),np.log(1400),n)); M1=hostmass(mk+2.5*np.log10(1+qq**6)); m2=qq*M1; l=10**(-.4*(np.interp(m2,Mm[o],MGk[o],left=26)-np.interp(M1,Mm[o],MGk[o]))); a=((M1+m2)*(P/365.25)**2)**(1/3)*r.plx.values; ph=abs(qq/(1+qq)-l/(1+l))*a; Md=r.M.values; mp=np.full(n,1e-3)
+    for _ in range(40): mp=ph/r.plx.values/(P/365.25)**(2/3)*(Md+mp)**(2/3)
+    c=np.interp(np.log(np.maximum(ph,1e-6)*np.sqrt(r.n.values)/r.se.values),mid,cc,left=0); c=np.nan_to_num(c); mj=mp/MJS; w=[(c*((mj>lo)&(mj<hi))).mean() for lo,hi in ((.2,1),(1,13.3),(13.3,40))]; f=sum(obs)/len(us)/sum(w); dG=2.5*np.log10(1+l); s=(mj>1)&(mj<13.3); print(f'q^{gam}: predicted split of {sum(obs)}:',[round(sum(obs)*z/sum(w),1) for z in w],'implied pair fraction at 100-1400 d %.1f%%'%(100*f),'dG of planet-like 5/50/95%%: %s'%np.percentile(dG[s],[5,50,95]).round(2))
