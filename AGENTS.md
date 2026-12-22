@@ -30,7 +30,11 @@ astronomers think. Findings target the Flywheel problem "Mapping the Universe" (
 - Barycentric time is `obs_time_tcb + obs_time_bary_corr` (ns since J2010.0 TCB). SkyMapper centroids are unreliable; drop them.
 - The DPAC binary pipeline did not use epochs before 2014-11-29. The epoch data contain them.
 - Baseline 2014-07-25 to 2020-01-20. Scan-angle signals and scanning-law aliases (63 d and harmonics) create false periods.
-- Local mirror of all 226 existing Flywheel nodes for novelty checks: `data/flywheel_all.md` (search by name, ID or topic).
+- Local mirror of all existing Flywheel nodes for novelty checks: `data/flywheel_all.md` (search by name, ID or topic). Refresh with
+  `bin/flywheel_mirror.py <flywheel cli>` (read only).
+- Washington Double Star summary catalogue: `data/wds/wdsweb_summ2.txt`. SIMBAD and VizieR are often down; `vizier.cfa.harvard.edu` is a mirror.
+- DataLink `RESIDUAL_IMAGE` (stars with G < 13, 30 mas pixels) shows companions down to about 0.15 arcsec. Use it to vet every dark or planetary companion.
+- Residuals within one visit are correlated: false-alarm rates must permute or sign-flip whole visits, not single transits.
   Text of key DR4 papers and the arXiv DR4 listing: `data/papers/`.
 - Bulk Parquet: `https://cdn.gea.esac.esa.int/Gaia/gdr4/...`; listing at `https://gaia-dr4.eu-1.cdn77-storage.com/?prefix=Gaia/gdr4/&delimiter=/`.
   `Golden_sample/EpochAstrometryGoldenSample` holds raw epochs for every G < 16 star (3.5 TB, 12,435 files, columns readable by range request).
@@ -42,7 +46,7 @@ astronomers think. Findings target the Flywheel problem "Mapping the Universe" (
 - Positive control first: recover a known object with the same code before searching for a new one.
 - Every claim needs an injection-recovery or null-permutation false-alarm rate that includes the look-elsewhere effect.
 - Try to kill your own candidate: scan-angle systematics, blends, neighbours, duplicated sources, wrong noise model, prior literature
-  (SIMBAD, VizieR, arXiv through today, and the existing Flywheel nodes).
+  (SIMBAD, VizieR, arXiv through today, and the existing Flywheel nodes). Search every alias of a star (HD, HIP, GJ, TYC, 2MASS, Gaia).
 - Separate measured values from inference. Never fabricate or round in your favour. A calibrated null is a valid result.
 
 ## Outputs
