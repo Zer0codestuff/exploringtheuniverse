@@ -116,3 +116,4 @@
   0.5 yr start of the period grid. Fixed; old output in data/lensing/odd_old. Queued in `chain_3.sh` (after channel A: final_a mirror and real, then odd.py; milestones in data/lensing/chain_o.out).
 - 05:07 `density.py` now applies the full frozen final_a filter (column pF), adds the solar reflex motion to halo lenses (checked: a point at the Galactic centre moves -3.13, -5.51 mas/yr, Sgr A* is measured at -3.16, -5.59) and a cored halo
   profile. The earlier limits of 0.0018 to 0.0023 Msun/pc^3 lacked both and are superseded; 5,000 draws per population are queued in `chain_3.sh` (data/lensing/dens_full.out). The 60-draw test has 40 to 60% errors, do not quote it.
+- 05:58 Coordinator order: make 6054502667204629760 bulletproof (independent photometry, single-visit robustness, neighbour hypothesis with images, priority, mirror test on all scanned files), briefly the same for 4097487315379752576, then a node.
