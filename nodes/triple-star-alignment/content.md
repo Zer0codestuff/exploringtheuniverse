@@ -31,6 +31,8 @@ Gaia may favour some outer inclinations, and that could imitate an edge-on exces
 
 If the planes are aligned, deep eclipses should therefore come with outer orbits close to edge-on, and shallow eclipses should spread them out. That is what we see. Using each pair's own depth fits better than depths shuffled among pairs of similar period ratio, by 144 in log likelihood.
 
+The same signal shows without any model of the eclipses. In each of the seven ratio bins, pairs with deeper eclipses have outer orbits closer to edge-on (rank correlation -0.09 to -0.21, chance 2% down to 2 in 10^14 per bin). The controls, given the same depths, show nothing (all chances above 14%).
+
 This also offers an explanation for an earlier puzzle. One study found that the edge-on excess grows with eclipse depth and could not exclude a selection effect [2]. Alignment predicts that growth.
 
 ## Checks

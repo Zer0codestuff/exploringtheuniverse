@@ -12,19 +12,22 @@ Joint fit of 196 eclipse times and 71 Gaia transits, with the full gravity of th
 
 | Quantity | Value (68%) |
 |---|---|
-| Mass | 15.1 +2.4 -1.9 Jupiter masses (95%: 11.3 to 20.1) |
-| Period | 951 +12 -9 days |
-| Eccentricity | 0.685 +- 0.03 |
-| Mean distance, closest approach | 2.27 au, 0.71 au |
-| Inclination of the outer orbit | 90 +- 9 deg |
-| Tilt between the two orbits | 15 +- 8 deg (below 29 deg at 95%) |
+| Mass | 14.9 +- 2.0 Jupiter masses (95%: 11.1 to 19.7) |
+| Period | 949 +- 9 days |
+| Eccentricity | 0.69 +- 0.03 |
+| Mean distance, closest approach | 2.27 au, 0.70 au |
+| Inclination of the outer orbit | 93 +- 8 deg |
+| Tilt between the two orbits | 15 +- 8 deg (below 30 deg at 95%) |
 
-The mass lies near the 13 Jupiter mass limit for deuterium burning, with 86% of the probability above it. We therefore call it a companion, most likely a low-mass brown dwarf, and not a planet.
+The mass lies near the 13 Jupiter mass limit for deuterium burning, with 83% of the probability above it. We therefore call it a companion, most likely a low-mass brown dwarf, and not a planet.
+
+The tilt comes from the dynamics. Gaia gives the direction of the outer orbit on the sky, but nothing gives that of the inner one, so the angle between the two is set only by how the companion pulls the eclipses early and late.
 
 ## Why we believe it
 
 - **Found without TESS timing.** The companion came out of a blind search of the raw Gaia epochs of 6178 eclipsing binaries within 300 pc. The orbit statistic is 29.9, with 15.7 and 15.2 in the two telescopes separately. Flipping the signs of whole visits gives a chance of 10^-5.4 for this star, or about 0.02 false detections this strong in the whole search.
-- **TESS agrees.** A scan of the eclipse times from 50 to 4000 days peaks at 980 days. With starspot noise allowed to be correlated in time, the companion improves the log likelihood by 29.9. Forty simulations with spot noise alone gained at most 8.5.
+- **How it was picked.** The blind search left 39 orbits that would lie below 85 Jupiter masses if dark. We timed the eclipses of the 34 with TESS data. This one was then singled out as the lightest with clean eclipses of its own; two lighter ones failed that.
+- **TESS agrees.** A scan of the eclipse times from 50 to 4000 days peaks at 980 days. With starspot noise allowed to be correlated in time, the companion improves the log likelihood by 29.9. Forty simulations with spot noise alone gained at most 8.5. An independent second reduction of the eclipse times, with another method and no shared code, peaks at 972 days and reproduces the modelled shifts with a slope of 1.07 +- 0.10.
 - **The companion is dark.** The eclipse times respond to its mass, the sky motion to its mass minus its light. The fitted eclipse shift is about 170 seconds from earliest to latest. On the same orbit, even a star of 0.1 solar masses would shift them by about 1050 seconds.
 - **It is the right star.** TESS blends the target with a brighter, unrelated star 21 arcsec away (TIC 140659980). Gaia separates them: the target dims by 0.40 and 0.25 mag at the two eclipses, the neighbour by less than 0.02. A 2025 survey of TESS binaries [1] listed the same eclipses under the neighbour's name, with a weak 37 second timing signal at 407 days (2.8% chance), and suggested apsidal motion or activity. Our longer data set peaks at 980 days.
 - **No visible contaminant.** Gaia's residual image shows no extra star, compared with nine similar stars.
@@ -33,13 +36,13 @@ The mass lies near the 13 Jupiter mass limit for deuterium burning, with 86% of 
 ## What could still be wrong
 
 - **The strong Gaia significance needs our calibration.** It removes offsets common to all stars and was built without this one. Without it, the raw epochs give a statistic of 16.4 and a 1.4% chance over all periods. If the period is limited to the range TESS allows (930 to 1100 days), none of 2000 flipped data sets reaches the raw signal.
-- **The two orbits agree in period and mass, less decisively in phase.** With the companion's orbit shifted at random between the data sets, 1 of 40 trials fitted as well as the real one.
+- **The two orbits agree in period and mass, less decisively in phase.** With the companion's orbit shifted at random between the data sets, 1 of 40 trials fitted as well as the real one. We ran this test only on this system, but it was the best of 34 timed, so a chance match in phase is not excluded by this test alone.
 - **TESS alone does not fix the mass well.** It gives 10 to 91 Jupiter masses at 95%, with a median of 21. The precise mass needs Gaia.
 - **The stellar masses are estimates.** We assume 1.70 +- 0.15 solar masses in total, from colour and brightness. No spectra were used.
 
 ## How to test it
 
-The binary's own velocity should swing by about 0.30 km/s (half the full range), mostly near the companion's closest approach, next due about 8 January 2028 (BTJD 4779, 68% range 4764 to 4792). That passage should also change the eclipse times abruptly. Both are fitted-model forecasts made on 2026-12-22.
+The binary's own velocity should swing by about 0.30 km/s (half the full range), mostly near the companion's closest approach, next due about 8 January 2028 (BTJD 4779, 68% range 4765 to 4790). That passage should also change the eclipse times abruptly. Both are fitted-model forecasts made on 2026-12-22.
 
 ## Context
 

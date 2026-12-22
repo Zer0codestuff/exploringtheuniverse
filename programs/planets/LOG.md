@@ -321,3 +321,14 @@ Goal: planets at the astrometric noise floor from raw Gaia DR4 epochs. Newest en
 - If the foreign light is a wide unresolved star, the Gaia orbit is diluted and the companion is heavier than 81 M_J by 1/(1-l3), k would be 1/(1-l3); the measured
   k 1.02 (+0.35 -0.19) prefers none but allows 0.4 (k = 1.67). The parabola in the eclipse times also hints at a fourth, wide body.
 - Gaia raw epochs alone: 5-parameter chi2 290, with acceleration 287, orbit 89 (n = 77, S 40). The parabola does not show in the astrometry.
+- Triple node: model-free rank test (idea and first run by the coordinator, `coordinator_review/tilt_rank.py`) added to content.md and verify.py; verify passes. All seven bins p < 0.02, controls all p > 0.15.
+- Halo project host data: `src/halomet.py` -> `data/planets/halo/host.parquet`. Metallicity GSP-Spec calibrated (4731 stars), else XP (5243), else none (2393, mostly halo stars too cool/faint). LAMOST in the archive has no
+  metallicity column: dropped. GSP-Spec minus XP: median 0.00, scatter 0.2 (quartiles), halo 0.3. Masses: M_Ks relation of Mann+2019 where 2MASS exists, else MIST v1.2 (`data/planets/iso`); they agree to 8 to 10% (M_Ks higher).
+  `ucdbase.py` has SMP=halo.
+- TIC 140659978 node UPDATED with corrected eclipse times (+10 s, +627 s) and a new joint chain (6000 x 64, halves 14.8 and 14.9 M_J): m 14.9 +- 2.0 (was 15.1 +2.4 -1.9), P 949 +- 9 d (951), e 0.69 (0.685), tilt 15 +- 8 deg (15 +- 8).
+  Nothing moves. Added: 39 blind candidates below 85 M_J, 34 timed; where the tilt comes from; coordinator's independent reduction. verify.py --raw passes. The TESS-only posterior in the figure still uses the old secondary times (a constant offset
+  that its free inner e cos w absorbs).
+- Gaia 1651602052744098560 false alarms (`src/lttfa.py`): timing alone gains 15.1 in ln L at 967 d over curvature plus correlated noise; 300 noise-only sets reach at most 11.9 (99%: 9.0). So the timing period is real (< 1/300) and 2% from
+  Gaia's 985 d. BUT the phase gives no support: the dark companion predicted by Gaia alone fits as well after 12 of 39 phase shifts. No node yet: with only period and amplitude agreeing, an unexplained curvature and possible third light,
+  "81 M_J, dark" is not safe, and tilts above 20 deg are common among triples of this period ratio (our own triple node). Kept as candidate.
+- RUNNING: halo download (out/halocdn.log), `SMP=eb ebblind.py inject 2` (out/ebinj.log), then SMP=ebc.

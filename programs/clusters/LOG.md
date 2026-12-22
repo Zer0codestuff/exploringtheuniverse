@@ -113,3 +113,26 @@ verified; "contents" = text not recoverable, limits read from the rows. From now
 | b53cdeb4577ff13bb6d9 | unknown, ad hoc (nearby faint stars) | contents: gaia_source, parallax > 100, G 14.2 to 23.1 |
 | 969edadde2677785d753 | unknown, ad hoc (nearby faint stars) | contents: gaia_source, parallax > 60, G 14.2 to 22.6 |
 The planets agent states in its log that no finished node used a cut query.
+
+### Part A results (kill tests on the field selection), 2026-12-22 14:20
+- **A1a** (`src/a1a.py`, `a1a.parquet`): own single-star parallax agrees with the catalogue (median difference 0.0005 mas, scatter 0.0094). With parallax and proper motion from the Kepler fit 483 of 583 field binaries still pass every cut
+  (56 fail vt, 34 fail parallax S/N; 30 have vt < 190 km/s, none < 150); with the 7-parameter fit 506 of 583 (14 with vt < 190, none < 150). vt change: median -0.2, 16 to 84 percent -26 to +29 km/s. So the sample is not fed by disc stars.
+- **A1c** (rate against speed, efficiency corrected, `compare.rate`): vt 200-250 / 250-300 / 300-400 / 400-900 km/s: 9.36 / 9.40 / 8.96 / 7.84 percent per dex (ratios 7.0, 7.1, 6.7, 5.9). Total Galactocentric speed 0-150 / 150-220 / 220-280 / 280-350 / 350+:
+  8.8 / 9.2 / 9.4 / 8.7 / 10.1. Rotation (`src/kin.py`, `field_kin.parquet`): vphi < -100 9.1, -100..0 7.7, 0..50 10.0, 50..100 9.0, 100..150 8.5, 150..200 11.5, > 200 8.9.
+- The coordinator found that about a third of the "halo field" rotates with the disc (vphi > 150 km/s: thick disc). **New headline control = retrograde giants (vphi < 0): 2,734 stars, 134 binaries, 7.98 +- 0.70 percent per dex, ratio 5.96 (95 percent 4.4 to 8.2).** Full sample stays as second line (6.9).
+  This choice was made after seeing the full result, but moves the ratio down, not up.
+- Independent confirmations by the coordinator from official DR4 orbits (`coordinator_review/nss.py`, `sbperiod.py`): astrometric 23 against 264 stars, ratio 7.0; spectroscopic P > 146 d 6 against 55, ratio 7.0. DPAC orbits of cluster giants below 20 d are false.
+- Official astrometric orbits recovered by my detector (in-sample): field 222 of 238, clusters 19 of 19.
+
+### B0 pre-registration (written 14:20, before any epoch velocity of the B0 search was opened; the coordinator's hint 2.3 / 4.8 / 13.5 for 50-146 / 146-500 / 500-5000 d in DPAC orbits was known)
+R(P) = field over cluster companion rate, efficiency corrected, companions 0.1 to 0.8 Msun, P 20 d to 30 yr, giants small enough for each period (same radius limit in both samples).
+- **Never born** (binary formation suppressed at all separations): R is flat. R(20-146 d) = the astrometric value 6 to 7. Decision: 95 percent lower limit of R(20-146 d) above 3.5.
+- **Destroyed** (encounters): R close to 1 for tight pairs, a rise at a definite period, then a high value. Decision: 95 percent upper limit of R(20-146 d) below 3.5 AND the broken model better than the flat one by 2 ln L > 6.
+- Anything else = undecided, and is reported as undecided. The slope d ln R / d ln P (power law) and its error are reported in every case. Bins fixed now: 20-60, 60-146, 146-500, 500-1000 d (velocities), 0.4-2.2, 2.2-4.5, 4.5-13 yr (astrometry).
+- Caveat stated now: a cluster could also be born with only its wide pairs missing (a density-dependent maximum separation at formation). That has the same shape as destruction and R(P) alone cannot separate the two.
+- **A2 metallicity** (`src/a2get.py`, `props.py`, `andrae.py`, `a2.py`): XP metallicities (Andrae+ 2023 vetted giants, 84 percent of field, 52 percent of cluster stars), put on the Harris scale with 31 cluster medians (scatter 0.12 dex). Field [Fe/H] median -0.75
+  (5 to 95 percent -1.77 to -0.32), retrograde -1.16, clusters -1.53. 28 percent of the field sample has vphi > 150 km/s and [Fe/H] > -1 (thick disc); 33 percent has vphi > 150 at any metallicity.
+  The field rate does not depend on metallicity (9.0 +- 0.8 below -1, 9.4 +- 0.5 above). **Clusters at the metallicity-matched field rate: 428 +- 35 expected, 60 found, ratio 7.1 (5.3 to 9.6); with retrograde stars only 395 +- 48, ratio 6.5 (4.6 to 9.1).**
+  Per metallicity bin the ratio is 14 (< -1.9), 8.8, 7.2, 6.8, 4.8 (-1.0 to -0.6; M71 is in it). Cluster by cluster: 47 Tuc 95 expected 11 found, omega Cen 86/14, NGC 6397 56/1, NGC 6752 31/1, NGC 3201 27/8, M22 23/3, M4-like small ones see script; M71 14/10.
+- **A3 evolutionary state** (`src/a3.py`, dereddened): ratios 8.4, 10.1, 6.7, 3.6 (clump and horizontal branch), 14, 6.0, 7.1 from M_G0 -4 to 3. **Below the horizontal branch (M_G0 1.1 to 3, radii 4 to 8 Rsun): 121 of 2,966 field, 11 of 2,630 cluster, ratio 5.8 (3.2 to 12).**
+  With retrograde field stars only 18 of 768, ratio 3.0 (1.4 to 7.1): field rate 4.9 +- 1.2 there against 10.5 for luminous retrograde giants. Small numbers, so 7,910 more retrograde giants are being fetched (`retro.parquet`, `ep/retro`).

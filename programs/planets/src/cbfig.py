@@ -3,9 +3,9 @@ import sys, os; N = 'nodes/circumbinary-companion-tic-140659978/'; sys.path.inse
 A, B, G = '#2a5caa', '#c8553d', '#1f8a5b'; MJ = 1047.6; J = pd.read_csv(N + 'data/posterior_joint.csv'); GA = pd.read_csv(N + 'data/posterior_gaia_only.csv'); fig, ax = plt.subplots(1, 3, figsize=(15, 4.6))
 # eclipse times
 e = pd.read_csv(N + 'data/eclipse_times.csv'); p, s = e[(e.eclipse == 'primary') & (e.err_s < 60)], e[(e.eclipse == 'secondary') & (e.err_s < 100)]; P0, T0 = 9.440098, e[e.eclipse == 'primary'].t_btjd.iloc[50]; tp, ts = p.t_btjd.values, s.t_btjd.values
-q = [.01525, 948.764, .6541, .044, 2875.12, -.04275, .2017, P0 - 1.012e-5, T0 - .3622e-3]; r1, r2 = model(q, .95, .70, tp, ts, 88.48, 10.99); a = ax[0]
+q = [.013686, 950.5086, .67798, .02508, 2877.2708, -.041394, .22222, P0 - 1.2517e-5, T0 - .29166e-3]; r1, r2 = model(q, .95, .70, tp, ts, 95.12, -6.743); a = ax[0]
 g1 = T0 + P0 * np.arange(np.ceil((1310 - T0) / P0), np.floor((4030 - T0) / P0)); g2 = g1 + ((ts - T0) / P0 % 1).mean() * P0
-m1, _ = model(q, .95, .70, g1, ts, 88.48, 10.99)          # model() returns model minus observed
+m1, _ = model(q, .95, .70, g1, ts, 95.12, -6.743)          # model() returns model minus observed
 lin = lambda t: np.column_stack([np.ones(len(t)), (t - 2700) / 1000]); k = np.linalg.lstsq(lin(tp) / np.hypot(p.err_s.values, 25)[:, None], ((tp - T0 - P0 * np.round((tp - T0) / P0)) * 86400) / np.hypot(p.err_s.values, 25), rcond=None)[0]
 o = (tp - T0 - P0 * np.round((tp - T0) / P0)) * 86400; mod = o + r1 * 86400; yy = o - lin(tp) @ k; mm = m1 * 86400 - lin(g1) @ k
 pd.DataFrame(dict(t=tp, oc=yy)).to_csv('programs/planets/out/cbfig_oc.csv', index=False); b = np.floor((tp - 1300) / 60); bx = [(tp[b == i].mean(), np.average(yy[b == i], weights=1 / np.hypot(p.err_s.values[b == i], 25) ** 2), (1 / np.hypot(p.err_s.values[b == i], 25) ** 2).sum() ** -.5) for i in np.unique(b)]; bx = np.array(bx)

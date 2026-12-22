@@ -91,3 +91,17 @@ Not chosen: gravity tests (planetary ranging wins by orders of magnitude for Q2,
   - impulse, best transverse kick over all dates: candidate dchi2 > 38, detection dchi2 > 52; three-component impulse 66 and 90.
   - quality cut: at least 12 Gaia transits, 25 normal points, fewer than 20 percent of ground points rejected, Gaia noise factor f < 3.
   - a detection must also survive leaving out each station and each half of the data in time.
+
+### 2026-12-22 14:30 Goal 3 (passing dark compact objects) dropped after a forecast on paper
+- Local density 0.4 GeV/cm3, 270 km/s, 5 sigma kick of 150 um/s on one of 200,000 asteroids in 30 yr. A black hole of 1e21 g must pass within about 3,300 km of an asteroid;
+  the expected number of kicked asteroids is about 1e-6 for 1e21 g if black holes were all of the dark matter, and 1e-10 for 1e17 g. The limit would be a million times above the
+  known density, so it is not worth computing. A heavier object kicks many asteroids but crosses less than once per 1e4 yr. Planetary ranging is the better tool.
+### 14:30 Goal 2: masses
+- First solution with bin 0 only (5 percent of the asteroids): Ceres 62.54 +- 0.08 km3/s2 (reference 62.64), Vesta 17.316 +- 0.044 (Dawn 17.288), pull against the
+  reference catalogue 0.77 robust. The method works; the error should fall by 4 with all bins.
+- **The claimed ultradense asteroids.** `ultradense_carry2012.csv`: all 54 entries of Carry (2012, arXiv:1203.4336) above 8 g/cm3 (Polyhymnia 75, Ludmilla 74, Atala 48, De Sitter 450 ...).
+  LaForge+2023 (EPJP 138, 812) and Kiren+2024 (EPJP 139, 547) use Polyhymnia as evidence for superheavy elements or degenerate dark matter. Rubin & Burbine 2026
+  (EPJP 141, 175) answer with composition arguments only and quote the latest mass (Tang+: 1.03 +- 0.40 e18 kg, 12.5 g/cm3). Fuentes-Munoz+2025 has no measured mass for (33).
+  So a measured mass that excludes this is still missing.
+- `encspec.py` finds all encounters of 69 special bodies with all asteroids, `forced.py` refits the best targets with mass columns for them.
+- Memory bug of the first `ms.py`: every access to a member of an npz file loads it again, and slices kept each copy alive. Load once.

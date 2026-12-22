@@ -6,7 +6,8 @@ import ephem as E
 def acc(b,src='data/solarsystem/joint/',dst='data/solarsystem/mass/'):
     I=[];Nn=[];bb=[];tg=[];gm=[];qq=[];t0=time.time()
     def objs():
-        for sdir in (src,'data/solarsystem/rep/'):
+        for sdir in ((src,'data/solarsystem/rep/') if 'joint' in src else (src,)):
+            if not os.path.exists(f'{sdir}b{b:02d}.npz'): continue
             J.JD=sdir; B=J.Bin(b); med=np.array([np.median(np.abs(B.gh[B.ga[i]:B.ga[i+1],4:6]).max(1)) if B.ga[i+1]>B.ga[i]+5 else np.nan for i in range(len(B.rec))])
             for i in np.flatnonzero((np.diff(B.a)>=12)&(np.diff(B.ga)>=25)&(np.diff(B.ma)>0)&(med<=3)): yield B.get(i)
     for d in objs():
@@ -43,3 +44,6 @@ def solve(T,keep,prior,drop=(),w=None):
     d=np.sqrt(np.diagonal(N)).copy(); C=sl.cho_solve(sl.cho_factor(N/np.outer(d,d)),np.eye(n)); x=C@(b/d)/d; return x,np.sqrt(np.diagonal(C))/d,C/np.outer(d,d)
 if __name__=='__main__':
     if sys.argv[1]=='acc': acc(int(sys.argv[2]))
+    if sys.argv[1]=='forced':
+        for b in range(20):
+            if os.path.exists(f'data/solarsystem/forced/b{b:02d}.npz') and not os.path.exists(f'data/solarsystem/massf/m{b:02d}.npz'): acc(b,'data/solarsystem/forced/','data/solarsystem/massf/')

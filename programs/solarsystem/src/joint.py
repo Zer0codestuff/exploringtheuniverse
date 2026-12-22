@@ -90,7 +90,7 @@ class LLib:
             c=np.array(s.L[i]); F=c[:,6:].reshape(n,K.S,3); out[:,a]=(c[:,None,:3]+th[None,:,None]*H*c[:,None,3:6]+H*H*np.einsum('tj,kjd->ktd',W,F)).reshape(-1,3)
         return out
 EX0=np.zeros((1,0,3));GX0=np.zeros(0);CM0=np.zeros(0,dtype=np.int64)
-def joint(o,x,v,tg,num,T,T2,L,G,dobs,ng=np.zeros(3),win=12.,agg=True,force8=False):
+def joint(o,x,v,tg,num,T,T2,L,G,dobs,ng=np.zeros(3),win=12.,agg=True,force8=False,force=()):
     k0=int(round((tg-T.t0)/T.h)); n=T.n; sk=np.flatnonzero(L.idm==num); sk=int(sk[0]) if len(sk) else -1
     if not hasattr(T,'d9'): T.d9=(np.zeros((n,3,9)),np.zeros((n,3,9)),np.zeros((n,K.S,3,9)))
     K2.integrate(x,v,k0,0,n,T.h,T.sun,T.vsun,T.pl,E.GMPL,T.ast,T.gma,sk,np.zeros(3),0,EX0,GX0,CM0,9,False,T.X0,T.V0,T.F,*T.d9)
@@ -100,6 +100,9 @@ def joint(o,x,v,tg,num,T,T2,L,G,dobs,ng=np.zeros(3),win=12.,agg=True,force8=Fals
     strengths(X,V,L.Pm,L.Vm,L.gmm_enc,T.h,0,n,s1,b1,t1); strengths(X,V,L.Pl,L.Vl,L.gm,T.h,0,n,s2,b2,t2); s1*=U; s2*=U
     if sk>=0: s1[sk]=0
     s2[L.num==num]=0; ie=np.argsort(-s2)[:25]; ie=ie[s2[ie]>3e-7]; cx=[a for a in range(len(ie)) if s2[ie[a]]>1.5e-6][:7]; im=[i for i in np.argsort(-s1)[:7] if s1[i]>3e-6]
+    if len(force):   # mass columns for chosen bodies whatever their strength
+        im=list(im)+[i for i in np.flatnonzero(np.isin(L.idm,force)) if i not in im and s1[i]>1e-7]; fi=[i for i in np.flatnonzero(np.isin(L.num,force)) if s2[i]>1e-7]
+        ie=np.array(list(ie)+[i for i in fi if i not in ie],dtype=int); cx=cx+[a for a in range(len(ie)) if ie[a] in fi and a not in cx]
     sb=[(s1[i],b1[i]) for i in range(nm) if s1[i]>8e-7]+[(s2[i],b2[i]) for i in ie]; hh=2. if (rp<1.6 or any(b_<0.008 and q_>1e-6 or b_<0.002 for q_,b_ in sb)) and not force8 else 8.; TT=T if hh==8. else T2; r=int(round(T.h/hh))
     ex=L.nodes(ie,hh); gmx=L.gm[ie]; cm=np.array(im+[nm+a for a in cx],dtype=np.int64); NC=9+len(cm)
     if not hasattr(TT,'yb'): TT.yb={}
