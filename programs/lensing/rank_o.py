@@ -1,0 +1,5 @@
+import sys, os, numpy as np, pandas as pd
+R = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); pd.set_option("display.width", 260)
+r = pd.read_parquet(R + "/data/ogle/fits.parquet"); T = pd.read_parquet(R + "/data/ogle/targets.parquet")[["ev", "phot_g_mean_mag", "dpac"]].rename(columns={"phot_g_mean_mag": "G"}); r = r.merge(T, on="ev"); r["M"] = r.p_thE / 8.144 / r.p_piE; r["eM"] = r.M * np.hypot(r.p_ethE / r.p_thE, r.p_epiE / r.p_piE); r["DL"] = 1 / (r.p_thE * r.p_piE + np.clip(r.p_plx, .1, 1)); r["r2"] = r.p_ca / (r.p_nA - 11); r["r2o"] = r.p_so
+for c in (9, 16, 25, 40): print("dchi2 >", c, " real", (r.sp > c).sum(), " control", (r.sm > c).sum(), " of", len(r))
+r["mu"] = r.p_thE / r.p_tE; q = r[(r.sp > 12)].sort_values("sp", ascending=False); print(q[["ev", "source_id", "G", "dpac", "sp", "sm", "c0a", "p_ca", "p_nA", "p_t0", "p_tE", "p_u0", "p_piE", "p_epiE", "p_thE", "p_ethE", "M", "eM", "DL", "mu", "p_plx", "p_fs", "p_gs", "p_vimE", "p_vimN", "p_so", "p_nO", "p_nG"]].head(int(sys.argv[1]) if len(sys.argv) > 1 else 40).round(3).to_string(index=False))

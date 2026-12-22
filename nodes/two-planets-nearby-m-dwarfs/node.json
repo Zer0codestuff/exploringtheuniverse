@@ -1,0 +1,10 @@
+{
+  "parent_ids": [
+    "2a1283d1-0b15-488a-84bf-0670285be93c"
+  ],
+  "title": "Two cold planets around nearby red dwarfs from Gaia DR4 epochs: a Jupiter at GJ 10840 and a sub-Saturn at GJ 362",
+  "summary": "Gaia DR4 publishes only accelerations for the red dwarfs GJ 10840 (14.0 pc) and GJ 362 (11.9 pc). After correcting a colour-dependent offset between Gaia's telescopes, raw epochs resolve both into planets. Adding the 1991 Hipparcos position gives GJ 10840 b 0.93 (+0.09, -0.07) Jupiter masses at 3.1 au. GJ 362 b has 68 +/- 8 Earth masses at 2.1 au, among the lightest planets first found by astrometry, and CARMENES velocities agree with its predicted amplitude. GJ 10840 has no public velocities, and GJ 362's orbit covers little more than one period.",
+  "tag_ids": [
+    "9ce0e8f0-3d9f-4676-ae9c-bf19519b7cdb"
+  ]
+}

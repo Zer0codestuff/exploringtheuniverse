@@ -113,3 +113,19 @@ def bin_transits(c, floor=0.0, nclip=4.0, nmin=3):
 def load(sid, floor=0.0):
     """Convenience: clean, transit-binned epoch astrometry for one source."""
     return bin_transits(ccds(fetch([sid])[int(sid)]), floor=floor)
+
+
+def load_phot(sid, astrom=None):
+    """G transit photometry as DataFrame(t, m, e, bp, rp, tid), t in Julian years from J2017.5 TCB (observation times are already
+    barycentric). Pass the raw EPOCH_ASTROMETRY frame to drop transits flagged multipeak or blended, as Kaczmarek et al. do."""
+    p = fetch([sid], "EPOCH_PHOTOMETRY")[int(sid)]
+    if not len(p):
+        return pd.DataFrame(columns=["t", "m", "e", "bp", "rp", "tid"])
+    d = pd.DataFrame(dict(t=pd.to_numeric(p.g_obs_time, errors="coerce"), m=pd.to_numeric(p.g_mag, errors="coerce"),
+                          e=1.0857 / pd.to_numeric(p.g_flux_over_error, errors="coerce"), bp=pd.to_numeric(p.bp_mag, errors="coerce"),
+                          rp=pd.to_numeric(p.rp_mag, errors="coerce"), tid=p.transit_id))
+    d["t"] = d.t / 365.25 - 7.5 if d.t.median() < 1e5 else (d.t - T_REF_NS) / YR_NS
+    if astrom is not None:
+        bad = astrom.transit_id[(astrom.multipeak.astype(str).str.lower() == "true") | (astrom.blended.astype(str).str.lower() == "true")]
+        d = d[~d.tid.isin(bad)]
+    return d[np.isfinite(d.m) & np.isfinite(d.e) & np.isfinite(d.t)].sort_values("t").reset_index(drop=True)

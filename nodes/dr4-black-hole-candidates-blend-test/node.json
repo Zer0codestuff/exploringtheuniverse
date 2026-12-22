@@ -1,0 +1,6 @@
+{
+  "parent_ids": ["2a1283d1-0b15-488a-84bf-0670285be93c"],
+  "title": "Of the Gaia DR4 black hole lens candidates, ULENS-0826 survives light from an unseen companion; the 8.5 solar mass candidate ULENS-0521 does not need a black hole",
+  "summary": "The first Gaia DR4 study of dark microlenses reported one certain isolated black hole (ULENS-0826) and three likely ones, assuming no unresolved star shares the light. We refitted all 28 published candidates from the raw epochs, letting an unseen star sit anywhere within Gaia's resolution and letting neighbouring scans share errors. ULENS-0826 keeps its mass: 4.9 (+0.8, -0.6) solar masses, with 99% probability above 3. ULENS-0521, published at 8.5 (+10.3, -2.9), prefers a companion star by a Bayes factor of about e^21; its lens then weighs 1.2 (+0.9, -0.5) solar masses, with under 1% probability above 5. None of 1,000 simulated companion-free events gains as much. Six other detections of a mass-dependent shift survive every test.",
+  "tag_ids": []
+}

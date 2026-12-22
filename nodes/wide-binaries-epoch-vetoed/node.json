@@ -1,0 +1,6 @@
+{
+  "parent_ids": ["2a1283d1-0b15-488a-84bf-0670285be93c"],
+  "title": "Wide binaries cleaned star by star with Gaia DR4 epochs show no MOND-like boost of gravity below 1e-10 m/s^2",
+  "summary": "Some analyses of wide binary stars report gravity about 40% stronger than Newton at very low acceleration; others blame unseen third stars. This preregistered test searched the raw Gaia DR4 epochs of both stars in 15,662 pairs for companions of their own, measured the efficiency of that search with 576,000 injections, and modelled the companions that escape it. In the 9,483 surviving pairs the boost amplitude is A = 0.20 +/- 0.19, where 0 is Newton and 1 is a MOND-like boost of 1.4: the boost is excluded at 4.2 sigma and Newton is 1.05 sigma away. Pairs flagged by their own epochs hold the fast tail: 22% of them move faster than 1.6 times circular speed, against 4.5% of clean pairs.",
+  "tag_ids": ["9ce0e8f0-3d9f-4676-ae9c-bf19519b7cdb", "e767cf18-6982-4555-a153-832a1cf8a3a3", "14f8c06f-90df-439e-901d-0a34393a8b2f"]
+}

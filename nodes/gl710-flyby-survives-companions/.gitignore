@@ -1,0 +1,5 @@
+cache/
+data/dynamics/raw/
+data/dynamics/*.parquet
+data/dynamics/gl710*
+__pycache__/

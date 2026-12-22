@@ -1,0 +1,10 @@
+{
+  "parent_ids": [
+    "2a1283d1-0b15-488a-84bf-0670285be93c"
+  ],
+  "title": "GJ 371 b: a two-Jupiter-mass planet on a 403-day orbit, found blind in Gaia DR4 epochs and confirmed by forgotten Keck velocities",
+  "summary": "A blind search of raw Gaia DR4 epochs for 4,353 stars within 25 pc found a 389-day wobble in the K dwarf GJ 371 (20.5 pc) that is in no published orbit table. Eleven archival Keck velocities from 2008 to 2014, never flagged as a planet, independently give their best period at 404 days. One Keplerian orbit fits both: 2.03 (+0.17, -0.18) Jupiter masses, P = 402.7 +/- 1.6 d, 0.94 au. The velocities fall in only six epochs and the period is close to one year, so a few new velocities are the obvious check.",
+  "tag_ids": [
+    "9ce0e8f0-3d9f-4676-ae9c-bf19519b7cdb"
+  ]
+}

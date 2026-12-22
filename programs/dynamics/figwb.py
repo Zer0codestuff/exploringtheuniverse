@@ -1,0 +1,13 @@
+import sys, json, numpy as np, pandas as pd, matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
+sys.path.insert(0, "programs/dynamics"); import wbfit as F, wbtrip as Tr, wb_mock as M1
+from wb_posthoc import load
+B, O, K, T, G = "#257de0", "#f47230", "#191919", "#666666", "#9c9c9c"; plt.rcParams.update({"font.size": 10, "axes.edgecolor": G, "axes.labelcolor": K, "xtick.color": T, "ytick.color": T, "axes.spines.top": False, "axes.spines.right": False, "axes.titlesize": 11, "axes.titlelocation": "left"})
+c = load(); R = json.load(open("data/dynamics/wb_result.json"))[0]; p, j = c[c.C2], c[c.ep & ~c.C2]; fig, ax = plt.subplots(1, 3, figsize=(14, 4.3), gridspec_kw=dict(wspace=.3))
+a = ax[0]; lg = np.linspace(-11.2, -7, 200); K0 = R["AK"]; a.plot(10 ** lg, np.full(200, K0), color=K, lw=2); a.plot(10 ** lg, K0 * M1.boost(lg, True), color=K, lw=2, ls=(0, (4, 2)))
+for i, r in enumerate(R["bins"]): m = 10 ** p.lg[(p.lg >= F.GB[i]) & (p.lg < F.GB[i + 1])].median(); a.errorbar(m, r["gamma"], [[r["gamma"] - r["lo"]], [r["hi"] - r["gamma"]]], fmt="o", ms=8, color=B, mec="white", mew=1.5, elinewidth=2)
+a.set_xscale("log"); a.set_ylim(.8, 1.5); a.set_xlabel("Newtonian acceleration between the stars [m/s$^2$]"); a.set_ylabel("Strength of gravity (Newton = 1)"); a.text(7e-12, 1.41, "MOND-like boost", color=K); a.text(6e-12, .88, "Newton (fitted mass scale 0.97)", color=K); a.set_title("Pairs that pass the epoch veto")
+a = ax[1]; e = np.arange(0, 5.01, .25)
+for d, col, nm in ((p, B, "both stars pass"), (j, O, "flagged by own epochs")): x = d.x[d.lg < -10]; h = np.histogram(x, e)[0] / len(x) / .25; a.stairs(h, e, color=col, lw=2, label="%s (%d pairs)" % (nm, len(x)))
+a.axvline(2 ** .5, color=G, lw=1, ls="--"); a.text(1.5, 1.38, "fastest bound pair", color=T, va="top"); a.set_ylim(0, 1.4); a.set_xlim(0, 5); a.set_xlabel("Relative speed / circular speed"); a.set_ylabel("Probability density"); a.legend(frameon=False, loc="upper right", bbox_to_anchor=(1.04, .9), fontsize=9, labelcolor=K); a.set_title("Lowest accelerations, below 10$^{-10}$ m/s$^2$")
+a = ax[2]; d = Tr.inj(); b = np.arange(0, 7.6, .5); y = [1 - Tr.ok(d[(d.lp >= u) & (d.lp < u + .5)], "C2").mean() for u in b[:-1]]; a.plot(10 ** (b[:-1] + .25) / 365.25, np.array(y) * 100, color=B, lw=2, marker="o", ms=6, mec="white"); a.set_xscale("log"); a.set_ylim(0, 105); a.set_xlabel("Period of the hidden companion [yr]"); a.set_ylabel("Caught by the epoch veto [%]"); a.set_title("Injected companions, real scanning sequences"); a.axhline(3, color=G, lw=1, ls="--"); a.text(5e-3, 6, "false alarms 3%", color=T)
+fig.savefig("nodes/wide-binaries-epoch-vetoed/figure1.png", dpi=150, bbox_inches="tight", facecolor="white"); print(len(p), len(j), (p.lg < -10).sum(), (j.lg < -10).sum())

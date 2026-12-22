@@ -1,0 +1,6 @@
+{
+  "parent_ids": ["2a1283d1-0b15-488a-84bf-0670285be93c"],
+  "title": "HD 7977 almost certainly did not graze the Solar System: Gaia DR4 epochs show it is an accelerating binary that passed about 1.8 pc away",
+  "summary": "HD 7977 was the closest published past stellar flyby (0.011 to 0.064 pc, 2.5 to 2.8 Myr ago) and has been invoked for an ongoing comet shower and for limits on paleoclimate reconstructions. Its raw Gaia DR4 epochs show a sky acceleration of 0.58 mas/yr^2 (delta lnL = 107, seen independently in both fields of view), so every published flyby distance used orbital motion of an unseen companion as if it were the star's own motion. Marginalising over companion orbits and using the Tycho-2 1991 position gives a closest approach of 1.8 pc (90% interval 1.2 to 2.8 pc). A passage inside 0.1 pc has probability about 2e-5, and below 1e-3 even when Tycho-2 is ignored.",
+  "tag_ids": ["9ce0e8f0-3d9f-4676-ae9c-bf19519b7cdb"]
+}

@@ -1,0 +1,12 @@
+"""Luminous-binary alternative: a stellar companion of similar brightness moves the photocentre by a_rel (B - beta), which can be tiny for near twins.
+Monte Carlo prior: mass ratio uniform 0.13 to 1 plus a 10% twin excess (q > 0.95), isotropic orbits, luminosities from the G and K mass-luminosity relations.
+Returns P(photocentre within the measured 95% interval | stellar companion at that period), prior odds against planets and the luminosity excess such a twin needs."""
+import sys, json; sys.path.insert(0, '.'); import numpy as np, pandas as pd
+O = 'programs/planets/out/'; c = pd.read_parquet(O + 'cat.parquet'); b = pd.read_parquet(O + 'b25k.parquet').drop_duplicates('sid').set_index('sid'); T = dict(hd9986=(2585856120791459584, 39.30, 1.02), gj371=(3847128380281953664, 48.70, .684), gj362=(1071195187567668480, 84.27, .425), gj10840=(2910909931633597312, 71.19, .513))
+rng = np.random.default_rng(0); n = 4_000_000; q = np.where(rng.random(n) < .1, rng.uniform(.95, 1, n), rng.uniform(.13, 1, n)); C = c[(c.plx > 40) & c.G.notna() & (c.ruwe < 1.4)]; MG = C.G + 5 * np.log10(C.plx / 100)
+m_, g_ = np.array([.08, .1, .15, .2, .3, .4, .5, .6, .7, .8, .9, 1., 1.05]), np.array([17., 14.6, 12.5, 11.6, 10.6, 9.75, 8.9, 8.1, 7.2, 6.3, 5.4, 4.65, 4.4])      # main sequence M_G(mass), Pecaut & Mamajek 2013 / Mann 2019 based
+for k, (s, plx, M) in T.items():
+    f = json.load(open(O + f'final_{k}.json')); lo, hi = f['a_uas'][0], f['a_uas'][4]; P = f['P'][2] / 365.25; G = c.loc[s].G if s in c.index else 6.635; col = c.loc[s].C if s in c.index else .80; mg = G + 5 * np.log10(plx / 100)
+    d = MG[(abs(C.C - col) < .06) & (C.index != s)]; off = mg - d.median(); sc = 1.4826 * (d - d.median()).abs().median()
+    M2 = q * M; L = 10 ** (-.4 * (np.interp(M2, m_, g_) - np.interp(M, m_, g_))); be = L / (1 + L); B = q / (1 + q); ar = ((M + M2) * P * P) ** (1 / 3) * plx * 1e3; a = ar * abs(B - be); w = (a > lo) & (a < hi); K = 29785 * ((M + M2) / P) ** (1 / 3) * q / (1 + q)
+    print(f'{k}: photocentre {lo:.0f}-{hi:.0f} uas; relative orbit {np.median(ar[w]) / 1e3:.0f} mas; P(match | star at this period) {w.mean():.2e}; those have q {np.percentile(q[w], [2.5, 50, 97.5]).round(3)} dG {np.percentile(-2.5 * np.log10(L[w]), [50, 97.5]).round(2)}; line-of-sight speed split 2K = {2 * np.median(K[w]) / 1e3:.1f} km/s x sin i; CMD: {off:+.2f} mag from the median of {len(d)} stars of the same colour (scatter {sc:.2f}); a twin needs -0.75')

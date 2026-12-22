@@ -31,7 +31,7 @@ def tap(q, cache=True, timeout=180, retries=4):
     for k in range(retries):
         try:
             r = requests.post(BASE + "/sync", data=dict(REQUEST="doQuery", LANG="ADQL", FORMAT="csv", QUERY=q), timeout=timeout)
-            if r.status_code >= 500 and b"<" not in r.content[:50]:
+            if r.status_code >= 500 and (b"<" not in r.content[:50] or b"overloaded" in r.content):
                 raise requests.ConnectionError(r.status_code)
             df = _parse(r.content)
             df.to_parquet(p)

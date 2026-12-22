@@ -1,0 +1,7 @@
+"""Add OGLE events that peaked before 2013 but are long enough (tE > 90 d) to leave a decaying deflection in the Gaia window (OGLE-2011-BLG-0462 is the known case)."""
+import sys, os, pandas as pd, numpy as np
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import ogle; R = ogle.R
+if __name__ == "__main__":
+    d = pd.read_parquet(R + "/data/ogle/ews.parquet"); d = d[(d.tE > 90) & (d.tE < 3000) & (d.Ibl < 18.5) & (d.t <= -4.5) & (d.A > 1.02)].reset_index(drop=True); g = ogle.bulk_cone(d.rad.values, d.ded.values, 1.2, 1); m = g.merge(d, left_on="j", right_index=True); m["gi"] = m.phot_g_mean_mag - m.Ibl
+    m = m[(m.sep < .6) & (m.gi < 4) & (m.gi > -.8) & (m.phot_g_mean_mag < 19.5)].sort_values("sep").drop_duplicates("ev"); V = pd.read_parquet(R + "/data/allsky/cat/VariMicrolensing.parquet"); m["dpac"] = m.source_id.isin(V.source_id); T = pd.read_parquet(R + "/data/ogle/targets.parquet"); T = pd.concat([T, m[~m.ev.isin(T.ev)]], ignore_index=True); T["rank"] = T["rank"].fillna(99); T.to_parquet(R + "/data/ogle/targets.parquet"); print(len(m), len(T)); print(m[["ev", "source_id", "phot_g_mean_mag", "Ibl", "t", "tE", "u0", "fbl", "sep", "ruwe"]].round(2).to_string())
+    p = [x.strip() for x in open(R + "/data/lensing/prio.txt")]; open(R + "/data/lensing/prio.txt", "w").write("\n".join(p[:40] + m.sort_values("tE", ascending=False).source_id.astype(str).tolist() + p[40:]) + "\n")

@@ -132,3 +132,99 @@ def deflect(uE, uN):
 
 def magnification(u2):
     return (u2 + 2) / np.sqrt(u2 * (u2 + 4))
+
+
+# lens_* conventions: u = (source - lens)/theta_E = (t-t0)/tE * d + u0 * n - piE * F(t), with d = (sin phi, cos phi) in (E, N) the
+# direction of the source relative to the lens, n = (cos phi, -sin phi), and F = (pE, pN) the barycentric parallax factors, so
+# w = 5p model + theta_E * [sin th * D_E + cos th * D_N],  D = u/(u^2+2) for a dark lens, and G = G0 - 2.5 log10(fs A + 1 - fs).
+def parallax_factors(t, ra, dec):
+    """(pE, pN) at Julian years from J2017.5 TCB: fw = sin(th)*pE + cos(th)*pN."""
+    import os, sys
+    d = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "programs", "allsky")
+    if d not in sys.path:
+        sys.path.append(d)
+    import ephem
+    return ephem.factors(np.asarray(t) * ephem.YR + ephem.TREF, ra, dec)
+
+
+def lens_u(t, pE, pN, t0, tE, u0, phi, piE):
+    x = (t - t0) / tE; s, c = np.sin(phi), np.cos(phi)
+    return x * s + u0 * c - piE * pE, x * c - u0 * s - piE * pN
+
+
+def lens_terms(q, b, ph, fs=1.0):
+    """Astrometric template (per theta_E) at b and magnitude change at ph for q = (t0, ln tE, u0, phi, ln piE)."""
+    a = (q[0], np.exp(q[1]), q[2], q[3], np.exp(q[4]))
+    uE, uN = lens_u(b.t.values, b.pE.values, b.pN.values, *a); u2 = uE ** 2 + uN ** 2
+    if fs == 1:
+        k = 1 / (u2 + 2)
+    else:                                                          # luminous lens, relative to the unlensed flux centroid
+        A = magnification(u2); k = fs * A / (fs * A + 1 - fs) * (1 + 1 / (u2 + 2)) - fs
+    D = np.sin(b.th.values) * uE * k + np.cos(b.th.values) * uN * k
+    if ph is None:
+        return D, None
+    vE, vN = lens_u(ph.t.values, ph.pE.values, ph.pN.values, *a)
+    return D, -2.5 * np.log10(fs * magnification(vE ** 2 + vN ** 2) + 1 - fs)
+
+
+def lens_resid(q, b, ph, jit=0.0, pjit=0.0, fs=1.0, full=False):
+    """Whitened residuals with the linear parameters (5p, theta_E, G0) solved analytically."""
+    D, dm = lens_terms(q, b, ph, fs); e = np.hypot(b.s.values, jit)
+    X = np.column_stack([design(b, 1), D]); p, C, r, _ = wlsq(X, b.w.values, e); out = r / e; m0 = np.nan
+    if ph is not None:
+        pe = np.hypot(ph.e.values, pjit); y = ph.m.values - dm; W = 1 / pe ** 2; m0 = (y * W).sum() / W.sum()
+        out = np.r_[out, (y - m0) / pe]
+    return (out, p, C, m0) if full else out
+
+
+def lens_fit(b, ph=None, ra=None, dec=None, jit=0.0, pjit=0.0, starts=None, nstart=60, seed=0, fs=1.0, tE=(0.02, 5.0), t0=None, u0max=8.0):
+    """Joint fit. b: epochs.load frame. ph: DataFrame(t, m, e) or None (astrometry only). Returns the best physical (theta_E > 0) solution."""
+    b = b.copy(); b["pE"], b["pN"] = parallax_factors(b.t.values, ra, dec)
+    if ph is not None:
+        ph = ph.copy(); ph["pE"], ph["pN"] = parallax_factors(ph.t.values, ra, dec)
+    g = np.random.default_rng(seed); lo, hi = b.t.min(), b.t.max(); best = None
+    L = [lo - 1.5, np.log(tE[0]), -u0max, -20.0, np.log(3e-3)]; U = [hi + 1.5, np.log(tE[1]), u0max, 20.0, np.log(3.0)]
+    S = [] if starts is None else [np.asarray(s, float) for s in starts]
+    for _ in range(nstart):
+        S.append(np.array([g.uniform(lo, hi) if t0 is None else g.normal(*t0), g.uniform(np.log(0.08), np.log(1.5)),
+                           g.choice([-1, 1]) * np.exp(g.uniform(np.log(0.15), np.log(4))), g.uniform(-np.pi, np.pi), np.log(g.choice([0.03, 0.1, 0.3]))]))
+    for s in S:
+        try:
+            r = least_squares(lens_resid, np.clip(s, np.add(L, 1e-6), np.subtract(U, 1e-6)), bounds=(L, U), args=(b, ph, jit, pjit, fs), x_scale=[.1, .3, .3, .3, .5], max_nfev=120)
+        except (ValueError, np.linalg.LinAlgError):
+            continue
+        o, p, C, m0 = lens_resid(r.x, b, ph, jit, pjit, fs, True)
+        if p[5] > 0 and (best is None or 2 * r.cost < best["chi2"]):
+            best = dict(chi2=2 * r.cost, q=r.x, p=p, G0=m0, cov=C, res=o, chi2_ast=float((o[:len(b)] ** 2).sum()), chi2_phot=float((o[len(b):] ** 2).sum()))
+    if best:
+        q = best["q"]; th, pi = best["p"][5], np.exp(q[4])
+        best.update(t0=q[0], tE=np.exp(q[1]), u0=q[2], phi=q[3], piE=pi, thetaE=th, thetaE_err=np.sqrt(best["cov"][5, 5]), plxS=best["p"][2],
+                    M=th / (8.144 * pi), DL=1 / (th * pi + max(best["p"][2], 0)), murel=th / np.exp(q[1]))
+    return best
+
+
+def lens_mcmc(b, ph, ra, dec, q0, jit=0.0, pjit=0.0, nstep=3000, nwalk=40, seed=0, fs=1.0, plx_prior=None, prior="flat"):
+    """emcee over (t0, ln tE, u0, phi, ln piE, ln theta_E) with the 5p terms and G0 profiled. Flat in the logs, as Kaczmarek et al. 2026."""
+    import emcee
+    b = b.copy(); b["pE"], b["pN"] = parallax_factors(b.t.values, ra, dec); e = np.hypot(b.s.values, jit); X0 = design(b, 1) / e[:, None]
+    if ph is not None:
+        ph = ph.copy(); ph["pE"], ph["pN"] = parallax_factors(ph.t.values, ra, dec); W = 1 / (ph.e.values ** 2 + pjit ** 2)
+    if plx_prior:
+        X0 = np.vstack([X0, [0, 0, 1 / plx_prior[1], 0, 0]])
+    Q, _ = np.linalg.qr(X0); lo, hi = b.t.min(), b.t.max(); pin = np.linalg.pinv(X0)
+
+    def lnp(q):
+        if not (lo - 1 < q[0] < hi + 1 and np.log(.01) < q[1] < np.log(10) and abs(q[2]) < 10 and abs(q[3]) < 4 * np.pi and np.log(1e-3) < q[4] < np.log(3) and np.log(.02) < q[5] < np.log(30)):
+            return -np.inf, np.nan
+        D, dm = lens_terms(q[:5], b, ph, fs); y = (b.w.values - np.exp(q[5]) * D) / e
+        if plx_prior:
+            y = np.r_[y, plx_prior[0] / plx_prior[1]]
+        r = y - Q @ (Q.T @ y); l = -0.5 * r @ r
+        if ph is not None:
+            z = ph.m.values - dm; z = z - (z * W).sum() / W.sum(); l -= 0.5 * (z * z * W).sum()
+        return l, (pin[2] @ y)
+    g = np.random.default_rng(seed); p0 = np.asarray(q0) + g.normal(size=(nwalk, 6)) * [.005, .02, .02, .02, .05, .02]
+    s = emcee.EnsembleSampler(nwalk, 6, lnp); s.run_mcmc(p0, nstep, progress=False)
+    c = s.get_chain(discard=nstep // 3, thin=5, flat=True); plx = s.get_blobs(discard=nstep // 3, thin=5, flat=True).astype(float)
+    M = np.exp(c[:, 5] - c[:, 4]) / 8.144; DL = 1 / (np.exp(c[:, 5] + c[:, 4]) + np.maximum(plx, 1e-3))
+    return dict(chain=c, plxS=plx, M=M, DL=DL, lnp=s.get_log_prob(discard=nstep // 3, thin=5, flat=True), acc=s.acceptance_fraction.mean())

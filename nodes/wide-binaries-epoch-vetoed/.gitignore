@@ -1,0 +1,6 @@
+cache/
+data/dynamics/raw/
+data/dynamics/wbtmpl_e.npz
+__pycache__/
+*.nbc
+*.nbi
