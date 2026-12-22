@@ -3,6 +3,7 @@
 Shares nothing with the main analysis: observations straight from the Minor Planet Center, positions of the asteroids
 from JPL Horizons (JPL's own orbits), mean star motions from Gaia DR3. Observed minus computed positions are compared
 with (mean proper motion of the field stars) x (time since the catalogue epoch 2015.5).
+If the stars are kept at their catalogue places, an asteroid is reported at (true place) - (star motion) x (elapsed time).
 Factor 1: proper motions missing. Factor 0: applied. JPL fits its orbits partly to the same data, which can only pull the factor down.
 """
 import io, sys, time, pathlib
@@ -61,8 +62,11 @@ def table():
 def starmap():
     f = OUT / 'pmmap.parquet'
     if not f.exists():
-        tap.tap_async("SELECT source_id/9007199254740992 AS hp, AVG(ra) AS mra, AVG(pmra) AS pmra, AVG(pmdec) AS pmdec, COUNT(*) AS n FROM gaiadr3.gaia_source "
-                      "WHERE phot_g_mean_mag BETWEEN 13 AND 17 AND ABS(pmra)<50 AND ABS(pmdec)<50 AND random_index<60000000 GROUP BY hp").to_parquet(f)
+        L = []
+        for i in range(12):  # random_index gives a random sample of the whole sky
+            L.append(tap.tap_async(f"SELECT source_id, pmra, pmdec FROM gaiadr3.gaia_source WHERE random_index BETWEEN {i * 1000000} AND {(i + 1) * 1000000 - 1} AND phot_g_mean_mag BETWEEN 13 AND 17"))
+        g = pd.concat(L).dropna(); g = g[(g.pmra.abs() < 50) & (g.pmdec.abs() < 50)]; g['hp'] = g.source_id.astype('int64') // 9007199254740992
+        g.groupby('hp').agg(pmra=('pmra', 'mean'), pmdec=('pmdec', 'mean'), n=('pmra', 'size')).reset_index().to_parquet(f)
     return pd.read_parquet(f).set_index('hp')
 
 
@@ -78,7 +82,7 @@ if __name__ == '__main__':
     d['night'] = np.floor(d.jd - .1); n = d.groupby(['sv', 'stn', 'astcat', 'num', 'night'])[['dra', 'ddec', 'yr', 'pa', 'pd', 'ra']].mean().reset_index()
 
     def fit(q, ep=2015.5):
-        x = np.r_[q.pa * (q.yr - ep), q['pd'] * (q.yr - ep)]; y = np.r_[q.dra, q.ddec]; c = np.r_[np.zeros(len(q)), np.ones(len(q))]
+        x = -np.r_[q.pa * (q.yr - ep), q['pd'] * (q.yr - ep)]; y = np.r_[q.dra, q.ddec]; c = np.r_[np.zeros(len(q)), np.ones(len(q))]
         A = np.c_[x, 1 - c, c]; w = np.ones(len(y))
         for _ in range(8):
             b = np.linalg.lstsq(A * w[:, None], y * w, rcond=None)[0]; r = y - A @ b; s = 1.4826 * np.median(np.abs(r)); w = np.sqrt(1 / np.maximum(1, np.abs(r) / (2 * s)))

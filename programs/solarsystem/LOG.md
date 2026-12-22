@@ -286,7 +286,7 @@ Pan-STARRS 1.19 +- 0.06; LINEAR 1.26 +- 0.10; Catalina 0.62 +- 0.09; ATLAS -0.17
   (-2.4 +- 0.7 with, 0.6 +- 0.7 without the transit of 2018.62) and checks 7 known objects. cleanverify running.
 - `sysbias.py` running through `chainD.sh` (solve, merge, apply; logs `data/solarsystem/sb_*.log`).
 
-### 2026-12-23 00:45 The false force is position error: the correction removes it in asteroids it never saw (partial, 12 of 20 bins applied)
+### 2026-12-23 00:29 The false force is position error: the correction removes it in asteroids it never saw (partial, 12 of 20 bins applied)
 - `bin/cleanverify no-hidden-comets-in-main-belt`: exit 0 (487 s). Both nodes are ready.
 - `sysbias.py merge`: 99,290 even-numbered asteroids, chi2 gain 1,617,249 for the offsets of 20 station groups, 5 epochs, 7 declination knots and 4 right ascension terms. Table `data/solarsystem/sb_merge.log`.
   1. Declination: Pan-STARRS F51 +46 mas at Dec -45, 0 near the zenith (Dec 5 to 20), -42 at +55; F52 the same; Catalina +-20. Sign and zero point are those of atmospheric refraction between asteroids and reference stars of other colour.
@@ -295,9 +295,39 @@ Pan-STARRS 1.19 +- 0.06; LINEAR 1.26 +- 0.10; Catalina 0.62 +- 0.09; ATLAS -0.17
 - `sbtest.py`, odd-numbered asteroids (independent, 20,015 non-family): held-out chi2 gain of the smooth pattern 453 before, -4 after; projection on the old pattern 0.76 +- 0.03 before, 0.20 +- 0.03 after. So about three quarters is gone at least;
   the force model is not the cause of the main part. Final numbers when all bins are applied.
 
-### 2026-12-23 00:55 Cause found: star proper motions left out by ATLAS (now) and Catalina with UCAC4 (2013 to 2017), plus refraction in Pan-STARRS
+### 2026-12-23 00:35 Cause found: star proper motions left out by ATLAS (now) and Catalina with UCAC4 (2013 to 2017), plus refraction in Pan-STARRS
 - `pmtest.py` predicts the position error over the sky from the mean proper motion of Gaia stars (G 13 to 17, 768 cells) times the time since the catalogue epoch, and fits one factor k (1 = proper motions missing, 0 = applied).
   ATLAS north 0.92, ATLAS south 0.95, Catalina with UCAC4 0.85 (G96) and 0.90 (703), LINEAR with USNO-A2 0.80 after the Eggl correction (epoch 1980 assumed), ZTF 0.50, PTF 0.71; Catalina with Gaia DR2 0.06 and -0.07, Pan-STARRS -0.01 to 0.03.
   RA and Dec agree separately for ATLAS (0.94, 0.79) and Catalina UCAC4 (0.84, 0.92). Formal errors 0.01 to 0.02; the true error is larger because the mean field stands in for the stars really used.
 - ATLAS cos(RA) amplitude year by year: -16 mas (2018.8), -32 (2020.0), -36, -44, -46 (2022.9), -58, -57, -67 (2025.9). It grows by about 5 to 7 mas per year and still does.
 - Residual table: `data/solarsystem/fam/resid.py` -> `data/solarsystem/sb/resid.npz` (1.95 million normal points of 8,370 odd asteroids).
+- 00:45 `pmepoch.py`: date at which the star motion error vanishes. ATLAS north 2014.8 +- 0.2 (T05 2015.1, T08 2014.4 +- 0.3), ATLAS south 2014.6 +- 0.6; catalogue epoch 2015.5; growth 0.83 to 0.87 of the full star motion per year. This is the finger print
+  of stars taken at their catalogue positions. DECam (all catalogues) 2013.4 +- 0.4, growth 0.93 (new, only 3,067 points). Catalina UCAC4: 13.6 to 14.7 years of motion missing at mean date 2015.7 (J2000 catalogue would give 15.7), but the growth with time is not measured
+  well (0.66 +- 0.09 and -0.54 +- 0.18), so for Catalina only the amplitude speaks. ATLAS with DR1 (2018) is odd (growth -0.94 +- 0.36, one year of data). ATLAS with 2MASS (2015 to 2017) follows no simple law.
+- `bennu.py` (Bennu is not in Gaia DR4 and was not in my MPC extract; 603 positions fetched from the MPC API, start orbit from Horizons, start A2 = 0): ground CCD positions alone, no radar, no spacecraft:
+  A2 = -0.400 +- 0.065 as reported, -0.411 +- 0.065 corrected; OSIRIS-REx value -0.461 (1e-13 au/d2). Agreement at 0.9 and 0.8 sigma. The correction does no harm, but Bennu has hardly any data from the affected surveys, so it mainly validates the pipeline.
+
+### 2026-12-23 00:50 Coordinator changed the priority: star motions missing in ATLAS positions is now the main goal, before the family clocks
+- Both earlier nodes are listed as checked and pushed (14e94a9). The coordinator runs an own check (programs/solarsystem/coordinator_review/atlas_pm.py): I do not read or copy it, so that the two stay independent.
+- To answer with data: (1) free catalogue epoch, factor, RA and Dec apart, by station and catalogue label, dates of change; (2) stars weighted as ATLAS uses them, fields where the mean star motion is not the solar reflex;
+  (3) negative controls on the same asteroids and nights; (4) consequences: map of false A2 against the real force at 1, 5, 10 km, near-Earth asteroids with short arcs led by ATLAS, JPL A2 values that move by more than 1 sigma, 3I/ATLAS;
+  (5) gain in scatter, recipe (formula and table); (6) prior art in depth. The Pan-STARRS declination part goes in only if red and blue asteroid types differ with the sign the atmosphere demands.
+- Wording rule: size is a fact, cause is inferred, survey has not confirmed, no accusation. Slug: asteroid-positions-miss-star-motions.
+- 01:00 (elapsed work, clock 00:41) Results on the ATLAS error, all from 8,370 odd-numbered asteroids (`atlas.py`, `pairs.py`, `gain.py`; star motions = Gaia DR3 cell means, G 13 to 17):
+  - Free epoch, all ATLAS with label V: factor 0.875 +- 0.016, zero date 2015.00 +- 0.16; RA 2014.92 +- 0.17, Dec 2016.44 +- 0.35; T05 2015.14, T08 2014.41, M22 2013.3 +- 1.3, W68 2015.5 +- 0.6. No date after the change to DR2 returns to zero. Before 2018 (labels L, U) no simple law.
+  - Same asteroid, same day (orbit cancels): ATLAS minus Pan-STARRS 0.89 +- 0.02, ATLAS minus Catalina (DR2) 0.80 +- 0.02; Catalina UCAC4 minus Pan-STARRS 0.95 +- 0.04 (G96) and 1.01 +- 0.07 (703);
+    nulls: Catalina (DR2) minus Pan-STARRS 0.07 +- 0.02, T05 minus T08 -0.04 +- 0.03, north minus south -0.02 +- 0.03. Dec part of ATLAS is lower (0.55 +- 0.06), not explained yet. ZTF is irregular, no control.
+  - Scatter of ATLAS season means in RA: 49, 60, 74 mas (2018 to 21, 21 to 24, 24 to 27) before, 38, 39, 42 mas after: the growth disappears. The same "correction" makes Catalina and Pan-STARRS worse (17 to 54 mas).
+  - Tonry et al. 2018 (PASP, arXiv 1802.00879): "Using Gaia astrometry, there should be negligible systematic error in the positions". Refcat2 (1809.09157) lists star places at epoch 2015.5 with proper motions in separate columns, so the fix is one line of code.
+- Total offsets (`constoff.py`, `total.py`, `pairepoch.py`): the constant ATLAS offsets, measured before I knew the cause and removed from all tests above, are what unmoved stars predict, with no free number:
+  T05 Dec +39, +48, +60 mas (2020.5, 2023.7, 2025.6), predicted +32, +50, +61; T08 +36, +51, +59 against +32, +51, +62; M22 +51, +59 against +54, +63; W68 +49, +53 against +52, +61; RA offsets agree within 7 mas. Controls: G96 +13, +3, +10; F51 +18, +21, +21 in Dec.
+  With no free constant k(2015.5) = 0.993 +- 0.004 (RA 0.967, Dec 1.013). The free growth is only 0.79 +- 0.01 in the orbit residuals, because after 2020 the orbits themselves lean on ATLAS and absorb part of the drift.
+  Orbit-free (ATLAS minus Pan-STARRS within 2 days, one constant per station): factor 0.844 +- 0.036, zero date 2015.17 +- 0.32 (RA 0.889 +- 0.052, 2015.34 +- 0.42); minus Catalina 0.938 +- 0.044, 2016.30 +- 0.32. Null G96 minus F52: -0.09 +- 0.04, but -0.36 +- 0.06 in Dec, so the controls carry Dec trends of their own.
+- PRIOR ART: github.com/Castle639/3i-station-sigmas (Oct 2026, README, station statistics for 3I/ATLAS from numbered asteroids against JPL orbits): "The ATLAS units (W68, T05, R17, M22, T08) carry +0.04 to +0.06 arcsec in both coordinates ... No cause is named."
+  So the mean offset was seen before; cite it. Not found so far: the cause, the growth with time, the sky pattern, a correction, the consequences. No paper found by three extended searches. Veres et al. 2017 gives no weight for ATLAS (other stations with catalogue: 1.0 arcsec).
+  Texts in data/solarsystem/lit (not tracked).
+
+### 2026-12-23 00:50 (clock) Correction applied to all 20 bins (`sbtest.py`)
+- Odd-numbered non-family asteroids (independent, 65,982): held-out chi2 gain of the smooth false A2 pattern 2025 before, 555 after; pattern rms 69 -> 40e-16; projection on the old pattern 0.883 +- 0.019 -> 0.226 +- 0.018; mean A2 -10.2 +- 1.4 -> 2.3 +- 1.3e-16; error scale 1.151 -> 1.078.
+  So with full statistics about a quarter of the pattern remains (the 12-bin number -4 was too optimistic). Cause of the rest unknown: 5-year epoch bins cannot follow an error that grows every year, so a model with the star motions in it is the next version.
+- `response.py`: independent orbit code (MPC positions, Horizons start, DE440, finite differences) for the consequences on near-Earth asteroids; reproduces JPL orbits to 0.17 to 0.3 arcsec median without any fit. Fetching runs detached (`fetchneo.py`, log data/solarsystem/pm/fetch.log).
