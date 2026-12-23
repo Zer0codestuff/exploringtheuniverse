@@ -1,0 +1,18 @@
+"""Prior art of the planets that pass: exoplanet.eu, every alias (Gaia, HD, HIP, TYC, GJ, common name) in the text of all papers on disk, DPAC gold sample. -> out/candart.csv"""
+import sys; sys.path.insert(0, '.'); import numpy as np, pandas as pd, glob, re, os; from gdr4 import tap; from scipy.spatial import cKDTree; O = 'programs/planets/out/'; D = 'data/planets/cand/'; w = pd.read_parquet(O + 'candfinal.parquet'); s = w[(w.verdict == 'single') & (w.orbit_ok == 'yes') & (w.mp < 13)].copy(); I = ','.join(map(str, s.index)); q = lambda t: tap.tap(f"select source_id, original_ext_source_id as nm from gaiadr3.{t} where source_id in ({I})").drop_duplicates('source_id').set_index('source_id').nm
+hip, tyc = q('hipparcos2_best_neighbour').reindex(s.index), q('tycho2tdsc_merge_best_neighbour').reindex(s.index); H = {}
+for l in open(D + 'art/tychd.tsv'):
+    p = l.rstrip('\n').split('\t')
+    if len(p) >= 4 and p[0].strip().isdigit(): H.setdefault('%d-%d-%d' % tuple(int(x) for x in p[:3]), set()).add(p[3].strip())
+nm = pd.read_csv(O + 'cand_names.csv').drop_duplicates('source_id').set_index('source_id').name.reindex(s.index)
+def al(i):
+    a = {str(i)}; a |= {'HIP %d' % int(hip[i])} if pd.notna(hip[i]) else set(); a |= {'TYC ' + str(tyc[i])} if pd.notna(tyc[i]) else set(); a |= {'HD ' + x for x in H.get(str(tyc[i]), ())}; n = str(nm[i]); a |= {n} if n != 'nan' and not n.startswith('2MASS') else set(); return a
+A = {i: al(i) for i in s.index}; T = {os.path.basename(g)[:-4]: re.sub(r'[\s−–]+', lambda m: '-' if m.group()[0] in '−–' else ' ', open(g, errors='ignore').read()) for g in glob.glob('data/papers/2[4-6]*.txt')}; hit = {i: [] for i in s.index}
+for i, a in A.items():
+    for x in a:
+        r = re.compile(r'(?<![\w])' + re.escape(x).replace(r'\ ', r'\s?') + r'(?!\d)')
+        for k, t in T.items():
+            if x.split()[-1] in t and r.search(t): hit[i].append(k)
+e = pd.read_csv(D + 'art/eu.csv', low_memory=False); u = lambda a, d: np.column_stack([np.cos(np.radians(d)) * np.cos(np.radians(a)), np.cos(np.radians(d)) * np.sin(np.radians(a)), np.sin(np.radians(d))]); e = e[e.ra.notna() & e.dec.notna()]; b = cKDTree(u(e.ra.values, e.dec.values)).query_ball_point(u(s.ra.values, s.dec.values), 30 / 206265); s['eu'] = ['; '.join('%s (%s d, %s, %s)' % (e.iloc[j, 0], e.orbital_period.iloc[j], e.detection_type.iloc[j], e.discovered.iloc[j]) for j in x) for x in b]
+s['alias'] = pd.Series({i: ' | '.join(sorted(a)) for i, a in A.items()}); s['art'] = pd.Series({i: ' '.join(sorted(set(v) - {'2612.15775'})) for i, v in hit.items()}); s['art0'] = pd.Series({i: '2612.15775' in v for i, v in hit.items()}); g = pd.read_parquet(D + 'crit.parquet').drop_duplicates('source_id').set_index('source_id'); s['gold'] = (g.gold_sample == True).reindex(s.index).fillna(False); s['p_dark'] = g.p_dark.reindex(s.index); s['c_bright'] = g.c_bright.reindex(s.index); s['asoi'] = g.gaia_candidate_id.reindex(s.index)
+s[['alias', 'eu', 'art', 'art0', 'gold', 'p_dark', 'c_bright', 'asoi', 'nasa', 'known_system']].to_csv(O + 'candart.csv'); k = (s.nasa != '') | s.known_system.notna(); print('known by NASA or Gaia', k.sum(), '| exoplanet.eu', (s.eu != '').sum(), 'only there:'); print(s[~k & (s.eu != '')][['alias', 'eu', 'period']].to_string()); n = s[~k]; print('others', len(n), 'named in papers', (n.art != '').sum(), 'named in the text of 2612.15775', n.art0.sum(), 'gold', n.gold.sum(), 'p_dark >= .9 and c_bright < .1', ((n.p_dark >= .9) & (n.c_bright < .1)).sum()); print(n.art.str.split().explode().value_counts().to_string()); print(n[(n.art != '') | n.art0][['alias', 'art', 'art0', 'mp', 'period']].to_string())

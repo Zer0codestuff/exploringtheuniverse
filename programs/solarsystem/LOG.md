@@ -484,3 +484,21 @@ Pan-STARRS 1.19 +- 0.06; LINEAR 1.26 +- 0.10; Catalina 0.62 +- 0.09; ATLAS -0.17
 - The 58 and the 113 matched ones do not differ in brightness, declination, latitude, rate or date (all p above 0.09). Median G 20.45, H of the known ones 16.7 to 18.8; e 0.22 to 0.40, i 11 to 30 deg (10 to 90%): bodies near perihelion on inclined, eccentric orbits, two thirds south of -30 deg.
   After linking, the 58 tracks are 54 objects at most.
 - Frozen score: only -4157684062 reaches 2 (no main belt orbit; high latitude): 3 transits in 0.25 d, 2019-04, G 20.0, 67 arcsec/h, q 0.97 to 1.02, distance 0.05 to 0.21 au: a small near-Earth asteroid, no tracklet to link.
+
+### 2026-12-23 09:53 Node D (wrong names): from 383 to 381, and what they are
+- Two of the 383 are not wrong: 2016 FR14 and 1997 RN7 are older names of the numbered bodies that fit ((868690), (826930); `unk_alias.py`). 381 stay.
+- All 189 transits of the 56 moon sources, not only the first, lie on a moon within 0.6 arcsec (`unk_moonall.py`; next moon at least 1.4 arcsec away). 20 sources mix several moons; 2024 WF32 = nine moons of Saturn in 28 transits.
+- 20 sources are still stars: speed 0 inside the transit and a Gaia star within 0.2 arcsec (`unk_namestar.py`). 7 of them I had given to an asteroid by place alone (within 0.4 to 3.2 arcsec), so place alone is not enough.
+- Final kinds (`unk_nametab.py`, table in the node folder): 301 another asteroid (287 with a second sign, 10 without a measurable speed, 4 where the speed does not fit), 56 moons, 20 stars, 4 owner unknown.
+- The place improves from 0.26 to 0.17 arcsec (median) when the JPL times get the 19 s between TCB and TDB.
+- 72% of the wrongly used names are objects seen in one opposition only, against 4% of all unnumbered names in DR4: the match used position and orbit error alone.
+- Consequences: 6 of the names are on the JPL risk list (2006 CM10, 2010 GH7, 2013 XU21, 2014 HJ197, 2014 YN, 2015 EO); 13 published taxonomic classes and spectra under asteroid names are of planetary moons; no orbit in DR4 rests on them; no DR4 paper on disk uses one of the names.
+- Star detections beyond the wrong names: of 3,871 slow transits (below 2 arcsec/h) of unnumbered sources (minor planets, moons, comets) 879 (22.7%) lie within 0.2 arcsec of a Gaia star, 0.12% at moved places: 857 of them under names that are right (580 sources, some moons and comets). To be used as a warning in the node.
+
+### 2026-12-23 10:14 Node D written (nodes/gaia-dr4-wrong-asteroid-names), clean check running; checks for node C; the near-Earth track
+- All 38 planetary moons that DR4 lists as moons are right (`unk_moonown.py`). DPAC matched against Astorb of 2025-01-15 (arXiv:2612.06191).
+- Light bending by the Sun was missing in `unk_link.py` (4 to 10 mas). Now in; the seven orbits move by less than 0.3 sigma (shift chi2 at most 0.08 for 6 numbers), chi2 the same.
+- The 30 tracklets of the seven objects are all still in the isolated file of today (08:27 UT). No similar orbit in MPCORB: the nearest catalogue orbits put their bodies 50 to 174 deg away from ours.
+- Orbit from Gaia alone (`unk_gaiaonly.py`, 160 known asteroids, 40 per class): right orbit (a within 0.1 au and e within 0.05) for 0, 3, 5, 24 of 40 with spans of 0.2-0.6, 0.6-1.2, 1.2-2.5, 2.5-7 d. The formal errors are too small. (Without light bending; repeated now.)
+- Positive control with short arcs (`unk_weak.py 0 12 ctl`): 95 tracks, 18 more linked (3 or more tracklets), all right.
+- **-4157684062** (`unk_neo.py`, `unk_neolink.py`): every allowed orbit is near-Earth (Apollo or Amor, q 0.97 to 1.03, H 21.1 to 25.3, 30 to 200 m) and passes the Earth at 0.019 to 0.040 au between 13 April and 6 May 2019, at V 16 to 19 around 20 April. None of the 229 known passes within 0.1 au (10 April to 25 May 2019) is it (nearest 4.7 deg away: 2008 HS3, other motion). No DECam exposure of 11,247 covers it, no isolated tracklet of 71,892 lies on it. Until 20 April it was south of -40; full moon on 19 April. TESS sector 10 looked there: next try.

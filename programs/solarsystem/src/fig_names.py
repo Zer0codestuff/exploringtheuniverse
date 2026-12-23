@@ -1,0 +1,7 @@
+"""Figure of the node on wrong names."""
+import numpy as np,pandas as pd,matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt; N='nodes/gaia-dr4-wrong-asteroid-names/'
+d=pd.read_csv(N+'wrong_names.csv'); plt.rcParams.update({'font.size':10,'axes.spines.top':False,'axes.spines.right':False}); f,(a,b)=plt.subplots(1,2,figsize=(10,4.2),constrained_layout=True)
+for k,c,l,m in (('asteroid','#2a6fbb','another asteroid (301)','o'),('moon','#d1741f','moon of a planet (56)','s'),('star','#5b5b5b','still star (20)','^')):
+    x=d[d.kind==k]; a.scatter(x.place_named.clip(lower=.05),x.place_right.clip(lower=.005),s=16,c=c,alpha=.7,lw=0,marker=m,label=l)
+t=[.01,1e6]; a.plot(t,t,c='#999999',lw=.8,ls='--'); a.text(7,12,'equal distance',ha='right',fontsize=8,color='#777777'); a.set(xscale='log',yscale='log',xlim=(.01,2e6),ylim=(.003,30),xlabel='distance from the object named in DR4 (arcsec)',ylabel='distance from the body claimed here (arcsec)'); a.legend(frameon=False,loc='lower left',fontsize=9)
+x=d[d.V_minus_G_right.notna()&d.V_minus_G_named.notna()]; B=np.arange(-2,20.1,.5); b.hist(x.V_minus_G_named,B,color='#b9b9b9',label='object named in DR4'); b.hist(x.V_minus_G_right,B,color='#2a6fbb',alpha=.85,label='body claimed here'); b.set(xlabel='predicted V minus measured G (mag)',ylabel=f'sources ({len(x)} with a G magnitude)'); b.legend(frameon=False,fontsize=9); f.savefig(N+'figure1.png',dpi=170); print(len(x))

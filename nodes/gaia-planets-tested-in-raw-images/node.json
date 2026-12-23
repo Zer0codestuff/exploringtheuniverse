@@ -1,0 +1,11 @@
+{
+  "parent_ids": [
+    "2a1283d1-0b15-488a-84bf-0670285be93c"
+  ],
+  "title": "Raw images clear 241 Gaia planets of being pairs of stars, and correct Gaia's planet probabilities",
+  "summary": "Gaia DR4 lists 7260 stars that may host a planet, but two similar stars in orbit can produce the same small wobble. We tested all of them in Gaia's raw images, where a pair stretches the image along its orbit. Among the 2306 likely planets only 0.9% (95% range 0.3 to 1.8) are pairs of stars; Gaia's published probabilities imply 11%. We give a formula that corrects these probabilities. For 241 candidates not validated before, the chance of a stellar pair is below 1%, the orbit is recovered independently of Gaia's pipeline though from the same data, and the mass is below 13 Jupiter masses at 2 sigma. Gaia velocities, not used for the orbits, show 0.93 (0.81 to 1.05) of the predicted motion for 258 of the planets not known before. About two of the 241 periods may be wrong. A public table gives the verdict and the remaining risks for every candidate.",
+  "tag_ids": [
+    "f9a7c482-0373-4a88-be36-53ebe7414eab",
+    "e767cf18-6982-4555-a153-832a1cf8a3a3"
+  ]
+}

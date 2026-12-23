@@ -1,0 +1,18 @@
+"""Round 7, T3b for M2: real cluster against fake clusters (same distance and motion, 2 to 5 deg away). Published selection plus a distance allowed by DR4; then the giant branch of M2."""
+import sys, numpy as np, pandas as pd; sys.path.insert(0, "programs/clusters/src"); import ejorb as O
+D = "data/clusters/r7/"; d = pd.read_parquet(D + "M2_rv12.parquet"); d = d[(d.ruwe < 1.4) & d.plx.notna() & (d.radial_velocity_error < 10) & d.bp_rp.notna()].reset_index(drop=True); RA, DE, D0, PM, RV, RT = 323.36258, -.82325, 11.69, (3.473, -2.166), -3.78, 110.8
+m = pd.read_parquet(D + "M2_in.parquet"); R = np.hypot(m.ra - RA, m.dec - DE) * 60; s = np.hypot(.15, np.hypot(m.pmra_error, m.pmdec_error)); m = m[(m.ruwe < 1.2) & (R > 1.) & (R < 12) & (np.hypot(m.pmra - PM[0], m.pmdec - PM[1]) < 2 * s) & (m.phot_g_mean_mag < 17.2) & (m.bp_rp > .85)]; b = np.arange(12.4, 17.21, .4); gc = (b[1:] + b[:-1]) / 2; col = np.array([m.bp_rp[m.phot_g_mean_mag.between(l, h)].median() for l, h in zip(b[:-1], b[1:])]); print("giant branch", dict(zip(gc.round(1), col.round(2))))
+DS = np.arange(6, 18, .1); SKY = 5 * np.log10(DS / D0)
+def test(ra0, de0, sgn=-1):
+    x = (d.ra.values - ra0) * np.cos(np.radians(de0)) * 60; y = (d.dec.values - de0) * 60; r = np.hypot(x, y); u, v = (d.pmra.values - PM[0]) * 1e3 / 60, (d.pmdec.values - PM[1]) * 1e3 / 60; dv = d.radial_velocity.values - RV
+    lim = (-10, 0) if sgn < 0 else (0, 10); t = np.clip(-(x * u + y * v) / (u * u + v * v), *lim); a = np.hypot(x + u * t, y + v * t); k = (r > 32.6) & (r < 360) & (abs(dv) > 50) & (a < 32.6); e = d[k]; n = len(e); q = np.full(n, np.inf); db = np.ones(n); vb = np.zeros(n); tb = np.zeros(n); c = O.cart(ra0, de0, np.array([D0]), PM[0], PM[1], RV)
+    for ds in DS:
+        ok = abs(1 / ds - e.plx.values) < 3 * 1.3 * e.parallax_error.values; S = O.cart(e.ra.values, e.dec.values, np.full(n, ds), e.pmra.values, e.pmdec.values, e.radial_velocity.values) - c; X, V = S[:3], S[3:] * O.K; t = np.clip(-(X * V).sum(0) / (V * V).sum(0), *lim); w = np.sqrt(((X + V * t)**2).sum(0)) * 1e3; g = ok & (w < q); q[g] = w[g]; db[g] = ds; vb[g] = np.sqrt((V[:, g]**2).sum(0)) / O.K; tb[g] = t[g]
+    e = e.assign(q=q, dc=db, vrel=vb, t=tb, dv=dv[k], ang=a[k]); g = e.phot_g_mean_mag - 5 * np.log10(e.dc / D0); e["dcol"] = e.bp_rp - np.interp(g, gc, col); return e[e.q < RT], n, int(((r < 360) & (abs(dv) > 50)).sum())
+def stat(z): c = z.dcol.abs() < .1; return dict(all=len(z), dv200=(z.dv.abs() > 200).sum(), v300=(z.vrel > 300).sum(), v400=(z.vrel > 400).sum(), cmd=c.sum(), cmd300=(c & (z.vrel > 300)).sum(), cmd400=(c & (z.vrel > 400)).sum(), likeB=((z.q < 45) & (z.dv.abs() > 300)).sum(), cmdq55=(c & (z.q < 55)).sum())
+if __name__ == "__main__":
+    z, n, N = test(RA, DE); z.to_parquet(D + "M2_real.parquet"); f, nf, _ = test(RA, DE, 1); print("REAL past", n, N, stat(z)); print("REAL future", nf, stat(f)); W = []
+    for rad in (2., 3., 4., 5.):
+        for j in range(int(rad * 4)): p = 2 * np.pi * (j + .5 * (rad % 2)) / int(rad * 4); q, n1, N1 = test(RA + rad * np.cos(p) / np.cos(np.radians(DE)), DE + rad * np.sin(p)); W.append(dict(stat(q), ang=n1, parent=N1, rad=rad))
+    W = pd.DataFrame(W); W.to_csv(D + "M2_fake.csv", index=False); print("FAKE", len(W)); print(pd.DataFrame(dict(real=pd.Series(dict(stat(z), ang=n, parent=N)), mean=W.mean(), sd=W.std(), pois=np.sqrt(W.mean()), share_ge=pd.Series({c: (W[c] >= dict(stat(z), ang=n, parent=N).get(c, 0)).mean() for c in W}))).round(2).to_string())
+    for i in (6911870360985029632, 2685523104637923968, 2686021935024183552): print(i, z[z.source_id == i][["q", "dc", "vrel", "t", "dcol", "dv"]].round(2).to_dict("records"))

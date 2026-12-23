@@ -25,7 +25,10 @@ ST=np.r_[np.full(3,1e-6),np.full(3,1e-8)]
 def sky(Y,t0,t,o):
     tu,iu=np.unique(t,return_inverse=True); X=Q.prop(t0,Y,np.zeros((len(Y),3)),tu)[iu]; d=X[:,:,:3]-o[:,None]; r=np.linalg.norm(d,axis=2)
     for _ in range(2): d=X[:,:,:3]-(r/U.C)[:,:,None]*X[:,:,3:]-o[:,None]; r=np.linalg.norm(d,axis=2)
-    return d/r[:,:,None],r
+    u=d/r[:,:,None]                                  # light bending by the Sun (finite distance): DR4 positions contain it, 4 to 10 mas
+    if BEND: S=np.array([Q.planets(x)[0] for x in tu])[iu]; h=o-S; ro=np.linalg.norm(h,axis=1); e=(h/ro[:,None])[:,None]; q=X[:,:,:3]-S[:,None]; q=q/np.linalg.norm(q,axis=2)[:,:,None]; g=2*9.8706e-9/ro[:,None]/(1+(q*e).sum(2)); u=u+g[:,:,None]*((u*q).sum(2)[:,:,None]*e-(e*u).sum(2)[:,:,None]*q); u/=np.linalg.norm(u,axis=2)[:,:,None]
+    return u,r
+BEND=True
 def solve(S,y,t0,it=12,verbose=False):
     t,o,u,p,q,sp,sq,lab=S.arr(); best=None; lam=1e-6; w=lambda y:np.vstack([y,y+np.diag(ST)])
     def lin(y): D_,r=sky(w(y),t0,t,o); f=lambda k:np.r_[((D_[:,k]-u)*p).sum(1)*AS/sp,((D_[:,k]-u)*q).sum(1)*AS/sq]; r0=f(0); return r0,np.stack([f(k+1)-r0 for k in range(6)],1)

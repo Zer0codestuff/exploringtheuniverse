@@ -1,0 +1,5 @@
+"""Goal F control: 2,000 ordinary dwarfs within 100 pc, G 13.5 to 16, from gaia_source and from the binaries without a gaia_source parallax. -> data/dynamics/dwd/ctl.parquet, raw epochs"""
+import sys, glob, numpy as np, pandas as pd; sys.path[:0] = ["programs/dynamics", "."]
+import cdnraw; D = "data/dynamics/"
+f = lambda x: x[(x.parallax > 10) & x.phot_g_mean_mag.between(13.5, 16) & (x.phot_g_mean_mag + 5 * np.log10(x.parallax / 100) < 5 + 2.4 * x.bp_rp) & (x.bp_rp > 1)]
+s = pd.concat([f(pd.read_parquet(p)) for p in sorted(glob.glob(D + "hw/s5/*.parquet"))]); a = pd.read_parquet(D + "vol/accphot.parquet"); a = a[a.plx_gs.isna()].merge(pd.read_parquet(D + "vol/acc200.parquet")[["source_id", "parallax", "parallax_error"]], on="source_id"); s = pd.concat([s, f(a)])[["source_id", "parallax", "parallax_error", "phot_g_mean_mag", "bp_rp", "ruwe"]].drop_duplicates("source_id"); print(len(s)); s = s.sample(2000, random_state=11).rename(columns=dict(phot_g_mean_mag="g")); s.to_parquet(D + "dwd/ctl.parquet"); print(cdnraw.fetch(s.source_id.tolist(), 3))
