@@ -13,5 +13,7 @@ w = pd.read_parquet(H + "wd_weight.parquet"); p = pd.read_parquet(H + "pairs.par
 w["GaiaEDR3"] = w.GaiaEDR3.astype("int64"); p["GaiaEDR3"] = p.GaiaEDR3.astype("int64"); w.rename(columns=dict(GaiaEDR3="edr3_id", self="dr4_id", Plx="parallax", pmRA="pmra", pmDE="pmdec", Gmag="G", TeffH="teff", MassH="mass")).round(dict(ra=7, dec=7, parallax=4, pmra=3, pmdec=3, G=3, teff=0, mass=3, weight=5)).to_csv(N + "white_dwarfs.csv.gz", index=False)
 p.rename(columns=dict(GaiaEDR3="edr3_id", sid="companion_id", sep="sep_au", th="sep_arcsec", G2="G_companion", MG2="MG_companion"))[["edr3_id", "companion_id", "heavy", "sep_au", "sep_arcsec", "G_companion", "MG_companion"]].round(4).to_csv(N + "wide_pairs.csv.gz", index=False)
 import os
-if os.path.exists("data/dynamics/cosmic/std.csv.gz"):
-    c = pd.read_csv("data/dynamics/cosmic/std.csv.gz"); c = c[c.mass_1.between(.5, 1.4) & c.P.between(1, 100)]; c.rename(columns=dict(mass_1="m_wd", mass_2="m_star", ecc="e", wt="weight", rlof="overflow", ce="common_envelope", Pi="P_start", ei="e_start", m1i="m_start"))[["m_start", "m2i", "P_start", "e_start", "m_wd", "m_star", "P", "e", "overflow", "common_envelope", "weight"]].to_csv(N + "tides.csv.gz", index=False); print("tides", len(c))
+o = []
+for t, n in (("std", "observed e, tides"), ("notide", "observed e, no tides"), ("thermal", "thermal e, tides")):
+    c = pd.read_csv(f"data/dynamics/cosmic/{t}.csv.gz"); c = c[c.mass_1.between(.5, 1.4) & (c.P.between(1, 300) | c.mass_1.between(.95, 1.2))]; o.append(c.rename(columns=dict(mass_1="m_wd", mass_2="m_star", ecc="e", wt="weight", rlof="overflow", ce="common_envelope", Pi="P_start", ei="e_start", m1i="m_start"))[["m_start", "m2i", "P_start", "e_start", "m_wd", "m_star", "P", "e", "overflow", "common_envelope", "weight"]].assign(run=n)); print(n, len(c))
+pd.concat(o).round(4).to_csv(N + "tides.csv.gz", index=False)

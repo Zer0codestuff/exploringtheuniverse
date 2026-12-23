@@ -18,10 +18,10 @@ def one(des,ca,at):
     if z is None: return None
     A,t0,Y,ng,res,r=z; o=dict(des=des,n=len(R),nat=int(q.sum()),radar=rad,arc=max(x[0] for x in R)-min(x[0] for x in R),resid=float(np.median(np.abs(res))),nap=0)
     for nm,sa in (('v',1.),('m',.5),('t',.25)):
-        s,_=Q.sigmas(R,sa); C,B,W=Q.normal(A,s,res); dx=-C@(B.T@(W*b.ravel())); N=(B*W[:,None]).T@B; o['wat_'+nm]=float(W[np.repeat(q,2)].sum()/W.sum()); o['S_'+nm]=float(np.sqrt(max(0,dx@N@dx))); ev,U=np.linalg.eigh(C/np.outer(np.r_[1,1,1,1,1,1.],np.ones(6))); o['weak_'+nm]=float(abs(U[:,-1]@dx)/np.sqrt(ev[-1]))
+        s,_=Q.sigmas(R,sa); dx,C,S6,wk,L,W=Q.shift(A,s,b,res); o['wat_'+nm]=float(W[np.repeat(q,2)].sum()/W.sum()); o['S_'+nm]=S6; o['weak_'+nm]=wk
         if ca:
             if nm=='v': G=[(x,dmin(t0,Y,ng,float(x['jd']))) for x in ca]
-            o['ca_'+nm]=[(x['cd'],float(x['dist'])*AU,(float(x['dist_max'])-float(x['dist_min']))/6*AU,d[0]*AU,float(np.sqrt(max(0,(d[1:]-d[0])@C@(d[1:]-d[0]))))*AU,float((d[1:]-d[0])@dx)*AU) for x,d in G]
+            o['ca_'+nm]=[(x['cd'],float(x['dist'])*AU,(float(x['dist_max'])-float(x['dist_min']))/6*AU,d[0]*AU,float(np.linalg.norm(L.T@(d[1:]-d[0])))*AU,float((d[1:]-d[0])@dx)*AU) for x,d in G]
     return o
 if __name__=='__main__':
     S,C=lists()

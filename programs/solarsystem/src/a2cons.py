@@ -7,7 +7,7 @@ def one(des,npar=7,ng0=np.zeros(3)):
     st=np.array([r[3] for r in R]); b,q=Q.bias(R,st); z=Q.design(des,R,npar,ng0)
     if z is None: return None
     A,t0,Y,ng,res,r=z; o=dict(des=des,n=len(R),nat=int(q.sum()),radar=rad,gaia=int((st=='258').sum()),resid=float(np.median(np.abs(res))))
-    for nm,sa in (('v',1.),('m',.5),('t',.25)): s,_=Q.sigmas(R,sa); C,B,W=Q.normal(A,s,res); dx=-C@(B.T@(W*b.ravel())); o['e_'+nm]=[float(v) for v in np.sqrt(np.diag(C))[6:]]; o['d_'+nm]=[float(v) for v in dx[6:]]; o['w_'+nm]=float(W[np.repeat(q,2)].sum()/W.sum())
+    for nm,sa in (('v',1.),('m',.5),('t',.25)): s,_=Q.sigmas(R,sa); dx,C,S6,wk,L,W=Q.shift(A,s,b,res); o['e_'+nm]=[float(v) for v in np.sqrt(np.diag(C))[6:]]; o['d_'+nm]=[float(v) for v in dx[6:]]; o['w_'+nm]=float(W[np.repeat(q,2)].sum()/W.sum())
     return o
 if __name__=='__main__':
     if sys.argv[1]=='3i':

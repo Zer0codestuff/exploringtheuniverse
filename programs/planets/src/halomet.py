@@ -3,11 +3,11 @@ Mass: M_Ks relation of Mann+2019 (weakly metallicity dependent) for 4.6 < M_Ks <
 import sys, glob, os; sys.path.insert(0, '.'); sys.path.insert(0, 'programs/planets/src'); import numpy as np, pandas as pd; from gdr4 import tap
 from scipy.interpolate import RegularGridInterpolator
 H = 'data/planets/halo/'
-def SEL(): return pd.concat([pd.read_parquet(H + 'sel3.parquet'), pd.read_parquet(H + 'sel.parquet'), pd.read_parquet(H + 'sel2.parquet').assign(added=True)], ignore_index=True).drop_duplicates('source_id')     # unbiased disc controls thick2, thin2 first
+def SEL(): return pd.concat([pd.read_parquet(H + 'sel3.parquet'), pd.read_parquet(H + 'sel.parquet'), pd.read_parquet(H + 'sel2.parquet').assign(added=True), pd.read_parquet(H + 'sel4.parquet').assign(added=True)], ignore_index=True).drop_duplicates('source_id')     # unbiased disc controls thick2, thin2 first
 def aux():
-    f = H + 'aux3.parquet'
+    f = H + 'aux4.parquet'
     if os.path.exists(f): return pd.read_parquet(f)
-    ids = SEL().source_id.values; R = []
+    old = pd.read_parquet(H + 'aux3.parquet'); prev = pd.read_parquet(H + 'host.parquet').source_id; ids = SEL().source_id; ids = ids[~ids.isin(prev)].values; R = [old]
     for k in range(0, len(ids), 1500):
         q = ','.join(map(str, ids[k:k + 1500]))
         R.append(tap.tap(f"select n.source_id, t.ks_m, t.ks_msigcom, t.j_m, t.ph_qual, n.angular_distance from gaiadr3.tmass_psc_xsc_best_neighbour as n join gaiadr3.tmass_psc_xsc_join as x on x.clean_tmass_psc_xsc_oid=n.clean_tmass_psc_xsc_oid join gaiadr1.tmass_original_valid as t on t.designation=x.original_psc_source_id where n.source_id in ({q})"))

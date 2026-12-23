@@ -108,8 +108,8 @@ Rates are per 1,000 Sun-like stars and per decade of period, within 100 pc. **Ab
 
 Dark and luminous companions were separated by brightness in K: a hidden red dwarf, or pair of them, adds 0.03 to 0.1 mag, a white dwarf nothing.
 
-**Heavy white dwarfs have more eccentric orbits than ordinary ones.** In DR4 orbits of 2 to 5.5 years, fully covered by the mission, 21 dark companions of 0.95 to 2.0 solar masses have a mean eccentricity of 0.34 and 122 of 0.55 to 0.80 solar masses 0.15 (p below 0.0001). My own fits at 4 to 30 years, on stars not used in that test, repeat it: 0.53 against 0.18, and 0.47 without the three heaviest (p = 0.0001).
-Most of the heavy ones are light enough to be white dwarfs, so an eccentric orbit does not mark a neutron star.
+**Correction (2026-12-23), heavy white dwarfs.** An earlier version said that heavy white dwarfs have more eccentric orbits than ordinary ones. That claim is withdrawn. As a group, the companions of 0.95 to 1.2 solar masses that I had called dark are not dark: their stars are 0.085 +/- 0.008 mag brighter in K than matched hosts of ordinary white dwarfs (100 to 350 pc). Most must be close pairs that contain a red dwarf, a case my light test did not include.
+The counts above 0.85 solar masses in this section are therefore upper limits until the test is repeated. The companions of 1.3 solar masses and more in Result 2 were checked again and show no such light, within 0.04 mag.
 
 ## What could still change it
 

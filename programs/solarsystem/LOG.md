@@ -354,3 +354,35 @@ Pan-STARRS 1.19 +- 0.06; LINEAR 1.26 +- 0.10; Catalina 0.62 +- 0.09; ATLAS -0.17
 ### 2026-12-23 01:25 New parallel goal (coordinator): risk objects with Gaia DR4, above all (29075) 1950 DA (2880)
 - Order: list of risk and mission objects with DR4 transits; prior art; forecast of A2 and the 2880 position with and without DR4, radar included (own delay and Doppler model, test on Bennu or another object); fit only if the forecast shows a clear gain, and an impact
   probability only if JPL's own number is reproduced first by the same code without the new data. Text rule: unofficial, with uncertainty, next to JPL's, no alarm. Node A stays first.
+
+### 2026-12-23 02:05 Risk objects with DR4: goal closed at step 1, 1950 DA is not in DR4 (`risk.py`)
+- gaiadr4.sso_source (436,551 rows, complete copy) has no entry for (29075) 1950 DA, by number or name. Gaia did observe it: 58 positions, August to December 2014, in the Focused Product Release (54 in DR3), already used by Fuentes-Munoz et al. 2024 (AJ 167, 290):
+  they shrank the 2880 uncertainty by 30% (zeta 23.0 +- 11.6 -> 9.8 +- 8.0 million km) and got 3.8e-4. JPL today 3.307e-4. DR4 adds nothing for it. Star motion correction (147 affected positions): A2 moves by 0.05 of JPL's error or less for all three weights. No forecast, no fit, no probability of our own.
+- Numbered JPL Sentry objects: 101955, 29075, 367943, 443104; only Bennu has DR4 data (30 observations, 4 transits, 2018-06-16 and 17, no DPAC orbit). ESA list: none. CORRECTION of the 00:45 entry: Bennu IS in DR4. My ground-only fit of Bennu did not use it.
+- TRAP: seven more risk objects appear in DR4 by designation (2006 CM10, 2014 YN, 2015 EO, 2013 XU21, 2010 GH7, 2014 HJ197, 2016 TG94). All seven look like wrong identifications: JPL predicts them at magnitude 24 to 32 in six cases (Gaia's limit is near 21),
+  and 2014 YN is 0.6 to 1.3 deg away from a prediction good to 12 arcsec. Do not use them to improve an orbit.
+- Missions: with DR4 data Ryugu 91 observations, Didymos 8, Itokawa 7, Phaethon 444, Eros 329, Toutatis 52, Nereus 11; without: Apophis, Kamooalewa, Torifune (2001 CC21), 2009 FD, 2001 FO32, Golevka. 250 numbered asteroids that come within 0.05 au before 2200 have DR4 data (`programs/solarsystem/data/close_approachers_dr4.csv`).
+
+### 2026-12-23 02:05 Consequences for published A2 values (`a2cons.py`, `a2read.py`)
+- 636 JPL A2 objects, 476 with affected positions. Where my error is within twice JPL's (326 to 337 objects): shift above 1 JPL sigma in 0, 0, 3 objects for an ATLAS weight of 1.0, 0.5, 0.25 arcsec; median 0.03, 0.04, 0.06 sigma. The three: 11398 (2.0), 1865 Cerberus (1.6), 85953 (1.4).
+  The other solutions rest on radar or Gaia data that the MPC format I used does not contain; my fit cannot judge them.
+- False A2 without Gaia data (`contrib.py nogaia`, 16,567 asteroids): weighted rms 23e-16 from ATLAS, 44e-16 from all affected stations. My guess that it would be larger than with Gaia (24, 36) was wrong for ATLAS.
+
+### 2026-12-23 02:20 New parallel goal (coordinator): the unknown moving objects of DR4 (type 5, 1,957 sources) and wrong names (13,631 unnumbered designations). Node A stays first.
+- 1 who are they (match against everything known today, control: about 200 hidden known asteroids, false match rate from shifted positions or dates); 2 rank what is left by rules written BEFORE looking; 3 was 2I or 1I in the field; 4 count and identify wrong names.
+- Claim rule: one orbit fits all Gaia positions at the mas level AND predicts an independent detection not used in the fit. Nothing is submitted anywhere.
+
+### 2026-12-23 04:55 Resumed after a break; first read of the near-Earth runs found a numerical fault
+- neo.py, longarc.py, chainE.sh all finished. But for the risk list the median shift of the whole orbit came out as exactly 0.000 for two weights: normal equations of short arcs are too ill-conditioned and gave negative chi2, cut to 0. Those numbers are NOT to be used. Fix: singular value decomposition of the weighted design (`response.shift`). Rerun.
+- Matcher (`unk_match.py`) runs: 1.6 million orbits against 341 control targets in 446 s. Control not yet evaluated. unk_get.py stopped or finished near source 12,000 of 13,637 unnumbered (to be checked).
+
+### 2026-12-23 05:05 Unknown DR4 objects: control passed, rules fixed before the look
+- First description (`unk_look.py`; seen at 02:10, before these rules): 1,957 sources, 720 with a single transit, longest span 5.75 d, G 18.7 to 20.7, elongation 44 to 136 deg, rate 6.9 to 106 arcsec/h, 562 at ecliptic latitude above 40 deg.
+  The long ones (296, 152, 133, 95 observations) are nothing special in kind: 40, 23, 17, 11 nearly consecutive transits near the turning points of the scan (elongation 134 to 136 deg), rates 22 to 38 arcsec/h as in the main belt.
+- Prior art: DPAC (arXiv 2612.04628) says most misses come from poor orbits whose ephemerides are off by arcseconds or more. In DR3 (Tanga et al. 2023) 712 of 1,320 were identified afterwards (567 asteroids). A Zenodo preprint of 2026 treats distant objects only.
+- Matcher control (`unk_ctl.py`, `unk_ctleval.py`): 300 hidden numbered asteroids, 341 targets, all 341 recovered; separation median 6.6, 99% 38, max 46 arcsec (own integration error); predicted minus Gaia magnitude 0.15 (-0.30 to 0.48). Wrong objects within 60 arcsec: 0.10 per target.
+- RULES. Identified: orbit of the MPC within 60 arcsec at the first and last transit, the two offsets equal within 3 arcsec (sources with two or more transits), predicted magnitude within 1.5. Orbits from short arcs (one opposition): up to 0.5 deg allowed, reported as a separate, weaker class,
+  only with an offset change below 5% of the motion. False match rate: same directions, dates moved by 7 and 20 days with the spacecraft positions of those dates.
+- RANKING of the rest: score 1 point each for (a) no bound orbit with 1.6 < a < 5.5 au, e < 0.5 fits position and rate (scan over distance and radial velocity), (b) absolute ecliptic latitude above 40 deg AND not reproduced by (a), (c) elongation below 60 deg and a solution inside 1.05 au,
+  (d) rate below 3 arcsec/h (distant), (e) only hyperbolic solutions, (f) solution co-orbital with the Earth (a 0.98 to 1.02, e < 0.2) preferred by (a) failing. High latitude alone is not strange: Gaia looks there and Hungarias, Phocaeas and Pallas-like orbits live there.
+  At least 2 transits are required, single transits are listed but not ranked.

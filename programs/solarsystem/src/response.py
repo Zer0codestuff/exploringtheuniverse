@@ -82,3 +82,8 @@ def normal(A,s,res=None):
     w=1/s**2
     if res is not None: w=np.where((np.abs(res)<np.maximum(4*s,2.)[:,None]).all(1),w,0)
     B=A.reshape(-1,A.shape[2]); W=np.repeat(w,2); N=(B*W[:,None]).T@B; d=np.sqrt(np.diag(N)); d[d==0]=1; return np.linalg.pinv(N/np.outer(d,d),rcond=1e-15,hermitian=True)/np.outer(d,d),B,W
+def shift(A,s,b,res=None):
+    """stable version: orbit change dx when b is taken off the positions, its covariance C, size S in sigma over all parameters, and size along the worst known direction"""
+    w=1/s**2
+    if res is not None: w=np.where((np.abs(res)<np.maximum(4*s,2.)[:,None]).all(1),w,0)
+    W=np.sqrt(np.repeat(w,2)); B=A.reshape(-1,A.shape[2])*W[:,None]; d=np.sqrt((B**2).sum(0)); d[d==0]=1; U,sv,Vt=np.linalg.svd(B/d,full_matrices=False); y=U.T@(-W*b.ravel()); dx=(Vt.T@(y/sv))/d; Q=(Vt.T/sv)/d[:,None]; return dx,Q@Q.T,float(np.linalg.norm(y)),float(abs(y[-1])),Q,W**2

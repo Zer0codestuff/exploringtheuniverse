@@ -14,7 +14,7 @@ def near(sid, ra, de, gm, n, dg=.3):
 def inject(nb, q, thE, f0):
     """neighbour nb with the event q (barycentric, order of ofit) added: arguments of mlsv."""
     x = epochs.fetch([nb])[nb]; c = epochs.ccds(x); ra, de = x.ra0.iloc[0], x.dec0.iloc[0]; f = lambda t: ephem.factors(t * ephem.YR + ephem.TREF, ra, de); pE, pN = f(c.t.values); c["w"] = c.w + thE * ofit.cols(q, (c.t.values, np.sin(c.th.values), np.cos(c.th.values), pE, pN), f0, 1.)[0]
-    b = epochs.bin_transits(c); b["s"] = b.s / np.sqrt(np.maximum(b.chi, 1.)); v = [b[k].values.astype(float) for k in ("t", "th", "w", "s", "chi", "fw")] + list(f(b.t.values)); p = epochs.load_phot(nb, x); p = p[np.isfinite(p.m) & np.isfinite(p.e) & (p.e > 0) & (p.e < .3)]; t = p.t.values.astype(float); A = np.empty(len(t)); ofit.amp(q, t, *f(t), A)
+    b = epochs.bin_transits(c); b["s"] = b.s / np.sqrt(np.maximum(b.chi, 1.)); v = [b[k].values.astype(float) for k in ("t", "th", "w", "s", "chi", "fw")] + list(f(b.t.values)); import oall; p = oall.gphot(nb); p = p[~p.tid.isin(set(x.transit_id[x.multipeak.astype(str).str.lower().eq('true') | x.blended.astype(str).str.lower().eq('true')]))]; p = p[np.isfinite(p.m) & np.isfinite(p.e) & (p.e > 0) & (p.e < .3)]; t = p.t.values.astype(float); A = np.empty(len(t)); ofit.amp(q, t, *f(t), A)
     return v, (t, p.m.values.astype(float) - 2.5 * np.log10(f0 * A + 1 - f0), p.e.values.astype(float)), (np.empty(0),) * 3, ra, de
 def lin(A, q, f0):
     v = ofit.visits(A[0], 0.); t, th, y, e, _, fw, pE, pN = v; S, C = np.sin(th), np.cos(th); o = None
@@ -27,8 +27,8 @@ def one(nb, q, thE, f0):
     for n, mode in (("n", 1.), ("v", 0.)): a, b = mlsv.prof(A, S, mode, 1, G, m), mlsv.prof(A, S, mode, 0, G, m); r.update({"dL_" + n: b[0] - a[0], "th_" + n: a[2]["thE"], "e_" + n: a[2]["ethE"], "pi_" + n: a[2]["piE"], "fs_" + n: a[2]["gs"]})
     return r
 def ready(ids):
-    for p in ("EPOCH_ASTROMETRY", "EPOCH_PHOTOMETRY"):
-        for k in range(0, len(ids), 25): epochs.fetch(ids[k:k + 25], p, chunk=25)
+    import phot; print("photometry missing:", len(phot.fetch(ids, 1)), flush=True)
+    for k in range(0, len(ids), 25): epochs.fetch(ids[k:k + 25], "EPOCH_ASTROMETRY", chunk=25)
 def loop(T, f):
     O = []
     for r in T.itertuples():
@@ -46,6 +46,7 @@ if __name__ == "__main__":
             except Exception as e: print(r.source_id, repr(e)[:100], flush=True); continue
             if len(n): O.append(dict(source_id=r.source_id, nb=int(n.source_id.iloc[0]), gm=r.gm, sig=r.sig, t0=r.t0 - 2017.5, tE=r.tE / 365.25, u0=(r.u0 if r.u0 == r.u0 else .4) * g.choice([-1, 1]), phi=g.uniform(0, 6.283), piE=float(np.clip(r.piE, .005, 1.)), thE=r.th50 if r.th50 == r.th50 else .8, fs=float(np.clip(r.fs, .05, 1.)) if r.fs == r.fs else 1.))
         o = pd.DataFrame(O); o.to_csv(D + "/../inj_list.csv", index=False); print(len(o), "events with a neighbour"); ready([int(i) for i in o.nb])
+    if a[1] == "ready": ready([int(i) for i in pd.read_csv(D + "/../inj_list.csv").nb])
     if a[1] == "run": k, n = int(a[2]), int(a[3]); loop(pd.read_csv(D + "/../inj_list.csv").iloc[k::n], f"{D}/../inj_{k}.csv")
     if a[1] == "one":
         s = int(a[2]); t0, tE, u0, pi, th, fs = map(float, a[3:9]); n = int(a[9]); z = tap.tap(f"SELECT ra,dec,phot_g_mean_mag AS gm FROM gaiadr4.gaia_source WHERE source_id={s}").iloc[0]; q = near(s, z.ra, z.dec, z.gm, n, .4).head(n); ids = [int(i) for i in q.source_id]; ready(ids)

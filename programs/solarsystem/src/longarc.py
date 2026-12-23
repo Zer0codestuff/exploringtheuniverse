@@ -15,7 +15,7 @@ def run():
             if q.any():
                 A,t0,Y,ng,res,r=Q.design(des,R); X=Q.prop(t0,Y,ng,np.array([(y-2010)*365.25 for y in ye])); V=(X[:,1:,:3]-X[:,:1,:3])*1.495978707e8   # km per unit parameter
                 for nm,sa in (('v',1.),('m',.5),('t',.25)):
-                    s,_=Q.sigmas(R,sa); C,B,W=Q.normal(A,s,res); dx=-C@(B.T@(W*b.ravel())); N=(B*W[:,None]).T@B; o['S_'+nm]=float(np.sqrt(max(0,dx@N@dx))); o['km_'+nm]=[float(np.linalg.norm(v.T@dx)) for v in V]; o['skm_'+nm]=[float(np.sqrt(np.linalg.eigvalsh(v.T@C@v)[-1])) for v in V]
+                    s,_=Q.sigmas(R,sa); dx,C,S6,wk,L,W=Q.shift(A,s,b,res); o['S_'+nm]=S6; o['weak_'+nm]=wk; o['km_'+nm]=[float(np.linalg.norm(v.T@dx)) for v in V]; o['skm_'+nm]=[float(np.linalg.svd(v.T@L)[1][0]) for v in V]
             out.append(o)
         except Exception as ex: print('fail',des,repr(ex)[:80],flush=True)
         if i%50==0: print(i,flush=True); json.dump(out,open(D+'longarc.json','w'))
