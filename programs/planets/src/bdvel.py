@@ -1,0 +1,3 @@
+"""B2: epoch velocities of one star against the astrometric orbit. Scale R = measured / predicted velocity for a dark companion (1 = dark; a shining one gives more, because its light hides part of the wobble). usage: bdvel.py <id>"""
+import sys; sys.path[:0] = ['.', 'programs/planets/src']; from bdfit import *
+s = int(sys.argv[1]); d = pd.read_parquet(f'data/cache/epoch/EPOCH_PARAMETERS_RVS_SINGLE/{s}.parquet'); print(list(d.columns)[:60]); c = [x for x in d.columns if x in ('radial_velocity', 'radial_velocity_error', 'vbroad', 'rv_validity_flag', 'rv_outlier_probability', 'obs_time_rv')]; print(d[c].astype(str).to_string())

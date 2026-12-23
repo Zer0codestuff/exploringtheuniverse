@@ -14,7 +14,7 @@ def dark(A, M1):                                                     # A = (a/pl
     for _ in range(60): x = A * (M1 + x) ** (2 / 3)
     return x
 def normal(M1, M2): b = 1 / (1 + 10 ** (.4 * (MG(M2) - MG(M1)))); return (M2 / (M1 + M2) - b) * (M1 + M2) ** (1 / 3), -2.5 * np.log10(10 ** (-.4 * MG(M1)) + 10 ** (-.4 * MG(M2)))   # A, total M_G
-g1, g2 = np.meshgrid(np.linspace(.085, 1.0, 400), np.linspace(.079, 1.0, 400)); ok = g2 <= g1; A, T = normal(g1[ok], g2[ok]); GB = np.arange(7, 15.2, .1); AM = np.array([A[abs(T - g) < .06].max() for g in GB]); amax = lambda G: np.interp(G, GB, AM)
+g1, g2 = np.meshgrid(np.geomspace(.081, 1.0, 700), np.geomspace(.079, 1.0, 700)); ok = g2 <= g1; A, T = normal(g1[ok], g2[ok]); GB = np.arange(6, 14.6, .1); AM = np.array([A[abs(T - g) < .06].max() for g in GB]); amax = lambda G: np.interp(G, GB, AM)
 inv = PI(MG(np.linspace(.079, 1, 500))[::-1], np.linspace(.079, 1, 500)[::-1])
 if __name__ == '__main__':
     print('total M_G | M1 if alone | largest dark mass a normal companion can mimic (M_J) | A of 75 M_J dark')

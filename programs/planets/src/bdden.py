@@ -1,0 +1,5 @@
+"""B2 denominator: every published orbit (one per star) of an M dwarf host with separation > 25 mas and sig > 10, companion 25 to 85 M_J if dark, that the preselection of bdphot.py left out. -> data/planets/bd/den.parquet, out/win_bd3.csv"""
+import sys; src = open('programs/planets/src/bdphot.py').read(); i = src.index("rn = np.random"); j = src.index("def get("); exec(src[:src.index("def get(")]); from bdcap import *
+u['A'] = u.semi_major_axis / u.parallax / (u.period / 365.25) ** (2 / 3); u['sep0'] = u.parallax * ((u.m1.fillna(.25) + .07) * (u.period / 365.25) ** 2) ** (1 / 3); v = u[u.sep0.gt(24) & (u.sig > 10) & u.m1.fillna(.25).between(.08, .4)]; c = pd.read_parquet('data/planets/bd/cap.parquet'); v = v[~v.index.isin(c.index)]; print(len(v), 'left out before, separation > 24')
+exec(src[src.index("def get("):src.index("from bdfore import MG as MGm")]); I = v.index.tolist(); g = get(I, 'select g.source_id, g.phot_g_mean_mag, g.phot_bp_mean_mag, g.phot_rp_mean_mag, g.l, g.b from gaiadr4.gaia_source as g', 400); v = v.join(g); q = src[src.index("print('in range'"):]; k = q.index('get('); Q = q[k:]; print(Q[:900])
+v.to_parquet('data/planets/bd/den0.parquet')

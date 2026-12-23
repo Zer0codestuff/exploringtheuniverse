@@ -46,6 +46,8 @@ astronomers think. Findings target the Flywheel problem "Mapping the Universe" (
 - About 7% of the G < 14 stars have NULL `parallax`, `pmra` and `pmdec` in `gaia_source`: nearly all stars with an acceleration solution (`JerkColour`) or an `OrbitalPoorlyConstrained` orbit. A cut on
   parallax or proper motion silently removes these binaries. Use `gaiadr4.all_source_astrometry` (single-star solution of every source) or the parallax of the `nss_*` table.
 - In `nss_two_body_orbit` most solutions (`Orbital`, `OrbitalPoorlyConstrained`, `AstroSpectroSB1`) have NULL Thiele-Innes elements and give `semi_major_axis` and angles instead. Never select orbits by `a_thiele_innes`.
+- `nss_two_body_orbit` has two rows (main solution and `OrbitalAlternative`) for about 94,000 stars. Keep one row per `source_id`, or stars pair with themselves and create false signals.
+- About a quarter of the orbits that imply 13 to 80 Jupiter masses last 1500 to 2000 days with significance below 40, and only a third of these are right. Use the probabilities in `nodes/which-gaia-small-orbits-are-real/data/orbits.csv.gz`.
 - ZTF archive magnitudes need the colour term `mag + clrcoeff * (g - r)`; without it a blue or red star drifts by 10 to 20 mmag against its neighbours.
 - Bulk Parquet: `https://cdn.gea.esac.esa.int/Gaia/gdr4/...`; listing at `https://gaia-dr4.eu-1.cdn77-storage.com/?prefix=Gaia/gdr4/&delimiter=/`.
   `Golden_sample/EpochAstrometryGoldenSample` holds raw epochs for every G < 16 star (3.5 TB, 12,435 files, columns readable by range request).

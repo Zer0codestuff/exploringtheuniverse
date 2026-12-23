@@ -549,3 +549,76 @@ Pan-STARRS 1.19 +- 0.06; LINEAR 1.26 +- 0.10; Catalina 0.62 +- 0.09; ATLAS -0.17
 - Orbit best3.json (Gaia plus TESS, 3 to 14 April 2019). Eleven ZTF images contain the place; useful are seven (30 s): days JD 2458605.944 r (RA 296.921 Dec 17.230 V 18.6), 2458605.998 g (297.053, 17.430), 2458606.875 r (299.349, 20.352, V 18.9), 2458606.976 g (299.567, 20.666), 2458607.888 r (301.613, 23.159, V 19.2), 2458608.951 g (303.654, 25.586, V 19.4), 2458608.977 r (303.694, 25.642). Table: `data/solarsystem/unk/neo/ztf_list.csv`.
 - Error ellipse 76 to 55 arcsec by 10 to 8 arcsec (1 sigma), position angle 34 to 36 deg. Expected trail: 665 to 377 arcsec per hour, so 5.5 to 3.1 arcsec long in 30 s, in the direction of motion. If the object is real, a trail of the right length and direction must be inside the ellipse in most of the seven images, and the seven places must agree with one small change of the orbit. If the images are clean and nothing is there, the orbit is wrong.
 - With the orbit known, the only time between 2008 and 2032 with V < 23 and more than 45 deg from the Sun is 10 February to 3 September 2019 (`unk_neoeph.py`). No isolated tracklet of the MPC lies on the path.
+
+### 2026-12-23 14:55 ZTF: nothing at the predicted place; the reason is being looked for
+- Seven difference images searched with a trail filter (`unk_neoztf2.py`, `unk_neoztf3.py`: one orbit for all images, up to 18 sigma along and 8 across): expected S/N 17 to 45 in each image, nothing seen. Control through the same code: 2008 HS3 on two May 2019 images, trail 4.8 and 4.6 px, S/N 379 and 340, offset 0,0 px. So the ZTF code and the places are right; the orbit extrapolated to 1 to 5 May (through the closest approach) or the object is wrong.
+- TESS measurement improved: the template is now drawn along the motion (up to 7 px in 30 minutes). Clean fit of 17 windows from day -2.9 to 12.1 (`unk_tess6.py`, best7.json, step 0.5 d; best8.json, step 0.4 d): chi2 39/74 and 40/80. The TESS path ends on day 12.1; sector 11 never sees the body (earlier note was wrong).
+- Blind nulls (`unk_tessnull.py A`, blind_A.json): true family 9.5; 24 moved families and 6 shifts by hours: maximum 5.37, second 5.03.
+- Time of the TESS frames checked: TSTART is barycentric, BARYCORR (5.6 minutes) must be subtracted: agrees with the UTC time in the file name.
+- Planet table, propagation (0.000 arcsec for 2008 HS3 through 33 days), TESS and Gaia positions agree with JPL.
+
+### 2026-12-23 14:58 The TESS body is certain: it keeps the time table of the orbit
+- `unk_tesslag.py` (best7.json): S/N at the predicted place in five separate periods (days -3.2 to -0.2, -0.2 to 1.8, 3.8 to 5.2, 8.8 to 10.4, 10.4 to 12.3): 8.2, 9.3, 7.9, 9.2, 14.6; together 20.1. The same path run too early or too late by 2 to 24 hours: between -3.5 and 1.2. Stacks show a point, and later a trail of the predicted length (tesslag.png). T minus predicted V is constant (about -0.75) while the body brightens by 1.8 mag.
+- Control 2008 HS3 (same camera, `unk_hsctl.py`, `unk_hsfit.py`): TESS places right to 0.1 pixel; orbit from three Gaia-like transits plus TESS predicts May 2019 within the stated error (1.0 sigma, and 0.5 sigma with places worsened three times).
+- ZTF search by injection: finds a trail of the expected light, but the score demanded the expected magnitude within 25%: a body 1 mag fainter was not accepted. Search is repeated with a free common magnitude.
+
+### 2026-12-23 15:02 ZTF still empty: down to about 1.5 to 2 mag below the predicted light
+- Joint search with free common magnitude and masks: injected trail 1.5 mag fainter than predicted is found (score 24), real images best 16.2, null median 16.1, maximum 18.9. Integration checked with small steps (1e-6 arcsec), Moon not near, prediction moves by less than 250 arcsec for any subset of the TESS days, for a common shift of 2 arcsec, for 300 times weaker Gaia weights.
+- So either the body is much fainter after the flyby, or a force acts that is not gravity. Next: fit A1, A2, A3 (`unk_neong2.py`), wider ZTF search along the direction of such a force.
+
+### 2026-12-23 15:09 The ZTF absence is real; code checked against JPL
+- Straightened strips along the error ellipse (`fig_neoztf.py`, ztfstrips.png): an added copy of the expected trail is obvious in all seven images, the real images hold only star residuals.
+- `unk_neoztf.place` after flybys at 0.010 to 0.019 au (2019 FN2, JD6, HN3, JU1; state 23 days before): within 0.04 arcsec of JPL. TESS light curve: 440 frames, S/N 22.9, T - V = -0.56, no period, amplitude below about 0.3: no sign of strong brightness changes (`unk_neolc.py`).
+- Extra force: gravity alone fits; A1 = (0.7 +- 0.9)e-7 au/d2; ZTF is empty also along that direction up to 4e-7.
+- No DECam, VIRCAM, OMEGACAM image contains the body (68,112 + 79,600 exposures checked). Gaia itself crossed it again only on day 15.6 and 15.8 (0.2 arcsec per second, too fast for its windows). SkyMapper DR4 list is running (`unk_neoarch.py sm`).
+
+### 2026-12-23 15:12 SkyMapper prediction, written BEFORE any image was opened
+- SkyMapper DR4 has eight 100 s images on 2019-04-08 (day 5.4, u v v g r u v i) that contain the predicted place (best7.json, error 1.3 arcsec, V 19.48). Mid-exposure places: g 20190408132133-26 at RA 171.4897 Dec -51.5523; r 20190408132333-26 at 171.4909 -51.5528; i 20190408132934-26 at 171.4946 -51.5543 (list: arch/sm_hits.csv). TESS alone (no Gaia) and Gaia alone could not give this. If the body is real, g, r, i must show a source of about 19 to 20 mag within 4 arcsec, moving by 4 to 5 arcsec from image to image, and nothing there in images of other nights.
+
+### 2026-12-23 15:13 FOUND in SkyMapper: third instrument, prediction made before
+- In g, r and i (2019-04-08 13:21 to 13:31 UT, 100 s each) a source stands 1.5 to 2.2 arcsec from the predicted places (error 1.3 arcsec), S/N 20, 27, 8, and moves with the prediction while the stars stay (sm.png). About g 20, r 19.4. Next: exact places against Gaia stars, new orbit, new ZTF place.
+
+### 2026-12-23 15:18 Orbit with SkyMapper (best9.json) and a faint trail in ZTF
+- Exact SkyMapper places against 33 Gaia stars: 0.9, 0.7, 1.7 arcsec W and 1.5, 1.1, 1.0 arcsec S of the prediction (`unk_neosm.py`; i image disagrees by 1 arcsec, probably a blend, to be checked). Joint orbit Gaia + TESS + SkyMapper (`unk_neojoint.py`): a 1.4713, e 0.3159, i 11.425; ZTF place moves by 66 arcsec only.
+- Deep stack of the seven ZTF images with 8,000 to 25,000 Gaia stars masked per image (`unk_neoztf4.py best9 4`): best orbit 0.6 sigma from the centre, S/N 9.7, positive in all six usable images (7.4, 4.2, 1.2, 6.0, 2.0, 2.5), 2.6 mag fainter than predicted. Null (100 sets of moved maps, single bright outliers included): median 5.2, 99% 9.5, maximum 10.0. So not yet certain; a statistic that no single image can fake is next.
+
+### 2026-12-23 15:20 ZTF: the body is there, 2.0 to 3 mag fainter than the H, G law says
+- `unk_neoztf5.py best9 4`: statistic = S/N of the stack after leaving out its best image. Real: 7.1 (all images 9.6), 0.6 sigma from the centre of the orbit error. 1000 nulls (whole search each): median 3.1, 99% 4.65, maximum 5.85, none as good. Trail visible by eye in the r images of 2 and 4 May (ztffaint.png). Light over prediction 0.134, 0.086, 0.029, 0.158, 0.100, 0.061 (errors 0.02 to 0.045): r 20.7, 21.5, 21.1, 22.4.
+- Meaning: phase angle 81 to 87 deg in May against 44 to 45 deg in the Gaia, TESS and SkyMapper data. The body fades by about 2.5 mag more than H, G (G = 0.15). A dark surface explains at most 0.8 mag; the rest must be shape or aspect. This also explains why the northern surveys did not find it after the flyby. My first search failed because it asked for the predicted brightness.
+- Left for the node: week-before null (blind_B), blind control with 2008 HS3, clones to 2126, identity, ADES table, figures, verify.py.
+
+### 2026-12-23 15:27 Orbit of four instruments and the future
+- best10.json (Gaia, 17 TESS windows, 3 SkyMapper, 3 ZTF places of 2, 3 and 4 May; 34 days): chi2 54/86; a 1.47135, e 0.31589, i 11.4261, node 216.6747, w 19.7921; the three ZTF places agree with one orbit within 0.4 arcsec although only one direction was free.
+- 40 clones (`unk_neofuture.py`): approaches under 0.1 au 1950 to 2126: 1953-05-07 (0.049 to 0.056), 1994-05-09 (0.063 to 0.067), 2019-04-26 (0.0238), 2035-05-01 (0.0190 to 0.0215), 2101-04-30 (0.0148 to 0.0170 au). None closer than 0.0148 au (5.8 lunar distances). Distance of the orbits 0.0123 to 0.0157 au. No danger.
+- Best chance to see it again: April 2035.
+
+### 2026-12-23 15:36 Next chances to see the near-Earth body (best10.json, `unk_neoeph.py best10 25.5`)
+- 300 clones: 2035-05-01 0.0186 to 0.0221 au, 2101-04-30 0.0145 to 0.0173 au. Faint returns: 2028-09-30 V 23.7 at RA 3.1 Dec +16.4, error 0.03 deg (large telescope); spring 2035: V < 23 from 8 February, V 20.6 on 30 March (RA 149.2 Dec -38.6, error 0.33 deg), V 18.8 on 19 April (150.9 -28.5, 0.7 deg), V 16.6 on 1 May. Only one time between 2008 and 2034 brighter than V 23: February to September 2019.
+- Closest orbits in MPCORB: 2026 HT3, 2018 GS11, 2020 HL7 (D 0.066, 0.076, 0.086); integration of all q < 1.4 objects back to 2019 runs (id.log). Jobs: blind_B (week before), blind_C (control 2008 HS3), track.log (known asteroids).
+
+### 2026-12-23 15:38 Why the surveys missed the near-Earth body (`unk_neowhy.py`)
+- South of Dec -40 from 5 March to 24 April 2019; reached Dec -30 on 26 April, the day of the closest approach, moving 1,000 to 1,740 arcsec per hour. With the measured fading: nights inside the limits of ATLAS 8 (22 to 29 April), Catalina G96 7 (26 April to 2 May), ZTF 5 (26 to 30 April), all within 10 deg of the Galactic plane. Pan-STARRS 16 dark nights in March at V 21.8 to 21.0 but at Dec -42 to -46, its southern edge.
+- blind_B (images a week before) is useless: stray light at the start of the sector (scatter 2.4 to 7.8 instead of 0.8). Replaced by images 3.4 days earlier (blind_B2). blind_C (control) was killed by memory in the shared slice and must run again after blind_B2.
+
+### 2026-12-23 15:45 CORRECTION: the SkyMapper source is partly made of faint stars
+- Two Gaia stars (G 20.24, 20.56) stand 2 arcsec to both sides of the r place and one 1.1 arcsec from the g place. With all Gaia stars fitted at their fixed places (`unk_neosm2.py`), the body keeps S/N 3.6 (g), 5.7 (r), 2.7 (i) at the place of best7.json; other i nights at the same place: 0.0 to 0.1. So the places in arch/sm_pos.csv, best9.json and best10.json are biased by stars and must not be used. Next: common offset of the body in the three images with stars fitted, then ZTF again starting from Gaia plus TESS only.
+- First draft of verify.py reproduces TESS (S/N 15.5, four periods 7.2, 6.5, 7.5, 12.8; lag test below 1) and ZTF (S/N 10.1 at the places of best10, 0 of 400 nulls) with separate code.
+
+### 2026-12-23 15:49 SkyMapper confirmed with the stars fitted, chain repeated, same result
+- `unk_neosm2.py best7`: body fitted together with all Gaia stars at their fixed places: g S/N 12.4, r 19.5, i 10.7, all at one offset of 1.2 arcsec W and 1.2 arcsec S of the prediction (its error is 1.3 arcsec), together S/N 24.8, G 19.30 as predicted from the Gaia brightness. Same place on five other i nights: at most 3.7 within 6 arcsec. New places in arch/sm_pos.csv (error 0.35 arcsec). (The entry of 15:55 had fitted the body only at the exact predicted place.)
+- best9 (Gaia, TESS, SkyMapper) chi2 46/80. ZTF search from there (`unk_neoztf5.py best9 4`): the same trail, 0.8 sigma from the centre, S/N 9.7, 7.0 without its best image; 1000 nulls: maximum 5.31. best10 (all four): chi2 48/86, a 1.47137, e 0.31589, i 11.4263.
+- Time null (images 3.4 days earlier, 7 families, blind_B2): maximum 5.05. All nulls of the blind search: 37 searches, maximum 5.37, true 9.52.
+- Identity (`unk_neoid.py`, 47,060 objects with q < 1.4 integrated to April and May 2019): nearest on both dates 34 deg away (2022 GS3); on 3 April nearest 1.6 deg (2011 FK1) with other motion. JPL knows no asteroid of V < 20 within 0.25 deg of the track at 14 moments.
+
+### 2026-12-23 15:56 Clones with the corrected orbit, radiation pressure
+- 300 clones of best10: 1953-05-07 (0.049 to 0.062 au), 1994-05-09 (0.059 to 0.068), 2019-04-26 (0.0238), 2035-05-01 (0.0189 to 0.0236), 2101-04-30 (0.0139 to 0.0170). None closer than 0.0139 au (5.4 lunar distances). Orbit distance 0.0123 to 0.0157 au.
+- `unk_neosrp.py`: with all four instruments A1 = 0.00 +- 0.01 e-7 au/d2, area to mass -0.001 +- 0.007 m2/kg.
+- verify.py (own code, stars fitted in SkyMapper) passes in the draft. Left: control search 2008 HS3 (blind_C), figures, text, ADES table, cleanverify.
+
+### 2026-12-23 16:00 Node text, figures, tables and verify.py of `unknown-near-earth-asteroid-2019` are written
+- Open: number of the 2008 HS3 blind control : found, S/N 36.8 at 0.120 au, true 0.1192 au (blind_C.log); done, then `bin/cleanverify unknown-near-earth-asteroid-2019`, report, delete the TESS frames in data/solarsystem/unk/neo/tess (22 GB, not needed any more).
+- Without ZTF (best9, 60 clones): 2035-05-01 at 0.0132 to 0.0300 au, later approaches uncertain, none closer than 0.0132 au.
+
+### 2026-12-23 16:03 Node `unknown-near-earth-asteroid-2019` DONE, cleanverify exit 0
+- Clean copy: data/cleanverify/unknown-near-earth-asteroid-2019-1223-155654. All claims reproduced. The 1,344 TESS frames (22 GB) were deleted afterwards; a new blind search needs `unk_tess_get.py` again (sector 10, days 86 to 106, CCD 1 to 3).
+- NEXT: node C, the census of unidentified sources as headline (orders in the entries above): rates against distance from the Magellanic Clouds and the Galactic plane, population or limit per class, seven linked objects as proof (graded), verdict table, ADES style table, verify.py. The near-Earth asteroid is now one confirmed object of the census. 2018 VX3 accounts for two of the 58 unmatched tracks; the wide joint fit of one-opposition orbits (`unk_lost.py`, 893 true and 1,771 control pairs) found no other.

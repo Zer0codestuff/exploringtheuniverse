@@ -2,9 +2,9 @@
 unk_tessnull.py A | B      A: images of 3 to 6 April; B: images of 27 to 30 March with the places of 3 to 6 April"""
 import sys; sys.path[:0]=['programs/solarsystem/src','.']
 import numpy as np,glob,json,unk_tess as U,unk_tess2 as T2; from scipy.interpolate import CubicSpline as CS; from scipy.ndimage import gaussian_filter; from astropy.wcs import WCS; from astropy.io import fits; D=U.D; mode=sys.argv[1]; D0,D1=-.2,3.9
-z=dict(np.load(D+'fine.npz')); U.CS_X=CS(z['T'],z['X'],axis=0); n=z['X'].shape[1]; TB=float(z['tb']); 
+z=dict(np.load(D+U.FN)); U.CS_X=CS(z['T'],z['X'],axis=0); n=z['X'].shape[1]; TB=float(z['tb']); 
 # direction of the line of the family on the sky near its best part: about (0.86, 0.51); nulls go across it by 0.3 to 1.6 deg, and along plus across
-al=np.array([.86,.51]); ac=np.array([-.51,.86]); V=[('true',0.,0.,0)]+[('moved',*(a*al+c*ac),0) for c in (.3,-.3,.5,-.5,.75,-.75,1.,-1.,1.3,-1.3,1.6,-1.6) for a in (0.,1.5)]+[('hours',0.,0.,k) for k in (12,24,36,-12,-24,-36)] if mode=='A' else [('week before',0.,0.,0)]+[('week before moved',*(c*ac),0) for c in (.4,-.4,.8,-.8,1.2,-1.2)]
+al=np.array([.86,.51]); ac=np.array([-.51,.86]); V=[('true',0.,0.,0)]+[('moved',*(a*al+c*ac),0) for c in (.3,-.3,.5,-.5,.75,-.75,1.,-1.,1.3,-1.3,1.6,-1.6) for a in (0.,1.5)]+[('hours',0.,0.,k) for k in (12,24,36,-12,-24,-36)] if mode=='A' else [('true',0.,0.,0)] if mode=='C' else [('week before',0.,0.,0)]+[('week before moved',*(c*ac),0) for c in (.4,-.4,.8,-.8,1.2,-1.2)]
 S=np.zeros((len(V),n),'f4'); W=np.zeros((len(V),n),'f4'); N=np.zeros((len(V),n),'i2'); H=np.zeros((2,2,n),'f4')
 def tan_(wc):
     a0,d0=map(float,wc.all_pix2world(1068,1024,0)); s0,c0=np.sin(np.radians(d0)),np.cos(np.radians(d0))
@@ -13,7 +13,7 @@ def tan_(wc):
 bas=lambda x,y:np.stack([x**i*y**j for i in range(6) for j in range(6-i)],-1)
 sp=CS(z['tt'],z['tp'])
 def sky(t): a,d,r=U.sky(z,t); v=(sp(t+.05)-sp(t-.05))/.1/173.1446; ar,dr=np.radians(a),np.radians(d); u=np.stack([np.cos(dr)*np.cos(ar),np.cos(dr)*np.sin(ar),np.sin(dr)],1)-v; u/=np.linalg.norm(u,axis=1)[:,None]; return np.degrees(np.arctan2(u[:,1],u[:,0]))%360,np.degrees(np.arcsin(u[:,2]))
-sh=0. if mode=='A' else -7.                      # B: image at day t - 7 gets the place of day t
+sh=0. if mode in 'AC' else float(sys.argv[2]) if len(sys.argv)>2 else -7.                      # B: image at day t - 7 gets the place of day t
 for c in (1,2,3):
     M=[]
     for f in sorted(glob.glob(D+f'tess/tess*-2-{c}-*.npz')):

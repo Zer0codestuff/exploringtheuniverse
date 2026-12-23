@@ -1,13 +1,13 @@
 """Goal F: tests 1 to 3 of LOG.md (rule R3). dwdheldopen.py tag:samplefile [...]   e.g. 0_16 16_17 (main, dry run) | 17_17.5 0_16_far 16_17.5_mid (held out)"""
-import sys, subprocess, numpy as np, pandas as pd; sys.path.insert(0, "programs/dynamics"); import dwdr2 as R; from dwdfc import sma, D; from scipy.stats import beta, poisson, gamma
-np.set_printoptions(linewidth=170, precision=2, suppress=True); NW, SW = None, None
+import os, glob, sys, subprocess, numpy as np, pandas as pd; sys.path.insert(0, "programs/dynamics"); import dwdr2 as R; from dwdfc import sma, D; from scipy.stats import beta, poisson, gamma
+np.set_printoptions(linewidth=170, precision=2, suppress=True); VETO = bool(int(os.environ.get("VETO", 0))); S_ = pd.concat([pd.read_parquet(f) for f in glob.glob(D + "stat_0_16*.parquet") + glob.glob(D + "stat_17*.parquet")]); BAD = S_.source_id[S_["xs"] < 1.2 * S_["xo"]]
 CAT = pd.concat([pd.read_parquet(D + f) for f in ("sample.parquet", "sample2.parquet", "sample3.parquet")]).drop_duplicates("source_id").set_index("source_id")
 def stars(t, amin=.1):
     q = R.stars(t); q["bp_rp"] = q.source_id.map(CAT.bp_rp); c = q.source_id.map(CAT.parallax); q["real"] = np.where(q.acc, q.plx, q.plx5) > .8 * c; return q[q.real]
 def eff(t, sel, amin=.1):
     i = pd.read_parquet(D + f"inj2_{t}.parquet"); i["acc"] = R.accept(i); return i[sel(i)]
 def run(T, wide, lab=""):
-    Q = pd.concat([stars(t).assign(tag=t) for t in T]); w = Q[Q.acc & ~Q.red]; n = np.histogram(w.a, R.B)[0]; N = Q.tag.value_counts(); M = sum(N[t] * R.eff(t) for t in T); e1 = (.01 * R.L) @ M; g = np.random.default_rng(1); print(f"\n{lab}: {len(Q)} stars {N.to_dict()}, pairs per bin {n}, red {np.histogram(Q[Q.acc & Q.red].a, R.B)[0]}\n   expected for 1% per factor 10: {e1}"); d = {}
+    Q = pd.concat([stars(t).assign(tag=t) for t in T]); v0 = VETO & Q.acc & (Q.a < .6) & Q.source_id.isin(BAD); print("two-image veto:", int(v0.sum()), "pairs below 0.6 AU removed") if VETO else None; w = Q[Q.acc & ~Q.red & ~v0]; n = np.histogram(w.a, R.B)[0]; N = Q.tag.value_counts(); M = sum(N[t] * R.eff(t) for t in T); e1 = (.01 * R.L) @ M; g = np.random.default_rng(1); print(f"\n{lab}: {len(Q)} stars {N.to_dict()}, pairs per bin {n}, red {np.histogram(Q[Q.acc & Q.red].a, R.B)[0]}\n   expected for 1% per factor 10: {e1}"); d = {}
     for k, (a, b) in R.RG.items(): c, x = n[a:b].sum(), e1[a:b].sum(); d[k] = g.gamma(c + .5, size=200000) / x; print(f"   {k} AU: {c} pairs, {c / x:.2f}% per factor 10 ({gamma.ppf(.16, c + .5) / x:.2f} to {gamma.ppf(.84, c + .5) / x:.2f})")
     v = w[w.a.between(.6, 2.8)]; k, m = (v.e < .1).sum(), len(v); lo = beta.ppf(.05, k, m - k + 1) if k else 0; print(f"TEST 1: {k} of {m} pairs at 0.6 to 2.8 AU have e < 0.10, 95% lower limit {lo:.2f}:", "cannot decide" if m < 7 else "CONFIRMED" if lo > .5 else "NOT CONFIRMED")
     nw, sw, L2 = wide; f = g.gamma(nw + .5, size=100000) / (sw * L2); x = 0

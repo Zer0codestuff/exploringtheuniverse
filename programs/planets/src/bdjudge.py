@@ -1,0 +1,10 @@
+"""B2: verdict per star from wobble + light share (rule frozen in LOG.md). M2(f) from the wobble with the host light corrected; expected light of ONE star of that mass; -> out/bdjudge.csv"""
+import sys; sys.path.insert(0, 'programs/planets/src'); from bdcap import *; from scipy.optimize import brentq
+O = 'programs/planets/out/'; import os; N_ = os.environ.get('N', '2'); r = pd.read_csv(O + f'bdshare{N_}.csv').set_index('source_id'); L = pd.read_csv(O + f'win_bd{N_}.csv').set_index('source_id'); d = L.join(r.drop(columns=[c for c in ('sep',) if c in r])); d = d[d.f.notna()].copy(); d['F'] = (d.f - d.med) / (d['inj0.02'] / .02).clip(.5, 1.2); d['eF'] = np.hypot(d.ef, d.sc) / (d['inj0.02'] / .02).clip(.5, 1.2)
+def M2(A, M1, f): return brentq(lambda m: (m / (M1 + m) - f) * (M1 + m) ** (1 / 3) - A, 1e-4, 6)
+def f1(m, MG, dm=.95, dG=.3): x = m * dm; g = G_K(min(float(K_m(max(x, .0755))), 10.55)) + dG; q = 10 ** (-.4 * (g - MG)); return min(q, .99) if x > .0755 else 0. # share of the total light
+R = []
+for s, a in d.iterrows():
+    m0 = M2(a.A, a.M1K, 0.); f = max(a.F, 0.); mf = M2(a.A, a.M1K, min(f, .45)); e = np.hypot(a.sA, .03) * m0; R.append((m0 * 1047.6, e * 1047.6, mf * 1047.6, f1(m0, a.MG), f1(M2(a.A, a.M1K, min(f + 0., .45)), a.MG)))
+d[['m0', 'em', 'mf', 'f1', 'f1f']] = R; d['nd'] = (d.f1f - d.F) / d.eF; d['ns'] = d.F / d.eF; d['v'] = np.where((d.m0 - 2 * d.em > 80) & (d.nd > 3) & (d.ns < 3), 'DARK PAIR', np.where(d.ns > 3, 'shines', np.where((d.m0 < 78.5) & (d.ns < 3), 'dark or faint', 'open'))); d.to_csv(O + ('bdjudge.csv' if N_ == '2' else f'bdjudge{N_}.csv'))
+print(len(d), 'stars'); print(pd.crosstab(pd.cut(d.m0, [60, 70, 80, 90, 100, 115, 130, 145, 171]), d.v).to_string()); c = ['phot_g_mean_mag', 'sep', 'period', 'sig', 'MK', 'dMG', 'c', 'M1K', 'm0', 'em', 'F', 'eF', 'f1', 'f1f', 'nd', 'ns', 'f_opp', 'wid0', 'v']; print(d[(d.m0 > 88) | d.v.eq('DARK PAIR')].sort_values('m0')[c].round(3).to_string()); q = d[d.m0.between(78, 88) & (d.eF < .015)]; print('at the cap: median F %.4f, expected from one star %.4f' % (q.F.median(), q.f1.median())); print(q.sort_values('MK')[c].round(3).tail(25).to_string())

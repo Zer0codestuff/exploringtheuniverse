@@ -34,13 +34,13 @@ def solve(S,y,t0,it=12,verbose=False):
     def lin(y): D_,r=sky(w(y),t0,t,o); f=lambda k:np.r_[((D_[:,k]-u)*p).sum(1)*AS/sp,((D_[:,k]-u)*q).sum(1)*AS/sq]; r0=f(0); return r0,np.stack([f(k+1)-r0 for k in range(6)],1)
     r,J=lin(y); c=r@r
     for k in range(it):
-        A=J.T@J; dx=-np.linalg.solve(A+lam*np.diag(np.diag(A)),J.T@r); yn=y+dx*ST
+        dg=np.sqrt((J**2).sum(0)); dx=-np.linalg.lstsq(np.vstack([J/dg,np.sqrt(lam)*np.eye(6)]),np.r_[r,np.zeros(6)],rcond=None)[0]/dg; yn=y+dx*ST
         try: rn,Jn=lin(yn); cn=rn@rn
         except Exception: cn=np.inf
-        if cn<c: done=c-cn<.01; y,r,J,c=yn,rn,Jn,cn; lam=max(lam/10,1e-14)
+        if cn<c: done=c-cn<.001 and lam<1e-15; y,r,J,c=yn,rn,Jn,cn; lam=max(lam/100,1e-18)   # stop only when the damping is off: else the weak direction of a short arc stalls
         else: lam*=30; done=lam>1e6
         if done: break
-    C=np.linalg.inv(J.T@J); return dict(y=y,t0=t0,C=C,chi2=c,dof=len(r)-6,res=r,lab=lab,t=t,sp=np.r_[sp,sq])
+    dg=np.sqrt((J**2).sum(0)); W=np.linalg.pinv(J/dg,rcond=1e-14); C=(W@W.T)/dg[:,None]/dg[None]; return dict(y=y,t0=t0,C=C,chi2=c,dof=len(r)-6,res=r,lab=lab,t=t,sp=np.r_[sp,sq])
 def start(ids):
     o=F.refine(F.load(ids)); t0=float(E.tcb2tdb(np.array([o['t0']]))[0]); P=Q.planets(t0); v=(Q.planets(t0+.5)[0]-Q.planets(t0-.5)[0]); return np.r_[o['Y'][:3]+P[0],o['Y'][3:]+v],t0
 def elems(s,n=0):

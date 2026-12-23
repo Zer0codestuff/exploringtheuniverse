@@ -41,7 +41,9 @@ def run(sep, pa, ratio, ge, gn, zl, zs, G, n=4000, seed=1, gs=.07, rs=.15, sh=.0
         t = lambda x, y: T * (.5 * ((x - bx) ** 2 + (y - by) ** 2) - defl(x, y, *m)[2]); r = dict(w=w, thE=p[0] * np.sqrt(q), q=q, pa_mass=(90 - np.degrees(p[1])) % 180, shear=g, pa_shear=(90 - np.degrees(pg)) % 180, cx=cx, cy=cy, muA=a, muB=b, nim=len(I) + 2, dtAB=t(*B) - t(*A))
         for k, i in enumerate(sorted(I, key=lambda i: -abs(mu(*i, m)))[:2], 3): r |= {f"E{k}": i[0], f"N{k}": i[1], f"mu{k}": mu(*i, m), f"G{k}": G - 2.5 * np.log10(abs(mu(*i, m)) / (abs(a) + abs(b))), f"dt{k}": t(*i) - t(*A)}
         out.append(r)
-    d = pd.DataFrame(out); d["sigma"] = (np.sqrt(d.thE.values * u.arcsec.to(u.rad) / 4 / np.pi * (Ds / Dls).value) * K.c).to(u.km / u.s).value
+    d = pd.DataFrame(out)
+    if not len(d): return d
+    d["sigma"] = (np.sqrt(d.thE.values * u.arcsec.to(u.rad) / 4 / np.pi * (Ds / Dls).value) * K.c).to(u.km / u.s).value
     return d
 def wq(x, w, p=(.025, .16, .5, .84, .975)): o = np.argsort(x); c = np.cumsum(w[o]); return np.interp(p, c / c[-1], x[o])
 if __name__ == "__main__":

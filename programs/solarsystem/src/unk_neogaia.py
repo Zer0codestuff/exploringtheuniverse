@@ -1,0 +1,12 @@
+"""Other Gaia transits of the near-Earth body: scanning law, real place of Gaia (JPL), and the unidentified DR4 observations at those moments. unk_neogaia.py ORBIT.json"""
+import sys; sys.path[:0]=['programs/solarsystem/src','.']
+import numpy as np,pandas as pd,requests,os,unk_link as L,unk_neopred as P; from scipy.interpolate import CubicSpline as CS; D='data/solarsystem/unk/'; JD=2455197.5; s=P.load(sys.argv[1]); tb=s['t0']; f=D+'neo/gaiapos.npz'
+if not os.path.exists(f):
+    r=requests.get('https://ssd.jpl.nasa.gov/api/horizons.api',params=dict(format='text',COMMAND="'-139479'",OBJ_DATA='NO',MAKE_EPHEM='YES',EPHEM_TYPE='VECTORS',CENTER="'500@0'",REF_PLANE='FRAME',REF_SYSTEM='ICRF',OUT_UNITS='AU-D',VEC_TABLE='2',CSV_FORMAT='YES',TIME_TYPE='TDB',START_TIME=f"'JD{JD+tb-70:.4f}'",STOP_TIME=f"'JD{JD+tb+150:.4f}'",STEP_SIZE='12h'),timeout=100).text; b=[[float(v) for v in l.split(',')[:1]+l.split(',')[2:5]] for l in r[r.find('$$SOE')+5:r.find('$$EOE')].strip().split('\n')]; b=np.array(b); np.savez(f,t=b[:,0]-JD,x=b[:,1:])
+z=np.load(f); gp=CS(z['t'],z['x']); S=np.load(D+'scan.npz'); k=(S['jd']>tb-69)&(S['jd']<tb+149); jd=S['jd'][k]; u1,u2=S['u1'][k].astype(float),S['u2'][k].astype(float); ax=np.cross(u1,u2); ax/=np.linalg.norm(ax,axis=1)[:,None]; T=np.arange(tb-69,tb+149,.05); c,J,r=L.predict(s,T,gp(T)); X=c*r[:,None]+gp(T); H=X-np.array([L.Q.planets(t)[0] for t in T]); h=np.linalg.norm(H,axis=1); al=np.arccos(np.clip((H*c).sum(1)/h,-1,1)); V=22.86+5*np.log10(r*h)+P.ph(al); w=CS(T,c)(jd); w/=np.linalg.norm(w,axis=1)[:,None]; out=[]
+q=pd.read_parquet(D+'type5.parquet'); 
+for n,u in ((1,u1),(2,u2)):
+    y=np.cross(ax,u); a=np.arctan2((w*y).sum(1),(w*u).sum(1)); b=np.degrees(np.arcsin((w*ax).sum(1))); i=np.flatnonzero((a[:-1]*a[1:]<0)&(abs(a[:-1])<.3)&(abs(b[:-1])<.45))
+    for j in i:
+        g=q[abs(q.epoch-jd[j])<.004]; d,rr=np.radians(g.dec.values),np.radians(g.ra.values); sep=np.degrees(np.arccos(np.clip(np.cos(d)*np.cos(rr)*w[j,0]+np.cos(d)*np.sin(rr)*w[j,1]+np.sin(d)*w[j,2],-1,1))) if len(g) else np.array([9.]); m=sep.argmin(); out.append(dict(day=jd[j]-tb,fov=n,ac=b[j],V=np.interp(jd[j],T,V),dist=np.interp(jd[j],T,r),ra=np.degrees(np.arctan2(w[j,1],w[j,0]))%360,dec=np.degrees(np.arcsin(w[j,2])),near_arcmin=sep[m]*60,source=g.source_id.values[m] if len(g) and sep[m]<.2 else 0))
+o=pd.DataFrame(out).sort_values('day'); print(o.round(3).to_string()); o.to_csv(D+'neo/gaia_transits.csv',index=False)

@@ -1,12 +1,16 @@
 """Search for the near-Earth track -4157684062 in TESS full frame images along every orbit the Gaia track allows. unk_tess.py prep | run DAYS [dx dy (deg, null)] [inj T]"""
 import sys; sys.path[:0]=['programs/solarsystem/src','.']
 import numpy as np,pandas as pd,glob,os,requests,re,warnings; from scipy.interpolate import CubicSpline as CS,RectBivariateSpline; from scipy.ndimage import gaussian_filter; warnings.filterwarnings('ignore'); D='data/solarsystem/unk/neo/'; I_=-4157684062; JD=2455197.5
+FN=os.environ.get('FINE','fine.npz')
+def control(g):
+    'positive control: places of 2008 HS3 (JPL orbit, hs3.json) at the epochs, scan angles and errors of the real track'
+    import json,unk_link as L,ephem as E; q=json.load(open(D+'hs3.json')); g=g.copy(); t=E.tcb2tdb(g.epoch.values); c,_,r=L.predict(dict(y=np.array(q['y']),t0=q['t0']),t,g[['x_gaia','y_gaia','z_gaia']].values/E.K); rng=np.random.default_rng(11); tr=np.floor(g.epoch.values*50).astype(int); e={k:rng.normal(size=2) for k in np.unique(tr)}; P=np.radians(g.position_angle_scan.values); al=np.array([e[k][0] for k in tr])*.0003+rng.normal(size=len(g))*.0005; ac=np.array([e[k][1] for k in tr])*.4; d=np.arcsin(c[:,2]); g['ra']=np.degrees(np.arctan2(c[:,1],c[:,0]))%360+(al*np.sin(P)-ac*np.cos(P))/3600/np.cos(d); g['dec']=np.degrees(d)+(al*np.cos(P)+ac*np.sin(P))/3600; print('control: true distance from Gaia',r[:1]); return g
 def bary(h):
     'time at the spacecraft: the header times carry the barycentric correction of the field'
     import re; return float(re.search(r'BARYCORR=\s*([-+0-9.Ee]+)',str(h['hdr'])).group(1))
 def prep():
     import unk_orb as U,response as Q,ephem as E
-    o=pd.read_parquet('data/solarsystem/unk/type5.parquet'); g=o[o.source_id==I_]; ro=np.geomspace(.012,.30,110); sl=np.full(len(g.dropna(subset=['ra'])),.012); K=np.linspace(-4.5,4.5,13); A=[];r0=[];sg=[]; c0=None
+    o=pd.read_parquet('data/solarsystem/unk/type5.parquet'); g=o[o.source_id==I_]; g=control(g) if FN!='fine.npz' else g; ro=np.geomspace(.012,.30,110); sl=np.full(len(g.dropna(subset=['ra'])),.012); K=np.linspace(-4.5,4.5,13); A=[];r0=[];sg=[]; c0=None
     for r in ro:                                       # valley of chi2 in the radial speed for every distance: centre and width, then 13 orbits across it
         lo,hi=(-.02,.006) if c0 is None else (c0-.0012,c0+.0012)
         for it in range(4):
@@ -16,14 +20,14 @@ def prep():
     e=U.elem(Y); ok=(e.e<.98)&(e.q>.3); Y=Y[ok]+np.r_[P[0],V]; L,R=L[ok],R[ok]; print('fine orbits',len(Y),'best chi2',m)
     T=tb+np.arange(-1,9.01,.5); X=[]
     for a in range(0,len(Y),20000): X.append(Q.prop(tb,Y[a:a+20000],np.zeros((len(Y[a:a+20000]),3)),T).astype('f8')[:,:,:3])
-    X=np.concatenate(X,1); t=np.arange(tb-1.2,tb+9.21,.1); s=requests.get('https://ssd.jpl.nasa.gov/api/horizons.api',params=dict(format='text',COMMAND="'-95'",OBJ_DATA="'NO'",EPHEM_TYPE="'VECTORS'",CENTER="'500@0'",START_TIME=f"'JD{t[0]+JD:.5f}'",STOP_TIME=f"'JD{t[-1]+JD+.05:.5f}'",STEP_SIZE="'144 min'",TIME_TYPE="'TDB'",REF_PLANE="'FRAME'",OUT_UNITS="'AU-D'",VEC_TABLE="'1'",CSV_FORMAT="'YES'"),timeout=120).text; tp=np.array([[float(x) for x in l.split(',')[2:5]] for l in s.split('$$SOE')[1].split('$$EOE')[0].strip().split('\n')]); assert len(tp)>=len(t),len(tp); tp=tp[:len(t)]; np.savez(D+'fine.npz',T=T,X=X,tb=tb,lr=L,rd=R,tt=t,tp=tp,chi=ev(L,R)-m,e=e.e[ok],q=e.q[ok],a=e.a[ok],i=e.i[ok]); print('saved')
+    X=np.concatenate(X,1); t=np.arange(tb-1.2,tb+9.21,.1); s=requests.get('https://ssd.jpl.nasa.gov/api/horizons.api',params=dict(format='text',COMMAND="'-95'",OBJ_DATA="'NO'",EPHEM_TYPE="'VECTORS'",CENTER="'500@0'",START_TIME=f"'JD{t[0]+JD:.5f}'",STOP_TIME=f"'JD{t[-1]+JD+.05:.5f}'",STEP_SIZE="'144 min'",TIME_TYPE="'TDB'",REF_PLANE="'FRAME'",OUT_UNITS="'AU-D'",VEC_TABLE="'1'",CSV_FORMAT="'YES'"),timeout=120).text; tp=np.array([[float(x) for x in l.split(',')[2:5]] for l in s.split('$$SOE')[1].split('$$EOE')[0].strip().split('\n')]); assert len(tp)>=len(t),len(tp); tp=tp[:len(t)]; np.savez(D+FN,T=T,X=X,tb=tb,lr=L,rd=R,tt=t,tp=tp,chi=ev(L,R)-m,e=e.e[ok],q=e.q[ok],a=e.a[ok],i=e.i[ok]); print('saved')
 def sky(z,t):                                              # direction from TESS with light time (one step), degrees
     p=CS(z['tt'],z['tp'])(t); X=CS_X(t); d=np.linalg.norm(X-p,axis=1); X=X-(d/173.1446)[:,None]*(CS_X(t+.01)-CS_X(t-.01))/.02; u=X-p; r=np.linalg.norm(u,axis=1); u/=r[:,None]
     v=(CS(z['tt'],z['tp'])(t+.05)-CS(z['tt'],z['tp'])(t-.05))/.1/173.1446; u=u+v; u/=np.linalg.norm(u,axis=1)[:,None]; return np.degrees(np.arctan2(u[:,1],u[:,0]))%360,np.degrees(np.arcsin(u[:,2])),r          # TESS WCS follows stars of the images: aberration of 20 arcsec is common to star and body, removed below
 def run(days,off=(0.,0.),inj=None):
     global CS_X
     from astropy.wcs import WCS; from astropy.io import fits
-    z=dict(np.load(D+'fine.npz')); CS_X=CS(z['T'],z['X'],axis=0); n=z['X'].shape[1]; S=np.zeros(n); W=np.zeros(n); N=np.zeros(n,int); half=[np.zeros((2,n)) for _ in range(2)]; rng=np.random.default_rng(3); jin=rng.integers(n) if inj else None; TB=z['tb']
+    z=dict(np.load(D+FN)); CS_X=CS(z['T'],z['X'],axis=0); n=z['X'].shape[1]; S=np.zeros(n); W=np.zeros(n); N=np.zeros(n,int); half=[np.zeros((2,n)) for _ in range(2)]; rng=np.random.default_rng(3); jin=rng.integers(n) if inj else None; TB=z['tb']
     for c in (1,2,3):
         F=sorted(glob.glob(D+f'tess/tess*-2-{c}-*.npz')); M=[]
         for f in F:

@@ -1,0 +1,6 @@
+"""B2: stars that pass the frozen cut, with the other frozen rules applied one after the other."""
+import sys; sys.path.insert(0, 'programs/planets/src'); from bdcap import *
+u = pd.read_parquet('data/planets/bd/cap.parquet'); p = pd.read_parquet('data/planets/orb/prob.parquet'); u['pf'] = p.pf.reindex(u.index); s = u[u.MG.between(9.5, 14) & u.MK.between(5.5, 9.4) & (u.sig > 10)]; n = [('sample', len(s), ((s.RK > .85) & (s.RK < 1)).sum())]
+for lab, f in (('R_K > 1.15, 3 sigma', (s.nK > 3) & (s.RK > 1.15)), ('R_G > 1.1', s.RG > 1.1), ('80 to 160 M_J', s.x.between(80, 160)), ('2MASS K quality A', s.ph_qual.str[2] == 'A'), ('orbit probability > 0.8 (or none given)', ~(s.pf <= .8)), ('not a weak one-year orbit', ~(s.period.between(330, 400))), ('not P 1500 to 2000 d with sig < 40 unless strict', ~(s.period.between(1500, 2000) & (s.sig < 40) & ~(s.strict == True)))): s = s[f.reindex(s.index)]; n.append((lab, len(s), ''))
+for x in n: print('%-52s %6s %s' % x)
+s.to_parquet('data/planets/bd/pass.parquet'); c = ['cls', 'heavy', 'period', 'eccentricity', 'sig', 'parallax', 'phot_g_mean_mag', 'c', 'MG', 'MK', 'dMG', 'M1K', 'm1', 'x', 'RK', 'RG', 'nK', 'pf', 'snr']; print(s.sort_values('nK', ascending=False)[c].round(2).head(70).to_string())

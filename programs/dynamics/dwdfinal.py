@@ -1,0 +1,13 @@
+"""Goal F: final numbers, stricter than the frozen rule: z > ZC (25), two-image veto; densities, circular share (z > 70), against ordinary dwarfs. dwdfinal.py [ZC]"""
+import sys, numpy as np, pandas as pd; sys.path[:0] = ["programs/dynamics", "."]; import dwdr2 as R; from dwdfc import sma; from scipy.stats import gamma, beta, fisher_exact
+D = R.D; T = ["0_16", "16_17", "17_17.5", "0_16_far", "16_17.5_mid"]; ZC = float(sys.argv[1]) if len(sys.argv) > 1 else 25.
+o = pd.read_parquet(D + "pairs_all.parquet"); s = pd.concat([pd.read_parquet(D + f) for f in ("stat_0_16_16_17.parquet", "stat_17_17.5_0_16_far_16_17.5_mid.parquet")]).set_index("source_id"); o["rat"] = o.source_id.map(s["xs"] / s.xo); N = dict(zip(T, (1483, 1924, 1489, 380, 2997))); E = np.array([.1, .2, .35, .6, .85, 1.7, 2.8, 4., 7.]); g = np.random.default_rng(1)
+A = R.accept; F = 0; TT = np.r_[.05, E, 10., 16.]; TT[-3] = 7.
+for t in T: i = pd.read_parquet(D + f"inj2_{t}.parquet"); i = i[i.ei < .9]; ok = A(i) & (i.z > ZC); j = np.digitize(i.ai, TT) - 1; k = np.digitize(sma(i.P), E) - 1; nt = np.bincount(j, minlength=len(TT) - 1); M = np.array([[((j == a) & ok & (k == b)).sum() for b in range(len(E) - 1)] for a in range(len(TT) - 1)]) / nt[:, None]; F = F + N[t] * M
+x = (.01 * np.log10(TT[1:] / TT[:-1])) @ F; w = o[(o.z > ZC) & (o.rat > 1.2)]; n = np.histogram(w.a, E)[0]; print(f"z > {ZC}: {len(w)} pairs"); out = []
+def show(lab, c, e): lo, hi = gamma.ppf(.16, c + .5) / e, gamma.ppf(.84, c + .5) / e; print(f"  {lab}: {c} pairs, {c / e:.2f}% ({lo:.2f} to {hi:.2f})"); out.append((lab, c, e, c / e, lo, hi)); return g.gamma(c + .5, size=2000000) / e
+for b in range(len(E) - 1): show(f"{E[b]} to {E[b + 1]}", n[b], x[b])
+a, v, u = show("0.1 to 0.6", n[:3].sum(), x[:3].sum()), show("0.85 to 2.8", n[4:6].sum(), x[4:6].sum()), show("2.8 to 7", n[6:].sum(), x[6:].sum()); wd = 1.25 * g.gamma(85.5, size=2000000) / 85; print("p valley not below inner %.1e, not below 2.8-7 %.3f, not below resolved %.1e; ratio inner/valley %.1f (%.1f to %.1f)" % ((v >= a).mean(), (v >= u).mean(), (v >= wd).mean(), np.median(a / v), *np.quantile(a / v, [.05, .95]))); pd.DataFrame(out, columns=["range", "n", "exp1", "dens", "lo", "hi"]).to_csv(D + f"final_{ZC:g}.csv", index=False)
+c = pd.read_parquet(D + "ctl_ecc.parquet"); print("ordinary dwarfs", len(c), "e<.1", (c.e < .1).sum(), list(c.columns)); 
+for lo, hi in ((.1, .6), (.6, 2.8), (2.8, 4.)):
+    k = o[(o.z > 70) & (o.rat > 1.2) & o.a.between(lo, hi)]; m, q = (k.e < .1).sum(), len(k); print(f"z > 70, {lo} to {hi} AU: e < 0.1 in {m} of {q}, e < 0.15 in {(k.e < .15).sum()}, median {k.e.median():.3f}, e > 0.3: {(k.e > .3).sum()}; 90% range of the share {beta.ppf(.05, m, q - m + 1):.2f} to {beta.ppf(.95, m + 1, max(q - m, 1e-9)):.2f}")

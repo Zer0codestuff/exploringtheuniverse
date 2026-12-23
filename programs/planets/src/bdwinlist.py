@@ -1,0 +1,11 @@
+"""B2: list for the raw image test: the 128 stars above the cap, and controls BELOW the cap (R_K 0.35 to 0.8) where the same wobble means either a dark brown dwarf or a shining star of known light share. -> out/win_bd.csv"""
+import sys; sys.path.insert(0, 'programs/planets/src'); from bdcap import *
+def two(MK, A):                                                    # both normal solutions of a wobble below the cap: faint light one and bright one (m1, m2, light share)
+    m1, m2, a, G = family(MK); i = a.argmax(); o = []
+    q = m2 / (m1 + m2) - a / (m1 + m2) ** (1 / 3)
+    for s in (slice(0, i + 1), slice(i, None)): j = np.abs(a[s] - A).argmin(); o += [m1[s][j], m2[s][j], q[s][j]]
+    return o
+if __name__ == '__main__':
+    u = pd.read_parquet('data/planets/bd/cap.parquet'); h = pd.read_parquet('data/planets/bd/hyp.parquet'); h['role2'] = 'above'; h['Mt'] = h.M1K + h.x / 1047.6; h['wid'] = h.SS_bmin * (1 - h.SS_bmin) * h.sep ** 2 / 2
+    s = u[u.MG.between(9.5, 14) & u.MK.between(5.8, 9.2) & (u.ph_qual.str[2] == 'A') & (u.sig > 20) & u.RK.between(.35, .8) & (u.phot_g_mean_mag < 16) & (u.parallax > 8) & (u.sA < .05)].copy(); T = np.array([two(k, a) for k, a in zip(s.MK, s.A)]); s[['p1', 'p2', 'pb', 'q1', 'q2', 'qb']] = T; lo = np.where(s.pb > s.qb, s.pb, s.qb); s['bs'] = lo; s['Mt'] = np.where(s.pb > s.qb, s.p1 + s.p2, s.q1 + s.q2); s['sep'] = s.parallax * (s.Mt * (s.period / 365.25) ** 2) ** (1 / 3); s['wid'] = s.bs * (1 - s.bs) * s.sep ** 2 / 2; print(len(s), 'below the cap'); c = s[s.wid > 60].sort_values('wid', ascending=False); print(len(c), 'with visible light share'); c = c[c.sep.between(25, 90)].head(170).copy(); c['role2'] = 'below'
+    L = pd.concat([h, c]); L['role'] = 'target'; L['m1'] = L.Mt / 1.9; L.index.name = 'source_id'; L.reset_index()[['source_id', 'role', 'role2', 'phot_g_mean_mag', 'parallax', 'period', 'eccentricity', 'inclination', 'arg_periastron', 'pos_ascending_node', 't_periastron', 'semi_major_axis', 'm1', 'Mt', 'sep', 'wid', 'MK', 'MG', 'dMG', 'RK', 'x', 'bs', 'SS_bmin', 'SB_bmin', 'sig']].to_csv('programs/planets/out/win_bd.csv', index=False); print(L.groupby('role2')[['phot_g_mean_mag', 'sep', 'wid', 'bs', 'RK']].describe().round(2).T.to_string())
