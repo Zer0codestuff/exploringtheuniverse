@@ -1,6 +1,7 @@
 """What velocity amplitude should REAL orbits show? Companions with a wide range of period (to 50,000 d), mass and eccentricity are put into the raw epochs of quiet FGK stars, the orbit is searched and fitted without knowing the truth, and the true velocity curve is projected on the one predicted from the fit: lam = <v_true v_fit> / <v_fit^2>.
-lam = 1 for a perfect orbit, smaller where noise or a wrong period makes the orbit too large. Also the null: no companion (false orbits, lam = 0).    usage: SMP=fgk NP=2 orbbias.py n_per_star  -> out/orbbias.parquet"""
+lam = 1 for a perfect orbit, smaller where noise or a wrong period makes the orbit too large. Also the null: no companion (false orbits, lam = 0).    usage: SMP=fgk NP=2 [PR=100,50000 (period range) MR=2,600 (mass range, M_J) OUT=name] orbbias.py n_per_star [n_stars]  -> out/orbbias.parquet"""
 from ucdblind import *; from gdr4.fit import campbell
+PR = [float(x) for x in os.environ.get('PR', '100,50000').split(',')]; MR = [float(x) for x in os.environ.get('MR', '2,600').split(',')]; OUT = os.environ.get('OUT', 'orbbias.parquet')
 def ti(a, inc, om, Om): return a * np.array([np.cos(om) * np.cos(Om) - np.sin(om) * np.sin(Om) * np.cos(inc), np.cos(om) * np.sin(Om) + np.sin(om) * np.cos(Om) * np.cos(inc), -np.sin(om) * np.cos(Om) - np.cos(om) * np.sin(Om) * np.cos(inc), -np.sin(om) * np.sin(Om) + np.cos(om) * np.cos(Om) * np.cos(inc)])
 def vel(t, P, e, ph, a_au, inc, om):                                # km/s, t in yr from J2017.5
     M = np.mod(2 * np.pi * (t * 365.25 / P - ph), 2 * np.pi); E = kepler(M, e); nu = 2 * np.arctan2(np.sqrt(1 + e) * np.sin(E / 2), np.sqrt(1 - e) * np.cos(E / 2)); return 29.785 * a_au / (P / 365.25) * np.sin(inc) / np.sqrt(1 - e * e) * (np.cos(nu + om) + e * np.cos(om))
@@ -12,7 +13,7 @@ def sig(st, y, q):
 def inj2(a):
     s, r, b, nk = a; rng = np.random.default_rng(int(s) % 2 ** 31 + 11); o = []; b = b.reset_index(drop=True)
     for j in range(nk):
-        P = np.exp(rng.uniform(np.log(100), np.log(5e4))); m = np.exp(rng.uniform(np.log(2), np.log(600))); e = rng.uniform(0, .95); inc = np.arccos(rng.uniform(-1, 1)); om, Om = rng.uniform(0, 2 * np.pi, 2); ph = rng.uniform(); M = rng.uniform(.6, 1.2); plx = np.exp(rng.uniform(np.log(1.5), np.log(40))); null = j % 5 == 4
+        P = np.exp(rng.uniform(np.log(PR[0]), np.log(PR[1]))); m = np.exp(rng.uniform(np.log(MR[0]), np.log(MR[1]))); e = rng.uniform(0, .95); inc = np.arccos(rng.uniform(-1, 1)); om, Om = rng.uniform(0, 2 * np.pi, 2); ph = rng.uniform(); M = rng.uniform(.6, 1.2); plx = np.exp(rng.uniform(np.log(1.5), np.log(40))); null = j % 5 == 4
         mm = m * MJS; au = 0. if null else mm / (M + mm) * ((M + mm) * (P / 365.25) ** 2) ** (1 / 3); q = b.copy(); q['w'] = b.w + orb(b, P, e, au * plx, inc, om, Om, ph)
         if null:                                                    # noise with the visits shuffled in sign, no companion
             d = q.t.values * 365.25; i_ = np.argsort(d); g = np.zeros(len(d), int); g[i_] = np.r_[0, np.cumsum(np.diff(d[i_]) > 1.)]
@@ -31,5 +32,5 @@ if __name__ == '__main__':
     with Pool(int(os.environ.get('NP', 2))) as p:
         for i, x in enumerate(p.imap_unordered(inj2, J, chunksize=2)):
             R += x
-            if i % 100 == 99: print(i + 1, flush=True); pd.DataFrame(R).to_parquet(O + 'orbbias.parquet')
-    R = pd.DataFrame(R); R.to_parquet(O + 'orbbias.parquet'); print('errors', R.err.notna().sum() if 'err' in R else 0, R.err.dropna().head(3).tolist() if 'err' in R else ''); print(len(R), R.lam.notna().sum()); print('BIAS DONE')
+            if i % 100 == 99: print(i + 1, flush=True); pd.DataFrame(R).to_parquet(O + OUT)
+    R = pd.DataFrame(R); R.to_parquet(O + OUT); print('errors', R.err.notna().sum() if 'err' in R else 0, R.err.dropna().head(3).tolist() if 'err' in R else ''); print(len(R), R.lam.notna().sum()); print('BIAS DONE')

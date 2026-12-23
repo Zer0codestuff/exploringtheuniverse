@@ -1,0 +1,9 @@
+"""Desert of the gold sample (2612.06171: 1800 companions, 115 at 15 to 35 M_J, density minimum 20.2 M_J) with and without the one-year orbits that fail the velocity test."""
+import numpy as np, pandas as pd; D = 'data/planets/orb/'; O = 'programs/planets/out/'
+c = pd.read_parquet('data/planets/cand/crit.parquet'); c = c[c.gold_sample == True].drop_duplicates('source_id').set_index('source_id'); a = pd.read_parquet(D + 'tab.parquet').reindex(c.index); c['P'] = a.period; c['sig'] = a.sig; c['bad'] = c.P.between(330, 400) & (c.sig < 10); v = pd.read_parquet(D + 'verdict.parquet'); c['es'] = v.es.reindex(c.index); c['lam'] = v.lam.reindex(c.index)
+g = np.linspace(np.log10(10), np.log10(50), 801)
+def kmin(m, h=.075): z = np.exp(-.5 * ((g[:, None] - np.log10(m)[None]) / h) ** 2).sum(1) / h / np.sqrt(2 * np.pi); return 10 ** g[z.argmin()], z.min()
+rng = np.random.default_rng(2)
+for lab, u in (('gold as published', c), ('without one-year orbits', c[~c.bad])):
+    m = u.m2_dark.values; b = np.array([kmin(rng.choice(m, len(m))) for _ in range(1000)]); q = kmin(m); print('%-26s n %d, 15 to 35 M_J %d, density minimum %.1f (%.1f to %.1f) M_J, density there %.0f (%.0f to %.0f) per dex' % (lab, len(m), ((m > 15) & (m < 35)).sum(), q[0], *np.percentile(b[:, 0], [16, 84]), q[1], *np.percentile(b[:, 1], [16, 84])))
+B = [5, 8, 13, 15, 20, 25, 30, 35, 40, 50, 60, 80, 120]; k = pd.cut(c.m2_dark, B); x = pd.DataFrame(dict(published=c.groupby(k, observed=True).size(), one_year_weak=c[c.bad].groupby(k, observed=True).size())); x['share'] = (x.one_year_weak / x.published).round(3); print(x.to_string()); y = c[c.bad & c.m2_dark.between(13, 80)]; print('period 330 to 400 share of 300 to 3000 d in 15 to 35:', c[c.m2_dark.between(15, 35)].P.between(330, 400).mean().round(3), ', in 40 to 120:', c[c.m2_dark.between(40, 120)].P.between(330, 400).mean().round(3)); c[c.bad].to_csv(O + 'orbyear_gold.csv')

@@ -1,0 +1,13 @@
+"""For a pair without a visible lens: which lenses are left? Forecast lenses that make a pair of the measured separation and share, weighted as in lenscast.py;
+the brightest further image against the limit of the ground image, and the lens galaxy's r magnitude (early type, Faber-Jackson, passively evolving) against the limit.
+usage: bigsmall.py <zs> <G> <sep mas> <share> <limit share of a further image beyond 0.5 arcsec> <limit r of a galaxy beyond 0.5 arcsec>"""
+import sys; sys.path.insert(0, "programs/lensing"); import numpy as np, lenscast as L
+zs, G, sep, sh, li, lr = map(float, sys.argv[1:7]); X = np.load(L.SH)["X"]; R = np.random.default_rng(4); zg = np.linspace(.01, 6, 1200); dc = L.C.comoving_distance(zg).value; D = np.interp(zs, zg, dc); O = []
+mu = np.nan_to_num(X[:, :, 2]); s1 = np.nan_to_num(np.hypot(X[:, 1, 0] - X[:, 0, 0], X[:, 1, 1] - X[:, 0, 1]), nan=9e9); f = mu[:, 1] / (mu[:, 0] + mu[:, 1]); k = np.abs(f - sh) < .06; X, mu, s1 = X[k], mu[k], s1[k]; te = sep / 1000 / s1       # Einstein radius that gives the measured separation
+i = R.integers(len(X), size=400000); x = R.random(len(i)) ** (1 / 3); zl = np.interp(x * D, dc, zg); sg = 299792.458 * np.sqrt(te[i] / 206264.806 / 4 / np.pi / (1 - x)); ok = (sg > 20) & (sg < 420); i, x, zl, sg = i[ok], x[ok], zl[ok], sg[ok]; T = te[i]
+muc = mu[i, 0] + mu[i, 1]; near = np.hypot(X[i][:, :, 0] - X[i][:, :1, 0], X[i][:, :, 1] - X[i][:, :1, 1]) * T[:, None]; far = np.where(np.nan_to_num(near, nan=0) > .5, mu[i], 0).max(1) / muc; dg = np.hypot(X[i, 0, 0], X[i, 0, 1]) * T
+Mr = -21.15 - 2.5 * 3.92 * (np.log10(sg) - 2.203) - .85 * zl; dl = L.C.luminosity_distance(zg).value; K = np.interp(zl, [0, .3, .5, .7, 1, 1.5, 2], [0, .3, .8, 1.35, 2.2, 3.4, 4.0]); r = Mr + 5 * np.log10(np.interp(zl, zg, dl)) + 25 + K     # K correction of an old galaxy in r, approximate
+for kind in ("all", "early"):
+    w = L.vdf(sg, kind) * T ** 2 * L.counts(G + 2.5 * np.log10(muc)) * T; w /= w.sum()      # d(ln sigma) at fixed separation: area ~ theta_E^2, dT/T constant
+    big = T > .4; seen = (far > li) | ((dg > .5) & (r < lr)); q = lambda v, m: np.round(np.interp([.16, .5, .84], np.cumsum(w[m][np.argsort(v[m])]) / w[m].sum(), np.sort(v[m])), 3)
+    print(f"{kind}: weight of lenses above 0.4 arcsec {w[big].sum():.3f}, of these already excluded by the image {w[big & seen].sum() / max(w[big].sum(), 1e-9):.3f}; all lenses excluded {w[seen].sum():.3f}"); m = ~seen; print("   left: Einstein radius", q(T, m), "arcsec, sigma", q(sg, m).round(0), "km/s, lens redshift", q(zl, m), "r of the galaxy", q(r, m), "total magnification", q(muc, m).round(1))

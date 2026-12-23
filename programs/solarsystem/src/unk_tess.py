@@ -1,6 +1,9 @@
 """Search for the near-Earth track -4157684062 in TESS full frame images along every orbit the Gaia track allows. unk_tess.py prep | run DAYS [dx dy (deg, null)] [inj T]"""
 import sys; sys.path[:0]=['programs/solarsystem/src','.']
 import numpy as np,pandas as pd,glob,os,requests,re,warnings; from scipy.interpolate import CubicSpline as CS,RectBivariateSpline; from scipy.ndimage import gaussian_filter; warnings.filterwarnings('ignore'); D='data/solarsystem/unk/neo/'; I_=-4157684062; JD=2455197.5
+def bary(h):
+    'time at the spacecraft: the header times carry the barycentric correction of the field'
+    import re; return float(re.search(r'BARYCORR=\s*([-+0-9.Ee]+)',str(h['hdr'])).group(1))
 def prep():
     import unk_orb as U,response as Q,ephem as E
     o=pd.read_parquet('data/solarsystem/unk/type5.parquet'); g=o[o.source_id==I_]; ro=np.geomspace(.012,.30,110); sl=np.full(len(g.dropna(subset=['ra'])),.012); K=np.linspace(-4.5,4.5,13); A=[];r0=[];sg=[]; c0=None
@@ -24,7 +27,7 @@ def run(days,off=(0.,0.),inj=None):
     for c in (1,2,3):
         F=sorted(glob.glob(D+f'tess/tess*-2-{c}-*.npz')); M=[]
         for f in F:
-            h=np.load(f); tm=(float(h['t0'])+float(h['t1']))/2+2457000-JD
+            h=np.load(f); tm=(float(h['t0'])+float(h['t1']))/2+2457000-JD-bary(h)
             if days[0]<=tm-TB<days[1] and int(h['q'])==0: M.append((tm,f))
         if len(M)<20: print('ccd',c,'only',len(M)); continue
         M.sort(); wc=WCS(fits.Header.fromstring(str(np.load(M[len(M)//2][1])['hdr']))); g=np.arange(20,2040,60.); gx,gy=np.meshgrid(g,g); a,d=wc.all_pix2world(gx.ravel()+44,gy.ravel(),0); a0,d0=wc.all_pix2world(1068,1024,0); 

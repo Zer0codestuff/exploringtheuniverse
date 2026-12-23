@@ -39,6 +39,7 @@ A search for new astronomy in public survey archives, above all the raw epoch da
 | Result | Checked |
 |---|---|
 | [Raw images clear 241 Gaia planets of being pairs of stars, and correct Gaia's planet probabilities](nodes/gaia-planets-tested-in-raw-images/content.md) | yes |
+| [A quarter of Gaia's brown dwarf orbits lie at 4 to 5.5 years, where only a third of the stars move as predicted](nodes/which-gaia-small-orbits-are-real/content.md) | yes |
 | [Giant planets do not become rarer around the smallest M dwarfs](nodes/giants-around-smallest-stars/content.md) | yes |
 | [Gaia's planet hosts among brown dwarfs are mostly too bright to be single](nodes/gaia-brown-dwarf-planets-are-twins/content.md) | yes |
 | [Halo stars have about as many brown dwarf companions as disc stars, despite a sixth of the metals](nodes/halo-stars-substellar-companions/content.md) | yes |

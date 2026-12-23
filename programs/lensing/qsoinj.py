@@ -16,7 +16,7 @@ def inject(d, q, D_, f, pa, rg):
     y = Y + q.F[q.tr][:, None] * (T2 - T1); return np.maximum(y, 1.), X, M
 def ex(s): f = f"data/cache/epoch/EPOCH_IMAGE/{s}.parquet"; return os.path.exists(f) and os.path.getsize(f) > 5000
 if __name__ == "__main__":
-    S = pd.read_parquet(D + "S.parquet").set_index("source_id"); L = pd.read_csv(D + "list2.csv"); L = L[[ex(s) for s in L.source_id]]; O = []
+    S = pd.read_parquet(D + "S.parquet").set_index("source_id"); L = pd.read_csv(D + os.environ.get("LIST", "list2.csv")); L = L[[ex(s) for s in L.source_id]]; O = []
     if sys.argv[1] == "cal":
         for s, k in zip(L.source_id, L.kind):
             d = Q.read(s)
@@ -33,5 +33,5 @@ if __name__ == "__main__":
             for D_ in (40, 60, 80, 100, 130, 160, 200, 260):
                 for f in (.03, .06, .1, .2, .3, .45):
                     pa = rg.uniform(0, 6.283); z = Q.Src(inject(d, q, D_, f, pa, rg), T); O.append((s, S.G[s], D_, f, amp(z)[0], a0))
-        o = pd.DataFrame(O, columns="source_id G D f amp amp0".split()); o.to_csv(D + "injamp.csv", index=False); o["g"] = np.where(o.G < 18.5, "bright", np.where(o.G < 19.2, "mid", "faint"))
+        o = pd.DataFrame(O, columns="source_id G D f amp amp0".split()); o.to_csv(D + os.environ.get("OUT", "injamp.csv"), index=False); o["g"] = np.where(o.G < 18.5, "bright", np.where(o.G < 19.2, "mid", "faint"))
         for g, x in o.groupby("g"): print(g, x.source_id.nunique()); print("median amplitude"); print(x.pivot_table(index="f", columns="D", values="amp", aggfunc="median").round(2).to_string()); print("share above 0.5"); print(x.assign(k=x.amp > .5).pivot_table(index="f", columns="D", values="k").round(2).to_string())

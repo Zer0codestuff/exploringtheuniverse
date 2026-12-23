@@ -1,6 +1,6 @@
 """10,000 unrelated quasar pairs made of real Gaia G light curves, sampled at the visits of J1528+3637 with its measured errors: how often do they look like one source?"""
 import sys, os; sys.path[:0] = [".", "programs/lensing"]; import numpy as np, pandas as pd
-l = pd.read_csv("data/lensing/qso/j1528_pair_lc.csv"); S = set(pd.read_parquet("data/lensing/qso/S.parquet", columns=["source_id"]).source_id); d = "data/cache/epoch/EPOCH_PHOTOMETRY/"; C = []; from gdr4.epochs import _arr
+l = pd.read_csv(sys.argv[1] if len(sys.argv) > 1 else "data/lensing/qso/j1528_pair_lc.csv"); S = set(pd.read_parquet("data/lensing/qso/S.parquet", columns=["source_id"]).source_id); d = "data/cache/epoch/EPOCH_PHOTOMETRY/"; C = []; from gdr4.epochs import _arr
 F = [f for f in os.listdir(d) if f[:-8].isdigit() and int(f[:-8]) in S and int(f[:-8]) != 1375260416649354240]; print("quasars with epoch photometry", len(F))
 import pyarrow.parquet as pq; print([c for c in pq.read_schema(d + F[0]).names][:14])
 for f in F:
@@ -18,7 +18,7 @@ for f in F:
 C = np.array(C); print("usable", len(C), "rms", np.round(np.percentile(C.std(1), [10, 50, 90]), 3)); rng = np.random.default_rng(3); f1, f2 = l.F1.median(), l.F2.median(); e1, e2, c = l.e1.values, l.e2.values, l.c.values; rho = c / e1 / e2
 def stat(F1, F2):
     a, b = np.median(F1), np.median(F2); l1, l2 = np.log(np.maximum(F1, .02 * a) / a), np.log(np.maximum(F2, .02 * b) / b); R = l2 - l1; eR = np.sqrt(np.maximum((e1 / a) ** 2 + (e2 / b) ** 2 - 2 * c / a / b, 1e-9)); w = eR ** -2; q = np.clip((R - (R * w).sum() / w.sum()) / eR, -5, 5); return (q ** 2).sum() / (len(q) - 1), np.corrcoef(l1, l2)[0, 1], l1.std(), l2.std()
-real = stat(l.F1.values, l.F2.values); print("J1528: chi2 of the ratio %.2f, correlation %.2f, rms %.2f %.2f" % real)
+real = stat(l.F1.values, l.F2.values); print(sys.argv[1:], "chi2 of the ratio %.2f, correlation %.2f, rms %.2f %.2f" % real)
 def noise(): x, y = rng.normal(size=(2, len(l))); return e1 * x, e2 * (rho * x + np.sqrt(1 - rho ** 2) * y)
 v = C.std(1); O = {"any two quasars": np.arange(len(C)), "two quasars that both vary by 0.15 or more": np.flatnonzero(v > .15)}
 for n, I in O.items():

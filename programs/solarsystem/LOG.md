@@ -514,3 +514,38 @@ Pan-STARRS 1.19 +- 0.06; LINEAR 1.26 +- 0.10; Catalina 0.62 +- 0.09; ATLAS -0.17
 - Accepted only if S/N is above every maximum of at least 6 runs with the whole family moved by 0.5 to 2 deg, and both halves are above 4, and the same orbit is found again on 7 to 8 April or later, when it should be brighter. Sensitivity: synthetic bodies of T 19.0, 19.5, 20.0 put into the images.
 - Detection rate of DR4 per predicted transit (`unk_effread.py`, 7,393 numbered asteroids, 313,012 predicted transits): 0.73 at V 19 to 19.75, 0.68 at 20.1, 0.59 at 20.4, 0.45 at 20.6, 0.16 at 20.9, 0.01 at 21.1; the same south of -45 deg (0.67) and north of -15 deg (0.72).
 - Positive control completed (113 known movers treated as unknown, `unk_poscon.py`): 18 tracks linked, 808 right tracklets, 1 that is not on the list of its asteroid.
+
+### 2026-12-23 11:12 Control in time: predicted and counted
+- 118 objects designated after January 2025 with orbits over several oppositions come within reach of Gaia (V < 21) after 2016-12-01. Predicted detected transits (scanning law times detection rate): 141. Found among the unidentified sources: 42, all within 1 arcmin of the prediction (none at 6 to 6.7 arcmin). Predicted objects with a group of two or more transits: about 25. Found: 8. So the DPAC search found roughly one in three (`unk_eff.py new`, `unk_effnew2.py`; the real place of Gaia is needed, 4 arcmin otherwise). A few were already in DR4 under an old name.
+- Bright ones it missed: 2026 HG2 (V 19.3), 2026 CO4 (19.6), 2025 FQ25 (19.9), all far south. The search needs pairs of transits close in time, so a missing object is no surprise.
+- A TESS test run with a synthetic body of T 19.0 on the family moved by 0.7, 0.4 deg gives S/N 15 with two days of images; scatter of the S/N of 220,000 orbits 0.95, as expected for noise.
+
+### 2026-12-23 11:17 Two of the 58 are a lost catalogue asteroid: 2018 VX3
+- Test asked by the coordinator: is an unmatched mover a known asteroid with a poor orbit? `unk_oneopp.py` compares the 211,614 one-opposition orbits of MPCORB with the orbits Gaia allows. Two tracks (-4162401559, 2018-05; -4163320937, 2018-08) pointed at the same object, 2018 VX3 (observed 3 days in November 2018, catalogue a = 3.23, e = 0.55).
+- Joint fit of both tracks with its 25 MPC observations: chi2 67 for 176, a = 2.7665 +- 0.0001, e = 0.4835, i = 15.076. The two Gaia tracks alone give the same orbit (2.7666). So 2018 VX3 is recovered, and the 58 unmatched tracks shrink to 56.
+- Therefore all one-opposition objects must be tested with a wide net and joint fits: `unk_lost.py` (next).
+
+### 2026-12-23 11:30 TESS: the near-Earth track is found again
+- True family: S/N 12.7, both halves positive (8.6 and 9.4), T = 19.19 (predicted 19.0 to 19.8), at distance 0.1102 au and at the centre of the valley of orbits allowed by Gaia (0.0 of +-4 widths, not used as a condition). Orbit there: a 1.47, e 0.32, i 11.5, q 1.006.
+- Nulls so far (whole family moved): offsets (-0.8, 0.5) deg: maximum 3.96; (0.5, -0.9): 4.41; (0.7, 0.4): 10.2. The last offset is along the line of the family itself, so it crosses the same body at another distance; it is not a clean null. More nulls run.
+- Next: signal by day, stacked picture, positions, joint orbit, prediction for later dates, known asteroids at the place.
+- `unk_lost.py`: 893 candidate pairs (one-opposition orbit and unmatched mover) and 1,771 control pairs with the node turned by 40 deg; MPC observations are being fetched, then joint fits.
+
+### 2026-12-23 11:33 -4157684062: joint orbit from Gaia and TESS
+- The TESS signal is there in each of five independent parts of 1.7 days (S/N 5.5, 3.6, 7.0, 8.1, 6.3), T 19.3 to 18.5, until the body leaves CCD 1 on day 1.8 (gap until day 3.8).
+- Joint fit (`unk_tess3.py`; times corrected for the barycentric term of the header, 5.6 minutes): chi2 29 for 48; a 1.468 +- 0.002, e 0.314 +- 0.001, i 11.33 +- 0.05, q 1.0074 +- 0.0004: an Apollo of H 22.9 (56 to 159 m). No similar orbit in MPCORB.
+- Predicted (`unk_neopred.py`): closest to the Earth 0.0241 +- 0.0001 au (9.4 lunar distances) on 2019-04-26, V 16.6; in the north after 27 April: 05-01 RA 291.8 Dec +10.3 V 18.1 (error 0.9 deg), 05-05 RA 302.3 Dec +24.1 V 19.3. Next: later TESS days, then ZTF images of 27 April to 9 May. Text rule: it did not come near an impact; it was simply not noticed.
+
+### 2026-12-23 11:48 -4157684062 confirmed: found again on the next CCD and in the next TESS orbit
+- The orbit from Gaia and days 0 to 1.8 predicted the place on CCD 2 for days 4 to 5: found 0.8 to 1.0 and 1.2 to 1.4 pixels away with S/N 5.5, 7.2, 8.2 (6 hours to half a day each). The refined orbit predicted days 8.9 to 10.4 (after the gap of the sector): found within 0.7 pixels with S/N 7.7, 5.4, 7.9, 8.3 (`unk_tess4.py`).
+- Orbit of 10.5 days (best3.json): chi2 48 for 62; a 1.4712 +- 0.0001, e 0.3158 +- 0.0001, i 11.422 +- 0.002, node 216.68, w 19.78, q 1.0066 au. H 22.9: 56 to 160 m (albedo 0.4 to 0.05).
+- Passed the Earth at 0.0239 au (9.3 lunar distances) on 2019-04-26 at V 16.6, one week after full moon, coming from declination -55 deg. No catalogue object, no isolated tracklet.
+- Running: ZTF image list for 27 April to 19 May (`unk_neoztf.py`, place error 0.02 to 0.03 deg).
+
+### 2026-12-23 11:49 New order: own node `unknown-near-earth-asteroid-2019` before the census
+- Wanted by the coordinator: (1) at least 20 moved families, frames shuffled in time, days when the body was elsewhere; cutouts of detection, two predictions and nulls; known asteroids on the track; (2) positive control with a known asteroid from three Gaia-like points; (3) elements, H, size, closest approach, why missed per survey, light curve; (4) clones to 2126, minimum distance to the orbit of the Earth, next chance to see it (date, place, V, search area); (5) archive images 2014 to 2026 at V < 23, predictions first; (6) identity: all designated objects by propagation, artificial bodies (rocket stages, area to mass); (7) ADES style table, submit nothing. verify.py repeats the detection. Clean words: no alarm.
+
+### 2026-12-23 11:58 ZTF prediction, written BEFORE any image was opened
+- Orbit best3.json (Gaia plus TESS, 3 to 14 April 2019). Eleven ZTF images contain the place; useful are seven (30 s): days JD 2458605.944 r (RA 296.921 Dec 17.230 V 18.6), 2458605.998 g (297.053, 17.430), 2458606.875 r (299.349, 20.352, V 18.9), 2458606.976 g (299.567, 20.666), 2458607.888 r (301.613, 23.159, V 19.2), 2458608.951 g (303.654, 25.586, V 19.4), 2458608.977 r (303.694, 25.642). Table: `data/solarsystem/unk/neo/ztf_list.csv`.
+- Error ellipse 76 to 55 arcsec by 10 to 8 arcsec (1 sigma), position angle 34 to 36 deg. Expected trail: 665 to 377 arcsec per hour, so 5.5 to 3.1 arcsec long in 30 s, in the direction of motion. If the object is real, a trail of the right length and direction must be inside the ellipse in most of the seven images, and the seven places must agree with one small change of the orbit. If the images are clean and nothing is there, the orbit is wrong.
+- With the orbit known, the only time between 2008 and 2032 with V < 23 and more than 45 deg from the Sun is 10 February to 3 September 2019 (`unk_neoeph.py`). No isolated tracklet of the MPC lies on the path.
