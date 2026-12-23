@@ -1,0 +1,40 @@
+151690 positions, 60 asteroids
+sv          astcat 
+ATLAS       2MASS       5286
+            Gaia1       6372
+            Gaia2      85747
+Catalina    Gaia1       2600
+            Gaia2      16255
+            Tyc2           3
+            UCAC2       7713
+            UCAC3        294
+            UCAC4       5336
+            UNK           32
+            USNOA2        31
+            USNOSA2      573
+Pan-STARRS  2MASS       4357
+            Gaia1       5353
+            Gaia3E      4154
+ZTF         Gaia1       7228
+            SDSS7        334
+            UNK           22
+ATLAS       2MASS      nights    749  factor   1.68 +- 0.49   (epoch 2016.0: 2.07)
+ATLAS       Gaia1      nights   1553  factor   1.48 +- 0.20   (epoch 2016.0: 1.78)
+ATLAS       Gaia2      nights  21994  factor   1.01 +- 0.02   (epoch 2016.0: 1.06)
+Catalina    Gaia1      nights    675  factor   1.27 +- 0.31   (epoch 2016.0: 1.57)
+Catalina    Gaia2      nights   4272  factor   0.10 +- 0.04   (epoch 2016.0: 0.10)
+Pan-STARRS  Gaia1      nights   1518  factor   0.60 +- 0.04   (epoch 2016.0: 0.66)
+Pan-STARRS  Gaia3E     nights   1166  factor   0.03 +- 0.03   (epoch 2016.0: 0.03)
+ZTF         Gaia1      nights   2508  factor   1.28 +- 0.09   (epoch 2016.0: 1.39)
+ATLAS, amplitude of the cos(RA) term in RA [mas] by year
+  2016    527 nights  -130.9 +- 11.2
+  2017   1137 nights   -25.9 +- 5.5
+  2018   1212 nights   -28.7 +- 4.7
+  2019   1864 nights   -29.3 +- 3.5
+  2020   2459 nights   -37.9 +- 3.0
+  2021   2490 nights   -37.6 +- 3.0
+  2022   2757 nights   -45.8 +- 3.3
+  2023   2341 nights   -51.7 +- 3.5
+  2024   3947 nights   -50.1 +- 2.5
+  2025   3547 nights   -67.9 +- 3.0
+  2026   2542 nights   -72.4 +- 3.4
