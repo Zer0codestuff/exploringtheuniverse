@@ -54,6 +54,7 @@ A search for new astronomy in public survey archives, above all the raw epoch da
 | Result | Checked |
 |---|---|
 | [Binary orbits inside star clusters point in random directions](nodes/binary-orbits-not-aligned-in-star-clusters/content.md) | yes |
+| [Pairs of white dwarfs are three times rarer at 1 to 3 AU than closer in, but the valley is not where models put it](nodes/white-dwarf-pairs-valley-at-1-au/content.md) | yes |
 | [Star pairs are missing from globular clusters at every period](nodes/globular-clusters-lack-wide-binaries/content.md) | yes |
 | [Triple stars are aligned when compact](nodes/triple-star-alignment/content.md) | yes |
 | [A companion of about 15 Jupiter masses around both stars of an eclipsing binary](nodes/circumbinary-companion-tic-140659978/content.md) | yes |

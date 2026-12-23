@@ -47,18 +47,25 @@ class T:
         ch = sum((g[0] ** 2).sum() for g in G); s.G = G; s.R = R; return ch, X
     def dof(s): return sum(c["m"].sum() for c in s.C) - 4 * len(s.C)
 def pairfit(s):
-    c1, X1 = s.fit(); d = s.dof(); n = len(s.C); st = []
+    m0 = [c["m"].copy() for c in s.C]; c1, X1 = s.fit(); n = len(s.C); st = []
+    for c, m in zip(s.C, m0): c["m"] = m.copy()
     for r in (60, 110, 180, 250, 320, 390):
         for a in np.arange(0, 6.28, 6.28 / (8 if r < 150 else 16 if r < 300 else 24)):
-            for q in ((.12, .12), (.45, .45)): v = np.array([r * np.sin(a), r * np.cos(a)]); st.append((sum((s.res(c, *(X1[2 * i:2 * i + 2] - (c["J"] @ v) * q[0]), v, q[0]) ** 2).sum() for i, c in enumerate(s.C)), tuple(v), q))
+            for q in ((.12, .12), (.45, .45)): v = np.array([r * np.sin(a), r * np.cos(a)]); st.append((sum((s.res(c, *(X1[2 * i:2 * i + 2] - (c["J"] @ v) * q[0]), v, q[0]) ** 2 / 25).sum() * 25 if False else 25 * np.log1p(s.res(c, *(X1[2 * i:2 * i + 2] - (c["J"] @ v) * q[0]), v, q[0]) ** 2 / 25).sum() for i, c in enumerate(s.C)), tuple(v), q))
     st.sort(key=lambda z: z[0]); B = []
     for c, v, q in st:
         if all(np.hypot(v[0] - b[1][0], v[1] - b[1][1]) > 70 for b in B): B.append((c, v, q))
-        if len(B) == 4: break
-    best = None
+        if len(B) == 5: break
+    best = None; rob = lambda G: sum((25 * np.log1p(g[0] ** 2 / 25)).sum() for g in G)
     for _, v, q in B:
-        c2, X = s.fit(v, q, 1)
-        if best is None or c2 < best[0]: best = (c2, X, s.G, s.R)
+        s.X = X1.copy(); _, X = s.fit(v, q, 1); G = s.G; k = rob(G)
+        if best is None or k < best[0]: best = (k, X, G)
+    _, X, G = best; fi = [c["f"] for c in s.C]
+    for rnd in range(3):      # cosmic rays: far above the pair model in one frame, not in the other two of the filter; then an ordinary fit
+        for i, c in enumerate(s.C):
+            o = [G[j][0] for j in range(n) if j != i and fi[j] == fi[i]]; c["m"] = m0[i] & ~((G[i][0] > 4.5) & (np.max(o, 0) < .5 * G[i][0])) & ~(G[i][0] < -8)
+        s.X = X[:2 * n] + np.concatenate([(c["J"] @ (100 * X[2 * n:2 * n + 2])) * X[2 * n + 2 + FL.index(c["f"])] for c in s.C]); c2, X = s.fit(100 * X[2 * n:2 * n + 2], tuple(X[2 * n + 2:]), 2); G = s.G
+    R = s.R; d = s.dof(); s.X = X1.copy(); c1 = min(s.fit(None, it=1)[0], s.fit(None, it=2)[0]); best = (c2, X, G, R)
     c2, X, G, R = best; v = 100 * X[2 * n:2 * n + 2]; q = X[2 * n + 2:]; sc = max(1, c2 / d); C = np.linalg.pinv(R.jac.T @ R.jac) * sc
     if q.mean() > .5: v, q = -v, 1 - q
     fl = {f: np.mean([g[2] for g, c in zip(G, s.C) if c["f"] == f]) for f in FL}; m = [-2.5 * np.log10(max(1e-9, x)) for x in fl.values()]; e = np.sqrt(np.diag(C))

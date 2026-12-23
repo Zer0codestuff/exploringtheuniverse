@@ -1,0 +1,10 @@
+{
+  "parent_ids": [
+    "2a1283d1-0b15-488a-84bf-0670285be93c"
+  ],
+  "title": "Pairs of white dwarfs are three times rarer at 1 to 3 AU than closer in, but the valley is not where models put it, and not empty",
+  "summary": "Models of binary evolution predict a gap near 1 AU in the separations of double white dwarfs, cleared by mass transfer. Until now it was inferred only from poor single-star fits. I searched the Gaia DR4 epoch astrometry of 8,273 nearby white dwarfs blindly for orbits and measured the losses with 44,942 injected pairs. Per factor 10 in separation, 0.52% (0.41 to 0.66) have a white dwarf partner at 0.85 to 2.8 AU, against 1.60% at 0.1 to 0.6 AU and 1.25% among resolved pairs. The valley was predicted from 3,407 stars and confirmed on 4,866 held-out ones (p < 1e-5 and p = 0.0016 against the two sides). A second frozen prediction, that at least 75% of the pairs there are circular, failed its blind test, although 22 of 25 well-measured orbits at 0.6 to 2.8 AU have an eccentricity below 0.1 (ordinary dwarfs: 2 of 54). The edge lies near 0.8 AU, while the default models of Korol et al. (2022) run out of pairs at 0.2 to 0.6 AU. Masses from light and orbits show a younger star of about 0.5 solar masses at every separation: 44 of 80 pairs are too heavy for stable transfer from a red giant, 45 need more energy than an ordinary common envelope has, 23 exclude both. The outer edge of the valley is not pinned down, and equal twins stay hidden.",
+  "tag_ids": [
+    "9ce0e8f0-3d9f-4676-ae9c-bf19519b7cdb"
+  ]
+}
