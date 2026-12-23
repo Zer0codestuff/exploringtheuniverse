@@ -6,7 +6,7 @@ def parse():
     R=[]; T0=pd.Timestamp(2010,1,1); day={}
     for l in gzip.open(I+'itf.txt.gz','rt',errors='replace'):
         y=l[15:19]
-        if not('2014'<=y<='2020') or l[14] in 'Rrsvx' : continue
+        if not('2002'<=y<='2026') or l[14] in 'Rrsvx' : continue
         try:
             k=l[15:25]
             if k not in day: day[k]=(pd.Timestamp(int(y),int(l[20:22]),int(l[23:25]))-T0).days

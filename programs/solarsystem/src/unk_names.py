@@ -1,6 +1,12 @@
 """Wrong names among the unnumbered DR4 designations. make: targets (first and last transit); read: is the named object there, and who is it if not."""
 import sys; sys.path[:0]=['programs/solarsystem/src','.']
-import numpy as np,pandas as pd; from unk_look import tracks,summary,D; from unk_ctl import targets
+import numpy as np,pandas as pd,re; from unk_look import tracks,summary,D; from unk_ctl import targets; import unk_id as UI
 def make():
     o,t=tracks('unnum.parquet'); t.to_parquet(D+'unnum_tracks.parquet'); summary(t).to_csv(D+'unnum_summary.csv',index=False); q=targets(t); q.to_parquet(D+'targets_unnum.parquet'); print(len(q),'targets',o.source_id.nunique(),'sources; sign of ids',np.sign(o.source_id).value_counts().to_dict())
-if __name__=='__main__': make()
+def norm(s): return re.sub(r'[^a-z0-9]','',re.sub(r'^\(\d+\)\s*','',str(s).lower()))
+def read():
+    s=pd.read_parquet(D+'src.parquet').drop_duplicates('source_id'); s=s[(s.number_mp<=0)&(s.type==3)].copy(); d=pd.read_parquet(D+'mpcorb.parquet'); d['key']=d.name.map(norm); km=dict(zip(d.key,range(len(d)))); s['key']=s.denomination.map(norm); s['nj']=s.key.map(km); print(len(s),'unnumbered asteroids; designation found in MPCORB',s.nj.notna().sum())
+    m,A,B,n,n2=UI.ident('unnum'); m=m.copy(); m['src']=m.sid; ids=set(m.src); print('id form example',list(ids)[:2],s.source_id.head(2).tolist(),'overlap',len(ids&set(s.source_id)))
+    nj=s.set_index('source_id').nj; m['named']=m.j==m.src.map(nj); x=m[m.named].drop_duplicates('src').set_index('src'); s=s.set_index('source_id'); s=s.join(x[['sep','ddiff','motion','V','g','two']]); A=A.assign(name=d.name.values[A.j],des=d.des.values[A.j]).sort_values('sep').drop_duplicates('sid').set_index('sid'); s['own']=A.name.reindex(s.index); s['ownj']=A.j.reindex(s.index); s['ownsep']=A.sep.reindex(s.index); s['dm']=s.V-s.g
+    s['cls']=np.select([s.nj.isna()&s.own.notna(),s.nj.isna(),(s.sep<60)&~(s.dm>2),(s.sep<60),(s.sep<1800)&(s.ownj!=s.nj)&s.own.notna(),s.own.notna(),(s.sep<1800)&~(s.dm>2),(s.sep<1800)],['designation gone, other name fits','designation gone, nothing fits','right','right place, 2 mag too faint','named object off by 1 to 30 arcmin, another fits','named object not within 0.5 deg, another fits','named object off by 1 to 30 arcmin, none fits','off and too faint, none fits'],'named object not within 0.5 deg, none fits'); print(s.cls.value_counts().to_string()); s.to_csv(D+'names.csv'); print(s[s.cls=='right'][['sep','ddiff','dm']].quantile([.5,.9,.99]).round(2).to_string())
+if __name__=='__main__': {'make':make,'read':read}[sys.argv[1]]()

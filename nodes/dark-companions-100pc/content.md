@@ -12,7 +12,9 @@ If only HD 165353 is a neutron star, the rate is 0.45 per 100,000 stars (95% ran
 
 **Result 3. Nothing in the mass gap**: no companion of 2.3 to 5 solar masses at 5 to 20 years, fewer than 1.4 per 100,000 stars (95%).
 
-**Result 4. One Sun-like star in 385 has a white dwarf of 0.5 to 0.85 solar masses on an orbit of 3 to 20 years.** The number found at 100 to 200 pc agrees with the one expected from the first 100 pc.
+**Result 4. About one Sun-like star in 600 has a white dwarf of 0.5 to 0.85 solar masses on an orbit of 3 to 20 years**, for stars below 1.05 solar masses (95% range 1 in 450 to 1 in 850). For hotter stars my test cannot tell white dwarfs from faint pairs of red dwarfs well enough, so I give only an upper limit there.
+
+**Correction of 2026-12-23.** Earlier versions listed 14 dark companions of 0.85 to 1.2 solar masses at 100 to 200 pc and said that they have more eccentric orbits than ordinary white dwarfs. Most of them are not dark: they add light in the infrared, as a close pair of unequal red dwarfs, or a white dwarf with a red dwarf at its side, would. [Two to five remain](#a-better-test-for-light), and the claim about eccentricities is withdrawn. Results 1 to 3 do not change.
 
 An earlier version of this census missed a quarter of the candidates at 100 to 200 pc, because the archive leaves the parallax or the orbit elements of many binaries empty. It wrongly concluded that nothing there exceeds 1.2 solar masses. See [the trap](#a-trap-in-the-archive) below.
 
@@ -41,21 +43,22 @@ An earlier version of this census missed a quarter of the candidates at 100 to 2
 
 I wrote the expected numbers down before I saw a mass at 100 to 200 pc: the counts of the first census within 100 pc times the ratio of the parent stars.
 
-| Dark companion, 5 to 20 yr [solar masses] | Within 100 pc | Expected at 100 to 200 pc (95% range) | Found |
-|---|---|---|---|
-| 0.45 to 0.55 | 9 | 59 (27 to 112) | 64 |
-| 0.55 to 0.70 | 32 | 191 (128 to 274) | 183 |
-| 0.70 to 0.85 | 4 | 13 (2 to 48) | 17 |
-| 0.85 to 1.20 | 0 | 5 to 20, from the masses of single white dwarfs | 14 |
-| 1.20 to 1.40 | 1 | 7 (0.2 to 37) | **1** |
-| 1.40 to 2.3 | 1 | 7 (0.2 to 37) | **2** |
-| 2.3 to 5 | 0 | 0 to 1 | 0 |
+| Dark companion, 5 to 20 yr [solar masses] | Within 100 pc | Expected at 100 to 200 pc (95% range) | Found, first light test | Of these dark in the new test |
+|---|---|---|---|---|
+| 0.45 to 0.55 | 9 | 59 (27 to 112) | 64 | 30 to 35 |
+| 0.55 to 0.70 | 32 | 191 (128 to 274) | 183 | 161 to 166 |
+| 0.70 to 0.85 | 4 | 13 (2 to 48) | 17 | 11 |
+| 0.85 to 1.20 | 0 | 5 to 20, from the masses of single white dwarfs | 14 | **2 to 4** |
+| 1.20 to 1.40 | 1 | 7 (0.2 to 37) | **1** | 1 |
+| 1.40 to 2.3 | 1 | 7 (0.2 to 37) | **2** | 2, see below |
+| 2.3 to 5 | 0 | 0 to 1 | 0 | 0 |
 
 (The counts within 100 pc include five white dwarfs that I added after the expectation was written. The table uses one simple host mass for all stars. It puts TYC 9275-2251-1 at 1.23 and HD 165353 at 1.48; with better host masses they have 1.18 and 1.40.)
 
+- **The new test also adds stars.** It gives a chance of being dark to every measured companion, also to those that the first test had put aside. Summed over all of them, 86 to 127, 361 to 370, 17, 2 to 5, 1 to 2 and 0 to 1 are dark in the first six rows. The first two numbers are too high, because red dwarf pairs beside hot stars leak in (see [below](#a-better-test-for-light)).
 - **The heavy ones were not missed.** Injected companions are recovered equally well (48 to 56%) from 0.45 to 2.3 solar masses. White dwarfs come out at 0.85 +/- 0.14 of the number that the final counts within 100 pc predict, so I count the second volume with a completeness of 0.85.
 - **Stars without an orbit in DR4.** 384 more stars of this volume accelerate strongly but have no long orbit in DR4. I fitted them too: none has a dark companion that passes the cuts.
-- **A check without my fits.** The DR4 orbits of 4 to 22 years at 100 to 200 pc with the pull of 1.2 solar masses beside a Sun-like star are the three stars below, two cool dwarfs with white dwarfs of about 1.1 (668162083644287744, 3661038511182188288), and an evolved star (1952255707704390272), which the census leaves out.
+- **A check without my fits.** The DR4 orbits of 4 to 22 years at 100 to 200 pc with the pull of 1.2 solar masses beside a Sun-like star are the three stars below, two cool dwarfs with companions of about 1.1 that stay dark in the new test (668162083644287744, 3661038511182188288), and an evolved star (1952255707704390272), which the census leaves out.
 
 **Does this fit the neutron stars on shorter orbits?** Yes. [Shariat et al. (2026)](https://arxiv.org/abs/2610.00454) corrected the 27 candidates of [Gaia DR3](https://arxiv.org/abs/2405.00089) for selection: 119 (+48, -33) per cubic kiloparsec at 100 to 1,600 days, and a number per day of period that falls as P^-0.75. They call the tail beyond 1,600 days unconstrained and list four options. With one to four neutron stars here:
 
@@ -73,15 +76,18 @@ If the three new ones are white dwarfs, a steep rise is disfavoured. If they are
 
 ## The heavy companions one by one
 
-| Star | Distance [pc] | Period [yr] | Eccentricity | Dark companion [solar masses] | Reading |
-|---|---|---|---|---|---|
-| HD 165353 | 77 | 9.7 | 0.52 | 1.40 ([published](https://arxiv.org/abs/2612.20262): 1.43 +/- 0.04) | neutron star candidate, recovered here as a test |
-| **TYC 9206-1945-1** | 194 | 9.8 (9.2 to 10.5) | 0.79 | **1.42 (1.27 to 1.57)** | heavy dark companion, 68% chance above 1.38 |
-| **Gaia DR4 4077255953522605824** | 178 | 11.9 (10.7 to 13.2) | 0.84 | **1.36 (1.22 to 1.58)** | heavy dark companion, 43% |
-| **Gaia DR4 5267151117889973504** | 140 | 19 (17 to 21) | 0.42 | **1.33 (1.22 to 1.45)** | heavy dark companion, 20% |
-| HD 15249 | 75 | 40 | 0.50 | 1.37 to 1.42 | neutron star or heaviest white dwarf, outside the 5 to 20 years counted here ([own node](../hd15249-dark-companion/content.md)) |
-| TYC 9275-2251-1 | 83 | 6.8 | 0.81 | 1.18 +/- 0.04 | heavy white dwarf, or a very light neutron star |
-| HD 110314 | 68 | 4.1 | 0.47 | 1.06 +/- 0.03 | heavy white dwarf |
+| Star | Distance [pc] | Period [yr] | Eccentricity | Dark companion [solar masses] | Extra light in K [mag] | Reading |
+|---|---|---|---|---|---|---|
+| HD 165353 | 77 | 9.7 | 0.52 | 1.40 ([published](https://arxiv.org/abs/2612.20262): 1.43 +/- 0.04) | +0.02 +/- 0.03 | neutron star candidate, recovered here as a test |
+| **TYC 9206-1945-1** | 194 | 9.8 (9.2 to 10.5) | 0.79 | **1.42 (1.27 to 1.57)** | -0.01 +/- 0.04 | heavy dark companion, 68% chance above 1.38 |
+| **Gaia DR4 4077255953522605824** | 178 | 11.9 (10.7 to 13.2) | 0.84 | **1.36 (1.22 to 1.58)** | -0.11 +/- 0.06 | heavy dark companion, 43% |
+| **Gaia DR4 5267151117889973504** | 140 | 19 (17 to 21) | 0.42 | **1.33 (1.22 to 1.45)** | -0.02 +/- 0.05 | heavy dark companion, 20% |
+| HD 15249 | 75 | 40 | 0.50 | 1.37 to 1.42 | 0.00 +/- 0.04 | neutron star or heaviest white dwarf, outside the 5 to 20 years counted here ([own node](../hd15249-dark-companion/content.md)) |
+| TYC 9275-2251-1 | 83 | 6.8 | 0.81 | 1.18 +/- 0.04 | -0.07 +/- 0.04 | heavy white dwarf, or a very light neutron star |
+| HD 110314 | 68 | 4.1 | 0.47 | 1.06 +/- 0.03 if dark | +0.05 +/- 0.03 | **undecided**: heavy white dwarf, or an ordinary one with a red dwarf |
+
+**Why the heaviest are safe.** Extra light is measured against the 60 most similar quiet stars. The first six show none, and their pull alone says more. A red dwarf beside a white dwarf adds mass, but its own light holds the image back. So an ordinary white dwarf (up to 0.8 solar masses) cannot pull as hard as these six do, whatever red dwarf comes with it: the white dwarf must have at least 0.95 to 1.2. What stays possible is a heavy white dwarf of 0.95 to 1.15 with a red dwarf of 0.3 to 0.5, which adds only 0.04 to 0.08 mag.
+HD 110314 pulls less. A white dwarf of 0.70 with a red dwarf of 0.40 solar masses would do the same and add 0.05 mag, which is what I see. I called it a heavy white dwarf before; that is not established.
 
 **The three new ones** (95% ranges, flat prior on eccentricity). The orbits come from the raw positions, the Gaia velocities of single visits and positions from 1998 to 1999 (UCAC5) together.
 - **The orbits are real.** Both eccentric stars passed periastron during the mission, and their velocities jump there: TYC 9206-1945-1 from -1 km/s until mid 2019 to -20 km/s in early 2020, 4077255953522605824 from -37 km/s in early 2019 to -13 km/s.
@@ -92,24 +98,34 @@ If the three new ones are white dwarfs, a steep rise is disfavoured. If they are
 If all neutron stars got the kicks of [young pulsars](https://arxiv.org/abs/astro-ph/0504584) (265 km/s in one dimension), the most favourable orbit before the explosion would keep 0.05%, even if **every** such star had a Sun-like companion there. Real companion fractions are far smaller, so a
 share of neutron stars must be born with small kicks. [The motions of DR4 binaries](https://arxiv.org/abs/2612.15890) say the same.
 
-**Checks of the four within 100 pc.** All darker than any normal star or close pair of normal stars that could swing them: DR4 light ratios for the first, third and fourth are 0.000 +/- 0.02 or better, and none shows extra infrared light. For HD 110314 the
-[GAMS catalogue](https://gams-triage.org/) still allowed a close pair (52%); the best such pair pulls less than observed, would give about 7% of the light and make the star 0.1 mag brighter in K. Neither is seen. No X-ray or radio source is listed at any of them (eROSITA, ROSAT,
-XMM, SUMSS, NVSS, RACS, VLASS, where these cover the position). HD 110314 shows almost no far-ultraviolet light, so its white dwarf is cooler than about 10,000 K. Gaia's residual images cannot help, because the companions sit closer than 0.1 arcsec. The three orbits shorter than 10 years are in DR4.
+**Checks of the four within 100 pc.** All are darker than any single normal star or close pair of normal stars that could swing them: DR4 light ratios for the first, third and fourth are 0.000 +/- 0.02 or better. For HD 110314 the
+[GAMS catalogue](https://gams-triage.org/) still allowed a close pair (52%); the best such pair pulls less than observed, would give about 7% of the light and make the star 0.1 mag brighter in K, twice the small excess that I measure. No X-ray or radio source is listed at any of them (eROSITA, ROSAT,
+XMM, SUMSS, NVSS, RACS, VLASS, where these cover the position). HD 110314 shows almost no far-ultraviolet light, so a white dwarf there is cooler than about 10,000 K. Gaia's residual images cannot help, because the companions sit closer than 0.1 arcsec. The three orbits shorter than 10 years are in DR4.
 
 ## White dwarfs
 
-| Mass of the companion | 3 to 5 yr | 5 to 10 yr | 10 to 20 yr |
+| Companion of 0.50 to 0.85 solar masses | 3 to 5 yr | 5 to 10 yr | 10 to 20 yr | 3 to 20 yr |
+|---|---|---|---|---|
+| Hosts below 1.05 solar masses | 1.8 to 2.4 (+/- 0.6) | 3.0 to 3.2 (+/- 0.5) | 0.9 to 1.1 (+/- 0.5) | **1 star in 571 to 605** (1 in 451 to 854) |
+| Hosts above 1.05 (upper limits) | | | | 1 star in 115 to 137 |
+
+Rates are per 1,000 Sun-like stars and per decade of period, within 100 pc. The two numbers come from two versions of the light test, the last bracket is the 95% range of both. An earlier version gave 1 in 385 for all hosts together. The new test gives 1 in 335 to 357 for the same stars, so the mean does not move much, but it hides the difference between the two rows.
+A fourfold jump at 1.05 solar masses is not credible for white dwarfs. Beside hot stars the light of a red dwarf pair is too weak to see, and the supposed white dwarfs there have more eccentric orbits (mean 0.35) than those beside cooler stars (0.20).
+Companions of 0.85 to 1.2 solar masses within 100 pc: 0 to 1 remain of 3.4. Beyond 10 years ordinary white dwarfs are rarer by a factor of about 3. Such a gap is expected where giants no longer pull the companion in, but few stars carry the evidence.
+
+## A better test for light
+
+The first test compared the K brightness of a star with that of a hidden red dwarf or an equal pair of them. It forgot two cases: **unequal pairs of red dwarfs, and a white dwarf with a red dwarf at its side**. Such a pair can pull like a heavy white dwarf and add only 0.02 to 0.1 mag. The new test predicts the light of four cases (nothing, one dwarf, two dwarfs of any masses, white dwarf plus dwarf) in eight bands from Gaia, 2MASS and AllWISE, given the measured pull, and compares with 40,000 quiet stars. I fixed it before I looked at the heavy companions.
+
+| Companions of the first list, 3 to 30 yr [solar masses] | Stars | Extra light in K [mag] | Mean chance of being dark |
 |---|---|---|---|
-| 0.50 to 0.85 | 3.3 +/- 0.6 | 4.9 +/- 0.6 | 1.4 +/- 0.4 |
-| 0.85 to 1.20 | 0.3 +/- 0.2 | 0.01 +/- 0.01 | 0.2 +/- 0.15 |
+| 0.55 to 0.70 | 272 | +0.001 +/- 0.002, -0.020 +/- 0.004 | 0.89, 0.92 |
+| 0.70 to 0.85 | 23 | +0.007 +/- 0.007, -0.004 +/- 0.018 | 0.52, 0.68 |
+| 0.85 to 1.20 | 18 | **+0.050 +/- 0.015, +0.046 +/- 0.022** | **0.12, 0.25** |
+| 1.20 to 2.3 | 4 | +0.047 +/- 0.015, -0.018 +/- 0.041 | 0.50, 1.00 |
 
-Rates are per 1,000 Sun-like stars and per decade of period, within 100 pc. **About 1 Sun-like star in 385 has a white dwarf of 0.5 to 0.85 solar masses on an orbit of 3 to 20 years.** (1 in 475 above 0.55 solar masses, where red dwarfs are less likely to be mixed in.) Heavier ones are about 5% of the total. Beyond 10 years they are rarer by a factor of about 3.
- Such a gap is expected where giants no longer pull the companion in, but few stars carry the evidence.
-
-Dark and luminous companions were separated by brightness in K: a hidden red dwarf, or pair of them, adds 0.03 to 0.1 mag, a white dwarf nothing.
-
-**Correction (2026-12-23), heavy white dwarfs.** An earlier version said that heavy white dwarfs have more eccentric orbits than ordinary ones. That claim is withdrawn. As a group, the companions of 0.95 to 1.2 solar masses that I had called dark are not dark: their stars are 0.085 +/- 0.008 mag brighter in K than matched hosts of ordinary white dwarfs (100 to 350 pc). Most must be close pairs that contain a red dwarf, a case my light test did not include.
-The counts above 0.85 solar masses in this section are therefore upper limits until the test is repeated. The companions of 1.3 solar masses and more in Result 2 were checked again and show no such light, within 0.04 mag.
+The two values are the two versions of the test: with Gaia's metallicity and extinction, and with observed colours only. They disagree for the last row, where bright and evolved stars have few comparison stars. There I trust the direct comparison in the star table, and the pull, which no ordinary white dwarf with a red dwarf can reach.
+**What the test cannot see:** red dwarfs below about 0.25 solar masses, and pairs of white dwarfs, which are dark.
 
 ## What could still change it
 
@@ -129,4 +145,4 @@ Two empty columns in Gaia DR4 hide binaries, and both had hit the first version 
 
 Of 1,043 new candidates, 520 had no such elements, 441 no parallax, and 82 a single-star parallax on the wrong side of the distance limits. Among them were all three heavy companions.
 
-`verify.py` refits eight stars from the public epochs, counts the DR4 orbits again and recomputes every rate, limit and p-value in about 3 minutes. `orbits_200pc.csv` and `injections_200pc.csv.gz` hold the extension.
+`verify.py` refits eight stars from the public epochs, counts the DR4 orbits again, repeats the light comparison of the named stars and recomputes every rate and limit in about 3 minutes. `orbits_200pc.csv` and `injections_200pc.csv.gz` hold the extension; the columns `p_dark_A` and `p_dark_B` are the results of the new light test, `dark` is the first one.

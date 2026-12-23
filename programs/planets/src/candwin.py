@@ -2,7 +2,7 @@
 Same measurement as winlight.py; new: one line-spread function per TDI gate, so that bright stars count too."""
 import os, sys; act = sys.argv[1]; import time, numpy as np, pandas as pd; from multiprocessing import Pool
 R = os.getcwd(); sys.path[:0] = [R, R + '/programs/dynamics', R + '/programs/allsky', R + '/programs/planets/src']; W = R + '/data/planets/win'; O = 'programs/planets/out/'; TP = 'data/planets/cand/template.npz'
-import epimg_fit as EF; from epimg_fit import key, basis, NB; L = pd.read_csv(O + 'win_cand.csv').drop_duplicates('source_id').set_index('source_id'); u_ = pd.read_csv(O + 'win_ucd.csv'); REF = [int(s) for s in list(L.index[L.role == 'ref']) + list(u_[u_.role == 'ref'].source_id) if os.path.exists(f'{W}/{s}.npz') and not (s in L.index and L.role[s] == 'target')]; GA = [0, 4, 7, 8, 9, 10, 11, 12]; NF = .003; GR = np.arange(-900., 901.)
+import epimg_fit as EF; from epimg_fit import key, basis, NB; L = pd.read_csv(O + 'win_cand.csv').drop_duplicates('source_id').set_index('source_id'); u_ = pd.read_csv(O + 'win_ucd.csv'); REF = [int(s) for s in list(L.index[L.role == 'ref']) + list(u_[u_.role == 'ref'].source_id) if os.path.exists(f'{W}/{s}.npz') and not (s in L.index and L.role[s] == 'target')]; GA = [0, 4, 7, 8, 9, 10, 11, 12]; CTL = os.environ.get('CLIST'); NF = .003; GR = np.arange(-900., 901.)
 def load(s):
     z = np.load(f"{W}/{s}.npz"); m = z["m"]; y = m[:, 11:] - m[:, 9:10]; w = np.isfinite(y); ns = w.sum(1); y = np.where(w, y, 0.); x = m[:, 5:6] + m[:, 6:7] * np.arange(18)[None]; pk = y.argmax(1); g = np.array([GA.index(int(q)) if int(q) in GA else -1 for q in m[:, 3]]); ok = (pk > 1) & (pk < ns - 2) & (y.max(1) > 0) & (g >= 0); v = np.where(w, np.maximum(y, 0) + 1.3 * np.maximum(m[:, 9:10], 0) + m[:, 10:11] * 20., 1e12)
     d = dict(t=(EF.ephem.tcb(z["tid"]) - EF.ephem.TREF) / EF.ephem.YR, tid=z["tid"], fov=m[:, 0].astype(int), row=m[:, 1].astype(int), k=m[:, 2].astype(int), th=m[:, 4], x=x, y=y, v=v); c = np.clip(y, 0, None) * (abs(np.arange(18)[None] - pk[:, None]) < 3); d["x0"] = (x * c).sum(1) / c.sum(1); d["A"] = c.sum(1) * 1.1; d['K'] = key(d) + 126 * g; d['g'] = g; d['sid'] = np.full(len(pk), s); return {a: b[ok] for a, b in d.items()}
@@ -37,7 +37,7 @@ if act == 'learn':
     for q, I in IK.items():
         if abs(C[q]).sum() > 0: m = moments({k: Z[k][I].copy() for k in ('y', 'x', 'x0', 'A', 'v', 'K')}, nit=2); km[q] = np.nanmedian(m[0][good[I]])
     np.savez_compressed(TP, C=C, km=km); print('LEARNED'); sys.exit()
-z_ = np.load(TP); tables(z_['C']); km = z_['km']
+L = pd.read_csv(O + CTL + '.csv').drop_duplicates('source_id').set_index('source_id') if CTL else L; z_ = np.load(TP); tables(z_['C']); km = z_['km']
 def visits(d, inj=None):
     q, e, c2 = moments(d, inj); f = pd.DataFrame(dict(q=q - km[d['K']], e=e, tid=d['tid'], t=d['t'], th=d['th'], fov=d['fov'], c2=c2)); f = f[np.isfinite(f.q + f.e)]; m = f.groupby('tid').q.transform('median'); f = f[abs(f.q - m) < 5 * np.hypot(f.e, 40)]; f['w'] = 1 / (f.e ** 2 + 1600.); f['qw'] = f.q * f.w
     return f.groupby('tid').agg(qw=('qw', 'sum'), w=('w', 'sum'), t=('t', 'mean'), th=('th', 'mean'), fov=('fov', 'first'), n=('q', 'size')).query('n>=3').assign(q=lambda v: v.qw / v.w).sort_values('t')
@@ -70,7 +70,7 @@ if __name__ == '__main__':
     with Pool(NPR) as p: RV = p.map(_v, range(len(RD)), chunksize=8)
     for d, r in zip(RD, RV): d['x0'], d['A'] = r[1], r[2]
     RV = [r[0] for r in RV]; k = [i for i, v in enumerate(RV) if len(v) > 20]; RD, RV = [RD[i] for i in k], [RV[i] for i in k]; RFL = np.array([np.median(d['A']) for d in RD]); print(len(RD), 'references ready', f'{time.time() - t0:.0f}s', flush=True)
-    T = [int(s) for s in L.index[L.role == 'target'] if os.path.exists(f'{W}/{s}.npz')]; T = T[:int(sys.argv[2])] if len(sys.argv) > 2 else T; old = pd.read_csv(O + 'candwin.csv') if os.path.exists(O + 'candwin.csv') and len(sys.argv) <= 2 else None; T = [s for s in T if old is None or s not in set(old.source_id)]; out = []; print(len(T), 'targets', flush=True); F = O + ('candwin.csv' if len(sys.argv) <= 2 else 'candwin_test.csv')
+    T = [int(s) for s in L.index[L.role == 'target'] if os.path.exists(f'{W}/{s}.npz')]; T = T[:int(sys.argv[2])] if len(sys.argv) > 2 else T; old = pd.read_csv(O + (CTL + '_fit.csv' if CTL else 'candwin.csv')) if os.path.exists(O + (CTL + '_fit.csv' if CTL else 'candwin.csv')) and len(sys.argv) <= 2 else None; T = [s for s in T if old is None or s not in set(old.source_id)]; out = []; print(len(T), 'targets', flush=True); F = O + ((CTL + '_fit.csv' if CTL else 'candwin.csv') if len(sys.argv) <= 2 else 'candwin_test.csv')
     def save(): d = pd.DataFrame(out); d = d if old is None else pd.concat([old, d]); d.to_csv(F, index=False); return len(d)
     with Pool(NPR) as p:
         for j, r in enumerate(p.imap_unordered(one, T, chunksize=4)):

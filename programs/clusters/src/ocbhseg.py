@@ -1,0 +1,13 @@
+"""Round 6: does the segregation of visible stars and white dwarfs explain the central excess? Uses the node code. ocbhseg.py"""
+import sys, json, numpy as np, pandas as pd; N = "nodes/open-clusters-central-black-holes/"; sys.path[:0] = ["programs/clusters/src", N]; import stack as T, ocbhcal as Cc
+c = pd.read_csv(N + "clusters.csv", index_col="cluster"); raw = pd.read_csv(N + "stars.csv.gz"); f = raw.merge(c[["a", "mass", "depth_shift", "centre_error"]], left_on="cluster", right_index=True).sort_values("cluster", kind="stable").reset_index(drop=True); R = pd.read_parquet("data/clusters/r6/stars.parquet")[["ID", "source_id", "MG"]].rename(columns=dict(ID="cluster")); f = f.merge(R, on=["cluster", "source_id"], how="left"); s, D = T.centre_velocity(f, True); n = s.groupby("cluster").cluster.transform("size"); med = s.groupby("cluster").size().median()
+def profiles(t):
+    m = np.interp(t.MG, [-2, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9.5, 11], [4, 2.9, 2.2, 1.75, 1.4, 1.15, .95, .8, .7, .62, .5, .35]).astype(float); wn, _ = Cc.basis(t.R.values, np.ones(len(t))); wm, _ = Cc.basis(t.R.values, m); h = m > np.quantile(m, .8); wh, _ = Cc.basis(t.R.values[h], m[h]); print("  weights of Plummer spheres", Cc.AB, "counts", wn.round(3), "mass", wm.round(3), "heaviest fifth", wh.round(3), "their mass", m[h].min().round(2)); return {"counts": Cc.jeans(wn, wn), "mass": Cc.jeans(wn, wm), "mass, 5% remnants": Cc.jeans(wn, .95 * wm + .05 * wh), "mass, 15% remnants": Cc.jeans(wn, .85 * wm + .15 * wh)}
+J = {}
+for nm, t in (("all", s), ("few stars", s[n <= med].reset_index(drop=True)), ("many stars", s[n > med].reset_index(drop=True))):
+    o = T.fit(t); l = np.array([x[0] for x in o]); l -= l[0]; print(nm, "DATA", l.round(1), flush=True); P = profiles(t); B = [0, .12, .25, .45, .8, 1.4]; u = np.sqrt(o[0][3][T.groups(t)] * T.G * t.mass / t.a / 6); Q = lambda x: np.array([np.percentile((np.hypot(x.v1, x.v2) / u)[t.R.between(a, b)], 40) for a, b in zip(B[:-1], B[1:])]); q0 = Q(t); J[nm] = dict(data=l.tolist())
+    for p, g in P.items():
+        L, q = [], []
+        for k in range(8 if nm != "many stars" else 5): x = T.artificial(t, 0., o[0], 40 + k, g, D); y = np.array([z[0] for z in T.fit(x)]); L.append(y - y[0]); q.append(Q(x))
+        L, q = np.array(L), np.array(q); J[nm][p] = L.tolist(); r = q0 / q.mean(0); print(f"  no dark mass, {p}: lnL(.02) {np.sort(L[:, 3]).round(1)} mean {L[:, 3].mean():.1f}; data - mean in sigma: .01 {(l[2]-L[:, 2].mean())/L[:, 2].std(ddof=1):+.1f}, .02 {(l[3]-L[:, 3].mean())/L[:, 3].std(ddof=1):+.1f}, .04 {(l[4]-L[:, 4].mean())/L[:, 4].std(ddof=1):+.1f} | speeds data over artificial {r.round(3)} +- {(q.std(0, ddof=1) / q.mean(0)).round(3)}", flush=True)
+json.dump(J, open("data/clusters/r6/seg.json", "w"))

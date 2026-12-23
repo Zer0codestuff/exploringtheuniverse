@@ -9,7 +9,7 @@ def cat():
     g = pd.read_parquet(O + 'ucd_sel.parquet').set_index('source_id'); d = pd.read_parquet(O + 'ucd_dr4.parquet').drop_duplicates('source_id').set_index('source_id'); g = g.join(d[['ra', 'dec', 'parallax', 'parallax_error', 'pmra', 'pmdec', 'radial_velocity', 'phot_g_mean_mag', 'phot_rp_mean_mag', 'ruwe', 'ipd_frac_multi_peak', 'ipd_gof_harmonic_amplitude', 'ipd_frac_odd_win']], how='inner', rsuffix='4')
     g['G'] = g.phot_g_mean_mag.fillna(g.Gmag); g['grp'] = g.G - g.phot_rp_mean_mag; g['plx'] = g.parallax.fillna(g.Plx); g['rv'] = np.nan; mk = g.MK.copy(); est = np.interp(g.G + 5 * np.log10(g.plx) - 10, [13.8, 14.66, 15.35, 16.0, 16.6, 17.1, 18.1, 18.9, 20.0], [9.1, 9.5, 9.82, 10.18, 10.54, 10.84, 11.36, 11.95, 12.9]); g['mk'] = mk.fillna(pd.Series(est, g.index)); g['M'] = hostmass(g.mk)
     g['C'] = 3 + 4 * (g.grp.fillna(1.58).clip(1.3, 1.9) - 1.6); return g[~g.index.duplicated()]
-SMP = os.environ.get('SMP', 'ucd'); TR, CF = O + dict(ucd='trucd.parquet', fgk='trfgk.parquet', eb='treb.parquet', ebc='trebc.parquet', halo='trhalo.parquet')[SMP], O + f"calib_{'ebc' if SMP == 'eb' else SMP}.npz"; FL = dict(ucd=.05, fgk=.03, eb=.03, ebc=.03, halo=.03)[SMP]     # sample switch: SMP=ucd, fgk, eb (eclipsing binaries, calibrated on the controls) or ebc (controls)
+SMP = os.environ.get('SMP', 'ucd'); TR, CF = O + dict(ucd='trucd.parquet', fgk='trfgk.parquet', eb='treb.parquet', ebc='trebc.parquet', halo='trhalo.parquet', cand='trcand.parquet')[SMP], O + f"calib_{dict(eb='ebc', cand='halo').get(SMP, SMP)}.npz"; FL = dict(ucd=.05, fgk=.03, eb=.03, ebc=.03, halo=.03, cand=.03)[SMP]     # sample switch: SMP=ucd, fgk, eb (eclipsing binaries, calibrated on the controls) or ebc (controls)
 def catf():
     g = pd.read_parquet(O + 'fgk_sel.parquet').drop_duplicates('source_id').set_index('source_id'); g['plx'], g['ra'], g['dec'], g['G'], g['rv'], g['bprp'] = g.Plx, g.RA_ICRS, g.DE_ICRS, g.Gmag, np.nan, g.C
     g['C'] = 3 + 2 * (g.C - 1.15); g['grp'], g['mk'], g['sheet'], g['ruwe'], g['ipd_frac_multi_peak'], g['ipd_gof_harmonic_amplitude'] = g.Gmag - g.RPmag, g.Ksmag + 5 * np.log10(g.Plx) - 10, '', g.RUWE, g.IPDfmp, np.nan; return g
@@ -24,10 +24,17 @@ def cath():
     """halo, thick, thin and metal-poor samples (halomet.py)"""
     g = pd.read_parquet('data/planets/halo/host.parquet').set_index('source_id'); g['plx'], g['G'], g['rv'], g['bprp'] = g.parallax, g.phot_g_mean_mag, np.nan, g.bp_rp
     g['C'] = 3 + 2 * (g.bprp.fillna(1.6).clip(.15, 3.2) - 1.15); g['grp'], g['mk'], g['sheet'] = np.nan, g.MK, g.cls; return g
+def catc():
+    """Gaia's planet candidates whose images exclude a pair (candeval.py)"""
+    g = pd.read_csv(O + 'win_cand.csv'); g = g[g.role == 'target'].drop_duplicates('source_id').set_index('source_id'); g['plx'], g['G'], g['rv'], g['bprp'], g['M'] = g.parallax, g.phot_g_mean_mag, np.nan, g.bp_rp, g.m1.fillna(.9); g['C'] = 3 + 2 * (g.bprp.fillna(1.6).clip(.15, 3.2) - 1.15); g['grp'], g['mk'], g['sheet'] = np.nan, np.nan, g.known_system.astype(str)
+    for k in ('ruwe', 'ipd_frac_multi_peak', 'ipd_gof_harmonic_amplitude'): g[k] = np.nan
+    return g
 if SMP == 'fgk': cat = catf
+if SMP == 'cand': cat = catc
 if SMP == 'halo': cat = cath
 if SMP in ('eb', 'ebc'): cat = catb
 KU = knots(dt=.2); CALU = {k: v for k, v in np.load(CF).items()} if os.path.exists(CF) else {}
+CALB = {k: v for k, v in np.load(O + 'calib_fgk.npz').items()} if SMP == 'cand' else {}      # bright candidates take the corrections learned from the FGK stars, the others those of the halo and disc sample
 def fold(s): return int((int(s) >> 12) * 2654435761 % 2 ** 32 % 5)
-def ustar(s, b, r, cal=True, **k): c = CALU[f'c{fold(s)}'] if cal and f'c{fold(s)}' in CALU else None; return Star(b, r.C, np.nan, r.ra, r.dec, cal=c, K=KU, **k)
+def ustar(s, b, r, cal=True, **k): U = CALB if SMP == 'cand' and r.G < 9.5 else CALU; c = U[f'c{fold(s)}'] if cal and f'c{fold(s)}' in U else None; return Star(b, r.C, np.nan, r.ra, r.dec, cal=c, K=KU, **k)
 def stats(st): r = st.fit()[2]; return 1.4826 * np.median(abs(r)), np.median(st.e0), ((r / st.e0) ** 2).sum() / max(st.n - st.np, 1)

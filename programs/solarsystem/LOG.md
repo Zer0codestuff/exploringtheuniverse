@@ -425,3 +425,33 @@ Pan-STARRS 1.19 +- 0.06; LINEAR 1.26 +- 0.10; Catalina 0.62 +- 0.09; ATLAS -0.17
 - `unk_itf.py` (file itf.txt.gz of 2026-12-23, read only; 987,273 tracklets of 2014 to 2020): tracklets within 12 days on the path predicted from the Gaia orbit alone, rate within 4 arcsec between first and last position. For the well determined orbits (limit 20 arcsec):
   -4159412197 with ZJ9DEE5 (G96, +6.73 d, 0.2 arcsec), -4164401278 with C1CY7C2 (G96, -7.37 d, 1.8), -4159179792 with C15X2D2 (G96, -4.29 d, 3.1). For weaker orbits: -4163210692 with P10HVTu (F51), -4158481698 with C14F5P2 and C15X2D2 (G96). One source (-4172291197) has a limit of 3 deg and only chance hits.
   C15X2D2 lies on the path of two Gaia sources: they are probably one object. "sep" is the smallest over the sampled orbits, so the honest error comes from the joint fits and from a run with shifted dates. NEXT.
+
+### 2026-12-23 05:38 Orders of the coordinator: node A accepted and pushed; the unknown objects are the main goal
+- Node C (census + real movers), points: 1 census with verdict per source, control on known asteroids AND known still sources, what DPAC (2612.04628) warns about, cause; 2 the 58 movers: joint fits with isolated tracklets, for each link free parameters against new data, false link rate with shifted dates and shifted sky,
+  prediction of a THIRD detection not used in the fit; list of new orbits, name nothing, submit nothing; 3 how good is an orbit from Gaia alone over 2 to 6 days, tested on known asteroids with the same coverage; 5 strange ones by the frozen score (-4157684062 and all with 2 or more).
+- Node D: wrong names among the 13,631 unnumbered designations, only if the number is large; start with sources that do not move inside a transit or sit on a star.
+- Tools: `unk_link.py grow ID[,ID]` (joint orbit, full perturbations, grows the arc through the tracklet file and the other Gaia movers), `unk_itf.py parse` now covers 2002 to 2026.
+
+### 2026-12-23 05:53 Unknown DR4 objects: seven asteroids linked through the isolated tracklet file, all with arcs of 5 to 17 years
+- Method: Gaia track -> joint fit with full perturbations -> every tracklet inside the predicted ellipse (4 sigma) is tried -> repeated with growing windows (`unk_link.py`, `unk_batch.py`); short arcs by ranging (`unk_weak.py`); wide ellipses only if the improved orbit then finds a further tracklet inside a narrow ellipse (`unk_deep.py`).
+- A -4160252528 + -4158942881 (two Gaia tracks): P10zsGz, P10ANan (F51), UB3ED30 (703), P105KWs (F51), C9WJJW2 (G96); arc 10.8 yr; a 2.4323, e 0.2544, i 22.76. The last tracklet was predicted 6.7 yr ahead inside 15.4 x 0.5 arcsec and missed by 10.5 and 0.1.
+- B -4156977495 + -4159022555: P10IFzh, P10HLYj (F51), CA09PZ2, VVB7DD0 (G96); arc 9.1 yr; a 2.6012, e 0.2154, i 16.92.
+- C -4172291197 (one pair of transits only): P10IC6i, P11OTYN (F51), P20K8Pf, P21udFg (F52); arc 5.4 yr; a 2.6992, e 0.3739, i 9.96.
+- D -4159179792 + -4158481698: C15X2D2, C14F5P2, CF9A7K2, 9Y8C579 (G96); arc 17.0 yr; a 2.2433, e 0.2976, i 21.91.
+- E -4164401278: C1CY7C2, C14E392, WYA3698, WX9DEF3 (G96), P21GwkP (F52); arc 7.5 yr; a 2.6480, e 0.2815, i 14.94.
+- F -4159412197: ZJ9DEE5, TXACDAE, UABFEC4, C6ZD0C2 (G96), OGS4899 (J04); arc 9.1 yr; a 2.7560, e 0.3781, i 30.83.
+- G -4158277800 + -4160833562: P116s24 (F51), MZJA510, MZAJa37 (N94); arc 5.4 yr; a 2.5535, e 0.2809, i 11.42.
+- Orbit of none of A to F in MPCORB of today (nearest in a, e, i, node, perihelion: `unk_near.py`; 2024 WS42 tested against A, 90 deg away). To repeat with the final orbits.
+- FAULT: in the first null run (link_-9) the observer of moved tracklets stayed at the old date, so every link failed for a wrong reason. Fixed; the null runs with -9, +7, +13, -17 d are being made (`chainH.sh`). No claim before they are read.
+
+### 2026-12-23 06:02 Conditions of the coordinator before the node on unknown objects (order of work)
+- 1 positive control: the 113 matched movers treated as unknown, their real ground observations mixed into the isolated tracklet file at its density, blind links with the same code and settings; recovered fraction, wrong links. 2 null: at least four date shifts, all 58 movers, all settings, count of false links of the same quality.
+  3 leave one tracklet out, refit, predicted ellipse against measured place; ZTF: predicted places and magnitudes written before looking (`data/solarsystem/unk/ztf_predictions.csv`), hits and misses with image depth. 4 one H per object. 5 newest catalogue, tracklet file and announced identifications on the last day.
+- Then: how many real unknown asteroids are in DR4, how many bright ones the ground surveys still miss, in which orbits. Wrong names: a table in the same node if fewer than about 50 survive. Submit nothing.
+- Counts of the linked objects: 7 objects, 11 Gaia tracks, 30 tracklets (my message to the coordinator said 10 and 28: wrong).
+
+### 2026-12-23 06:14 Null runs of the linker, first image check
+- `unk_batch.py` (58 movers, observer at the moved date), tracklets moved by -9, +7, +13, -17 days: 0 links in all four runs, against 14 tracklets in 6 Gaia tracks with the true dates. Still to come: the same shifts for `unk_weak.py` (running) and `unk_deep.py`.
+- ZTF, object D (never fitted; places and magnitudes written before, `ztf_predictions.csv` 06:02): 14 images of 2019, expected G 20.5, depth 19.7 to 21.1 (5 sigma): signal at the predicted place in all 14, 2.2 to 12 sigma, median 4.3. Images of the other objects running.
+  Stars in the ring of comparison places spoil the single-image null; the test will be a stack that moves with the object, against stacks at shifted places.
+- Written: `unk_poscon.py` (113 known movers as unknowns, their real ground tracklets hidden in the file), `unk_H.py` (one H per object), `unk_gaiaonly.py` (orbits from Gaia alone, known asteroids), `unk_namehz.py` (names against JPL).
