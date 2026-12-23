@@ -21,7 +21,7 @@ Fraction of stars with a planet of period 100 to 1400 days:
 - For 0.3 to 3 Jupiter masses, the smallest stars have 2.1 times the rate of larger ones (95% range 0.77 to 5.9). Equal rates give such an excess with probability 0.12, so we do not claim a rise. A drop of more than 23% is excluded at 97.5%.
 - **The eight small hosts are single stars.** Two similar stars in orbit would stretch Gaia's image along the line that joins them. The raw image windows show no stretch for any of the eight: the second light f(1-f) is at most 0.02 +- 0.02, where a pair on the same orbit would show 0.14 to 0.24. These companions are dark.
 - Above one Jupiter mass the search finds 97% of planets, so that comparison barely depends on corrections: ratio 0.76 (0.18 to 2.5).
-- **Scope.** This holds between 0.075 and 0.66 solar masses only. Our companion node "Gaia's planet hosts among brown dwarfs are mostly too bright to be single, and giant planets there are rare" runs the same search from 0.03 to 1.12 solar masses. There the rate for 1 to 13 Jupiter masses grows as host mass to the power 1.0 (0.5 to 1.6 at 95%), or 0.8 (0.3 to 1.4) if one disputed candidate is a planet. The M dwarfs alone are too few to show or exclude that slope.
+- **Scope.** This holds between 0.075 and 0.66 solar masses only. Our companion node "Gaia's planet hosts among brown dwarfs are mostly too bright to be single, and giant planets there are rare" runs the same search from 0.03 to 1.12 solar masses. There the rate for 1 to 13 Jupiter masses grows as host mass to the power 0.9 (0.4 to 1.6 at 95%), or 1.1 (0.6 to 1.8) if one brown dwarf's companion is not a planet. The M dwarfs alone are too few to show or exclude that slope.
 
 The eight planets behind the first rate:
 

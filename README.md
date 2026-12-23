@@ -36,6 +36,7 @@ A search for new astronomy in public survey archives, above all the raw epoch da
 |---|---|
 | [Giant planets do not become rarer around the smallest M dwarfs](nodes/giants-around-smallest-stars/content.md) | yes |
 | [Gaia's planet hosts among brown dwarfs are mostly too bright to be single](nodes/gaia-brown-dwarf-planets-are-twins/content.md) | yes |
+| [Halo stars have about as many brown dwarf companions as disc stars, despite a sixth of the metals](nodes/halo-stars-substellar-companions/content.md) | yes |
 | [Gaia's leading white dwarf planet candidates are not planets](nodes/no-planets-around-white-dwarfs/content.md) | yes |
 | [Cold planets around the red dwarfs GJ 10840 and GJ 362](nodes/two-planets-nearby-m-dwarfs/content.md) | yes |
 | [HD 85488 b: the true mass](nodes/hd85488-b-true-mass/content.md) | yes |
