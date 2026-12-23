@@ -66,6 +66,7 @@ astronomers think. Findings target the Flywheel problem "Mapping the Universe" (
 - `programs/<name>/LOG.md`: dated running log, dead ends included, so a fresh agent can resume from it alone.
 - `nodes/<slug>/`: publish-ready package with `node.json` (parent_ids, title, summary, tag_ids), `content.md`, `verify.py`
   (re-derives every headline number from public data), figures and tables.
+- A node with `flywheel_node_id` in its `node.json` is published. Tell the coordinator about any error in it: once another account builds on it, it can only be corrected by a new node or withdrawn.
 - A node is ready only after `bin/cleanverify <slug>` passes: it runs `verify.py` on a copy without cached or shipped raw data, so everything is downloaded again.
 
 ## Public repository
@@ -73,7 +74,7 @@ astronomers think. Findings target the Flywheel problem "Mapping the Universe" (
 - Only the coordinator commits and pushes. The README lists a node as checked only after `bin/cleanverify` passed and the coordinator read it.
 
 ## Do not
-- Publish or write anything to Flywheel or any other external service (the coordinator's pushes to the repository above are the only exception). Reads are fine.
+- Publish or write anything to Flywheel or any other external service. Only the coordinator does: pushes to the repository above, and Flywheel nodes the user approved. Reads are fine.
 - Put personal details (names, email, account data) in requests, files or outputs.
 - Commit to git from a sub-agent. The coordinator commits.
 - Run uncapped jobs, kill processes you did not start, or touch files outside this repository.

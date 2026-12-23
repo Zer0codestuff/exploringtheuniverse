@@ -2,7 +2,7 @@
 Pair before the last transfer: giant of mass Mg (core Mc = the younger white dwarf) + older white dwarf Mo. Stable: the giant fills its lobe until the envelope is gone, so P follows from Mc alone (Rappaport et al. 1995; Tauris and Savonije 1999 give the same to 0.2 dex).
 Energy balance: G Mg Menv / (lam R) = alpha (G Mc Mo / 2 af - G Mg Mo / 2 ai). Angular momentum: (Ji - Jf) / Ji = gamma Menv / (Mg + Mo).
 Core mass gives the radius of the giant at contact: RGB (Rappaport), AGB from the core mass luminosity relation L = 59250 (Mc - 0.522) and R of Hurley et al. 2000."""
-import sys, numpy as np, pandas as pd; D = "data/dynamics/dwd/"; RS = 1 / 215.03
+import sys, numpy as np, pandas as pd; RS = 1 / 215.03
 rgb = lambda m: 5500 * m**4.5 / (1 + 4 * m**4) + .5
 def agb(m, M): L = np.maximum(59250 * (m - .522), 1500.); return 1.125 * M**-.33 * (L**.4 + .383 * L**.76)
 def radius(mc, Mg): return np.where(mc < .47, rgb(np.minimum(mc, .47)), agb(mc, Mg))

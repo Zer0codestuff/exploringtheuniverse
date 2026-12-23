@@ -4,5 +4,6 @@
   ],
   "title": "A four-image gravitational lens found inside a single Gaia source: SDSS J1528+3637, whose two bright images are 0.08 arcsec apart",
   "summary": "The quasar SDSS J152846.73+363751.5 (z = 2.41) is one source in the Gaia DR4 catalogue, but the raw epoch images show two equal points 80.9 mas apart that brighten and fade together. That is what a gravitational lens does when two images merge. Two predictions were written down before looking: first a galaxy about one arcsecond away, then, from a lens model with that galaxy, two more images 4 to 5 magnitudes fainter than the pair. All three exist. A DESI spectrum gives z = 0.484 for the galaxy, and public CFHT images from 2017 show image 3 (r = 23.0) and image 4 (r = 23.6). Between 2016 and 2017 the pair faded by 0.65 mag and images 3 and 4 by 0.72 and 0.64 mag, while the galaxy did not change. An isothermal lens with an Einstein radius of 0.90 arcsec (215 km/s) fits all four positions and gives the brightness of images 3 and 4 to about 20%. The model puts the total magnification near 240 (95% range 140 to 490, model dependent). No earlier report of this lens was found.",
-  "tag_ids": []
+  "tag_ids": [],
+  "flywheel_node_id": "aa78fbfe-e011-4834-a7a8-fd7734b2906f"
 }
