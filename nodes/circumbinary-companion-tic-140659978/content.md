@@ -1,6 +1,6 @@
 # A companion of about 15 Jupiter masses orbits both stars of an eclipsing binary
 
-TIC 140659978 (Gaia DR4 4653000064764423040, G = 11.3, 192 pc) is a pair of stars that eclipse each other every 9.44 days. We found a third body around both of them in two independent data sets: Gaia sees the pair wobble on the sky, and TESS sees the eclipses arrive early and late. Each data set alone gives an eccentric orbit of about 1000 days. Gaia alone puts the mass at 9 to 19 Jupiter masses (95%); TESS alone allows 10 to 91, and the two agree. We found no earlier claim of this companion, and it has no orbit in the Gaia DR4 catalogues.
+TIC 140659978 (Gaia DR4 4653000064764423040, G = 11.3, 192 pc) is a pair of stars that eclipse each other every 9.44 days. We found a third body around both of them in two independent data sets: Gaia sees the pair wobble on the sky, and TESS sees the eclipses arrive early and late. Each data set alone gives an orbit of about 1000 days. That the orbit is eccentric comes from the eclipse times: Gaia alone allows eccentricities from 0.02 to 0.90 (95%). Gaia alone puts the mass at 9 to 19 Jupiter masses (95%); TESS alone allows 10 to 91, and the two agree. We found no earlier claim of this companion, and it has no orbit in the Gaia DR4 catalogues.
 
 ![Eclipse times, period scans and masses](figure1.png)
 
@@ -17,7 +17,7 @@ Joint fit of 196 eclipse times and 71 Gaia transits, with the full gravity of th
 | Eccentricity | 0.69 +- 0.03 |
 | Mean distance, closest approach | 2.27 au, 0.70 au |
 | Inclination of the outer orbit | 93 +- 8 deg |
-| Tilt between the two orbits | 15 +- 8 deg (below 30 deg at 95%) |
+| Tilt between the two orbits | below 30 deg at 95% (median 15; consistent with 0) |
 
 The mass lies near the 13 Jupiter mass limit for deuterium burning, with 83% of the probability above it. We therefore call it a companion, most likely a low-mass brown dwarf, and not a planet.
 
@@ -46,7 +46,7 @@ The binary's own velocity should swing by about 0.30 km/s (half the full range),
 
 ## Context
 
-Few substellar companions of binaries have both a true mass and a measured tilt. KIC 9028474 b has 10.5 Jupiter masses, eccentricity 0.18 and a tilt of 2.5 deg [2]. BEBOP-4 b has a minimum mass of 20.9 and eccentricity 0.43 [3]. A candidate around HD 97841, also from Gaia DR4 and eclipse times, has 11.4 Jupiter masses, eccentricity 0.33 and a tilt of 5 deg [4]. The companion here has the most eccentric orbit of the four. It passes the stars at 0.71 au, about seven times their separation of 0.10 au.
+Few substellar companions of binaries have both a true mass and a measured tilt. KIC 9028474 b has 10.5 Jupiter masses, eccentricity 0.18 and a tilt of 2.5 deg [2]. BEBOP-4 b has a minimum mass of 20.9 and eccentricity 0.43 [3]. A candidate around HD 97841, also from Gaia DR4 and eclipse times, has 11.4 Jupiter masses, eccentricity 0.33 and a tilt of 5 deg [4]. The companion here has the most eccentric orbit of the four. It passes the stars at 0.70 au, about seven times their separation of 0.10 au.
 
 ## Method
 

@@ -19,7 +19,7 @@ option.
 | ULENS-0323 | 12.6 (+8.4, -4.0) | 6.5 (+8.2, -3.8) | 0.5 (+1.3, -0.4) | 0.09 | 6 |
 | ULENS-0648 | 13.1 (+23.6, -8.1) | 4.2 (+4.8, -2.5) | 3.4 (+4.8, -2.1) | 0.56 | 1 |
 
-- **ULENS-0826 is a black hole whatever the blend.** No companion is needed, and allowing one leaves the mass unchanged.
+- **ULENS-0826 stays a black hole when an unseen companion is allowed.** None is needed, and allowing one leaves the mass unchanged. Moving companions and binary lenses were not tested.
 - **ULENS-0521 needs a companion, not a black hole.** The companion improves the fit by 38 in -2 ln L; in 1,000 simulated events without one, the largest gain was 28. With the companion, the
   lens-induced shift is no longer significant (2 ln likelihood ratio 5).
 - **ULENS-0323 is ambiguous.** Light from a companion or from the lens itself is preferred over a dark lens with a clean source (chance 2.4%).
@@ -39,7 +39,7 @@ We call a shift secure if 2 ln likelihood ratio exceeds 9 both with and without 
 years against the astrometry (4 or 5 trials per event, which bounds chance only at the 20% level for any single event). **Seven of 28 pass:** 0826 (lens name
 Izanamisia), Moirysia, Arawnisia, Balorysia, Duatysia, Yamisia and Acherysia (0648). Niflysia fails its own null (15 against 13). Secure means that the
 shift is real, not that the mass is: for Moirysia and Arawnisia the mass changes by 1.3 to 2.4 times with the assumed blend, and Gaia measured Balorysia inside another star's window.
-Values are in `table28.csv`.
+Values are in `table28.csv`. They are best fits to the Gaia data alone, not the medians of the table above. This is why 0521 has a gain of 33 there and 38 here (where OGLE is added), and why the masses of 0648 (33 and 97) are far above the medians (4.2 and 3.4): its measured parallax is consistent with zero, so its best-fit mass has no upper limit.
 
 ## Why the numbers differ from the published ones
 

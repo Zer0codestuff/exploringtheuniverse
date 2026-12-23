@@ -1,6 +1,9 @@
 {
-  "parent_ids": ["2a1283d1-0b15-488a-84bf-0670285be93c"],
+  "parent_ids": [
+    "2a1283d1-0b15-488a-84bf-0670285be93c"
+  ],
   "title": "Gliese 710's future flyby holds even if the star has an unseen companion: 98% chance of passing within 0.1 pc",
-  "summary": "Gliese 710 is predicted to pass 0.053 pc from the Sun in 1.28 million years, the closest confirmed stellar encounter. Every published error bar assumes a single star, the assumption that failed for HD 7977. Raw Gaia DR4 epochs plus the 1991 Hipparcos position limit any companion to periods of roughly 700 years or more, and Gaia lists no companion star beyond 3 arcseconds. Marginalising over the companions that remain, with a 35% prior chance that one exists, gives a 98% probability of passing within 0.1 pc and 97.5% within 0.06 pc.",
-  "tag_ids": []
+  "summary": "Gliese 710 is predicted to pass 0.053 pc from the Sun in 1.28 million years, the closest confirmed stellar encounter. The published error bars I checked assume a single star, the assumption that failed for HD 7977. Raw Gaia DR4 epochs plus the 1991 Hipparcos position limit any companion to periods of roughly 700 years or more, and Gaia lists no companion star beyond 3 arcseconds. Marginalising over the companions that remain, with a 35% prior chance that one exists, gives a 98% probability of passing within 0.1 pc and 97.5% within 0.06 pc.",
+  "tag_ids": [],
+  "flywheel_node_id": "2cadfb2a-721e-46d4-81d1-daabede42058"
 }

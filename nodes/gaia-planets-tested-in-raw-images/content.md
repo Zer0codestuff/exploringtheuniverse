@@ -69,7 +69,7 @@ Our orbits use the same Gaia measurements as the catalogue. Finding a period aga
 | GJ 12664 | 17.5 | 0.16 | 0.34 +- 0.06 | 527 |
 | tau1 Hya B | 18.1 | 0.89 | 3.65 +- 0.90 | 485 |
 
-The images of the six M dwarfs were first tested in our node "Within M dwarfs, giant planets do not become rarer around the smallest stars".
+The images of the six M dwarfs were first tested in our [node on M dwarfs](../giants-around-smallest-stars/content.md).
 
 ## Limits
 

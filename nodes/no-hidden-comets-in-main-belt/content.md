@@ -4,7 +4,7 @@ About a dozen or two objects in the asteroid belt are known to grow tails again 
 Many more could be active without showing it: near the Earth, some asteroids without any visible coma are pushed by forces that sunlight cannot explain ("dark comets",
 [Seligman et al. 2023](https://arxiv.org/abs/2212.08115)). Escaping gas acts like a weak rocket, and the orbit records it even when no telescope sees the gas.
 
-**If a hidden comet leaks from the same share of its surface as the known main-belt comet 238P/Read, at most 1 in 6,600 asteroids of the outer belt (beyond 2.82 au, where ice should survive) is one, and at most 1 in 52,000 of the
+**If a hidden comet leaks from the same share of its surface as the known main-belt comet 238P/Read, and as much to one side, at most 1 in 6,600 asteroids of the outer belt (beyond 2.82 au, where ice should survive) is one, and at most 1 in 52,000 of the
 whole belt (95 percent confidence).** If it leaks only the same few hundredths of a kg/s to one side as 238P, large asteroids hide it, and the outer-belt limit is a weak 1 in 38. We measured the sideways push on 195,239 main-belt asteroids
 and found no convincing case: this is a limit, not a detection.
 
@@ -25,7 +25,8 @@ We found no earlier census of hidden outgassing in the main belt from orbits. Ne
 For every asteroid one fit joins Gaia DR4 positions (2014 to 2020) with ground astrometry from 1995 to 2026. It includes the pull of 373 large asteroids and of all others that pass close, and three constant
 forces that fall with the square of the solar distance: radial, sideways (A2) and normal. A2 is the sensitive one, because a sideways push changes the orbital period and the shift grows with time squared.
 
-- 198,604 asteroids pass the quality cuts, 195,239 of them in the main belt.
+- 198,604 asteroids pass the quality cuts (at least 12 Gaia transits, noise factor below 3, enough ground positions, few rejected points), 195,239 of them in the main belt. The limits hold for these.
+- 1,067 main-belt asteroids (0.5 percent, the same share in the outer belt) fail the cuts, and five of them have formal values above 6.5 sigma. We tested each one afterwards, and none is real. In (143473), (345022) and (405493) a single false Gaia transit makes the signal. (48718) passed about 90,000 km from Juno in January 2018, and (1764) passed very close to (445) Edna in October 2014; our census computes such close passes only approximately. A full integration from raw data gives 1.5 +/- 0.8 and 0.7 +/- 0.7 in place of -11.7 and 5.9.
 - One main-belt asteroid lies above 6.5 sigma: (401878) with 7.5. A single Gaia transit of August 2018 makes it: from raw data A2 is -2.4 +/- 0.7 with it and 0.6 +/- 0.7 without it. The rule that a candidate must survive the loss of any one Gaia visit
   was fixed beforehand, so it is rejected.
 - The next largest value is 5.1 sigma. In data where the signs of whole Gaia visits and station seasons are flipped at random the largest is 5.3.
@@ -68,6 +69,7 @@ have been missed out to about 3 au, and in the inner belt the limit is about 1.5
 ## Limits, and what could kill it
 
 - Only a lasting sideways push counts. A comet with a spin axis in its orbital plane, or with gas leaving evenly, has little A2. The limits therefore apply to objects with a push like 238P and 358P, not to every icy body. Most known main-belt comets have no measured A2.
+- A comet with a very irregular push could fail the noise cut and stay below 6.5 sigma. It would not be counted. The strongest known comet in the sample, 2001 ME1, passes the cut.
 - Activity in short bursts is diluted over the 30 years. The search for single kicks covers this only for strong events.
 - The sample is made of asteroids bright enough for Gaia, median 3.3 km. Known main-belt comets are mostly smaller than 1 to 2 km. If hidden comets exist only below that size, this census would hardly see them.
 - Diameters come from infrared data or from brightness and a typical albedo; densities are assumed (1.7 g/cm3 beyond 2.7 au, 2.3 inside). A 30 percent error in diameter shifts the kg/s scale by a factor of about 2.

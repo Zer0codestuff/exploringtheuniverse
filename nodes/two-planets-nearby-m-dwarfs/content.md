@@ -18,7 +18,7 @@ Two additions turn the accelerations into orbits: a correction for the colour-de
 | Period | 2873 (+311, -333) d | 1650 (+110, -60) d |
 | Semi-major axis | 3.16 (+0.23, -0.25) au | 2.06 (+0.10, -0.06) au |
 | Eccentricity | below 0.28 (97.5%) | below 0.46 (97.5%) |
-| chi2, single star | 1113.8 (118 transits) | 200.3 (102 transits) |
+| chi2, single star (transits and Hipparcos) | 1113.8 (118 transits) | 200.3 (102 transits) |
 | chi2, constant pull since 1991 | 844.4 | 175.2 |
 | chi2, orbit | **108.5** | **96.8** |
 | False alarm per star, by visit | 5e-17 | 1e-6 |
@@ -28,7 +28,7 @@ The false-alarm probabilities flip residual signs per visit (2,000 trials) and e
 ## Why we trust them
 
 - **Blind validation.** The same search flagged HD 85488 at 389 d, and our joint fit gave 402.7 ± 1.6 d. We then learned that the planet had just been announced from velocities, at 402.59 d [2]. It also recovers GJ 876 b, TZ Ari b, GJ 849 b, GJ 463 b and GJ 649 b.
-- **Not binaries.** Both stars are 0.6 to 0.7 magnitudes brighter than the median star of their colour (scatter 0.4), as an equal pair would be, so we tested this directly. A twin with these periods would be 0.22 to 0.28 arcsec wide. A pixel-level fit [3] shows chi2 gains of 4.6 and 5.2 per window, normal for red stars (68% range 1.9 to 5.9). An injected twin gives over 1,500, a 10% companion 75 or more.
+- **Not binaries.** Both stars are 0.6 to 0.7 magnitudes brighter than the median star of their colour (scatter 0.4), as an equal pair would be, so we tested this directly. A twin with these periods would be 0.22 to 0.28 arcsec wide. A pixel-level fit [3] shows chi2 gains of 4.6 and 5.2 per window, normal for red stars (68% range 1.9 to 5.9). An injected twin gives over 1,500, a 10% companion 75 or more. One warning sign remains for GJ 362: its CCDs disagree within a transit by a factor of 1.19, more than in 94 percent of 2,913 red dwarfs, and our study of giant planets drops such stars as possible hidden pairs. The pixel-level fit finds no pair.
 - **Injections.** For 60 synthetic planets like GJ 10840 b in real quiet stars, fitted masses are unbiased (median ratio 1.02) and the 68% interval holds the truth 67% of the time. Periods come out 6% long, and their 95% interval covers 88%.
 - **Splits and control.** Both telescopes separately prefer each orbit. GJ 360, a wide companion of GJ 362 observed in the same scans, shows no such signal.
 - **Second sampler.** An independent method that integrates the orbit shape analytically gives 0.93 (+0.08, -0.06) Jupiter and 2876 (+321, -361) d for GJ 10840 b.

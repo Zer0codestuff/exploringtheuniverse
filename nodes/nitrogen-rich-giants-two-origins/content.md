@@ -1,8 +1,8 @@
-# Nitrogen-rich giants have two origins: those with cerium were fed by a companion that died
+# Nitrogen-rich giants that are also rich in cerium were fed by a companion that died; the others may have escaped from globular clusters
 
 Some giant stars in the field of the Milky Way have far too much nitrogen. Inside globular clusters such stars are common, so the field ones are used to count how many halo stars were born in clusters that no longer exist. But a companion that died can also leave nitrogen behind.
 
-Star pairs can decide. Globular clusters have only 0.16 times the usual share of pairs with periods of 0.4 to 30 years (node "Star pairs that nothing disturbs are missing from globular clusters too"). Stars that escaped from clusters must have few pairs. Stars fed by a companion must have many.
+Star pairs can decide. Globular clusters have only 0.16 times the usual share of pairs with periods of 0.4 to 30 years ([node](../globular-clusters-lack-wide-binaries/content.md)). Stars that escaped from clusters must have few pairs. Stars fed by a companion must have many.
 
 **Result: cerium separates two kinds.** Dying giants make cerium, clusters mostly do not. In a new sample, with the prediction written down before:
 - **Rich in cerium: 18 pairs where 5.1 are expected** for normal giants, 3.5 times too many (95% range 2.1 to 5.6). A companion that died fed these stars. This is firm.
@@ -72,7 +72,7 @@ Earlier counts, without a test of the origin, gave [at least 13%](https://arxiv.
 
 ## What is new
 
-Others have [doubted](https://arxiv.org/abs/2603.02327) that all nitrogen-rich field stars come from clusters, from the ages of 13 stars. New here: orbits of 0.4 to 30 years, the many companions of the cerium-rich kind confirmed by a prediction, and a share of the halo that is corrected for false escapees.
+A dead companion was [proposed in 2019](https://arxiv.org/abs/1902.10635) for one nitrogen-rich giant in a pair (2M12451043+1217401, period near 731 days). In SDSS DR19 its cerium is +0.46 and +0.61 in two spectra, above our split at 0.3, so it fits the first group; it is too far away for our sample. Others have [doubted](https://arxiv.org/abs/2603.02327) that all nitrogen-rich field stars come from clusters, from the ages of 13 stars. New here: orbits of 0.4 to 30 years, the many companions of the cerium-rich kind confirmed by a prediction, and a share of the halo that is corrected for false escapees.
 
 ## Check it
 

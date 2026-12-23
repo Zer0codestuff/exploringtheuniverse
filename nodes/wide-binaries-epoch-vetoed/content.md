@@ -12,12 +12,12 @@ Gaia DR4 allows a direct check: does either star of the pair wobble or accelerat
 
 ## Result
 
-The preregistered statistic is an amplitude A for all accelerations together: A = 0 is Newton, A = 1 is a boost of 1.39 below 1e-10 m/s^2 fading to 1 above 1e-9.
+The planned statistic is an amplitude A for all accelerations together: A = 0 is Newton, A = 1 is a boost of 1.39 below 1e-10 m/s^2 fading to 1 above 1e-9.
 
 | | A |
 |---|---|
 | Fit interval (68%) | 0.20 [0.08, 0.30] |
-| **With the preregistered error** (interval x 1.25, plus 0.13 systematic) | **0.20 +/- 0.19** |
+| **With the planned error** (interval x 1.25, plus 0.13 systematic) | **0.20 +/- 0.19** |
 | Boost A = 1 | excluded at 4.2 to 4.3 sigma depending on sampling noise of the fit (ln-likelihood lower by 24.9) |
 | Newton A = 0 | 1.0 sigma away |
 
@@ -36,9 +36,9 @@ against 4.5% of the pairs that pass. Their median speed ratio is 0.74 against 0.
 
 ## Why this can be trusted, and where it is weak
 
-- **Order of work.** Speeds below 1e-9 m/s^2 were sealed until `PREREG.md` was frozen (hashes in `PREREG.sha256`). The catalogue-level DR4 result of
+- **Order of work.** Speeds below 1e-9 m/s^2 were sealed until `PREREG.md` was frozen (hashes in `PREREG.sha256`; kept by us, not in a public registry). The catalogue-level DR4 result of
   [Kupferberg](https://github.com/connerkup/gaia-dr4-wide-binaries) (1.103 +0.030/-0.036, MOND excluded) was already known to us and is disclosed there. Both tests use the
-  same mission data, so they are not independent.
+  same mission data, so they are not independent. Two more DR4 tests, not peer reviewed, appeared in December 2026: [Devine](https://doi.org/10.5281/zenodo.24904470) used 17,229 pairs and also looked into the epochs, and finds Newton (+0.076 +/- 0.055); [Bayraktar](https://doi.org/10.5281/zenodo.25572641) finds an amplitude of 0.15 +/- 0.12 +/- 0.17, 4.2 sigma from MOND.
 - **Mocks.** In 440 synthetic universes at the primary veto level, with companion laws, eccentricities and flybys unlike those in the model, the wrong theory was never preferred.
   The mean bias of A was at most 0.12.
 - **The control changed the model, before unsealing.** The first templates gave 0.92 and 0.94 at high acceleration instead of 1. Two causes were fixed using only
@@ -51,7 +51,7 @@ against 4.5% of the pairs that pass. Their median speed ratio is 0.74 against 0.
 - **Radial velocities do not decide (post hoc).** For 240 pairs below 3e-10 m/s^2 the line-of-sight speeds alone give 2.4 [1.8, 3.1], but RV errors 4% larger
   than quoted, inside the allowed range of -3 to +12%, bring this to 1. DR4 velocities are too noisy at these speeds to test gravity.
 - **Input corrected after the frozen run (2026-12-22).** One download of the DPAC resolved-pair list had been cut at 50,000 rows, so 7 pairs with a known third star were not removed
-  (2 of 9,483 in the primary sample, none in the lowest bin). They are gone from `pairs.csv.gz` and the tables above use the corrected sample; A stays 0.196. `results_all_variants.txt` is the frozen run, before this correction.
+  (2 of 9,483 in the primary sample, none in the lowest bin). They are gone from `pairs.csv.gz` and the tables above use the corrected sample; A stays 0.196. 9,481 pairs remain; `verify.py` counts 9,482 because it starts from rounded statistics. `results_all_variants.txt` is the frozen run, before this correction.
 - **Scope.** A measures one boost shape. MOND variants with a much weaker boost near the Sun are not excluded.
 
 ## Reproduce

@@ -19,7 +19,7 @@ For 381 of them (2.8 percent) it was not. What Gaia observed instead:
 
 Examples:
 
-- **2014 HJ197** is a body of about 3 metres that was seen for two days in April 2014. In DR4 its nine observations of 21 July 2017 are Jupiter's moon **Himalia**: 0.08 arcsec from Himalia, along-scan speed -11.12 +- 0.19 arcsec per hour against -11.20 for Himalia, G = 15.85 against V = 15.55. 2014 HJ197 itself was 548 arcsec away and had V = 32.
+- **2014 HJ197** is a body of about 3 metres that was seen for two days in April 2014. In DR4 its nine observations of 20 July 2017 are Jupiter's moon **Himalia**: 0.08 arcsec from Himalia, along-scan speed -11.12 +- 0.19 arcsec per hour against -11.20 for Himalia, G = 15.85 against V = 15.55. 2014 HJ197 itself was 548 arcsec away and had V = 32.
 - **2024 WF32**, with 192 observations in 28 transits, is **nine moons of Saturn** under one name: Mimas, Enceladus, Tethys, Dione, Rhea, Hyperion, Helene, Telesto and Calypso.
 - 20 of the 56 moon sources mix several moons.
 

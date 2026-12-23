@@ -1,6 +1,6 @@
 # Open clusters keep their star pairs, globular clusters lost them
 
-Globular clusters have six times fewer star pairs with periods of 0.4 to 30 years than the field around them (node "Star pairs that nothing disturbs are missing from globular clusters too"). Is that true for all star clusters?
+Globular clusters have six times fewer star pairs with periods of 0.4 to 30 years than the field around them ([node](../globular-clusters-lack-wide-binaries/content.md)). Is that true for all star clusters?
 
 **Result: no. Open clusters keep their pairs, at every density, mass and age.** The companion rate in 528 open clusters and moving groups is 1.23 times that of matched field stars (95% interval 1.19 to 1.27). In 79 globular clusters it is 0.16 times the rate of halo stars (0.12 to 0.20).
 

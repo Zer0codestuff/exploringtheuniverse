@@ -22,6 +22,8 @@ The 6 in 100 million is the chance that *one given star* meets *M15* and also lo
 
 The number depends on the stars in the sample, whose list is not public. Nearby stars give 0.8, farther ones 1.4. Only if all 943 stars were as poor in metals as M15 would it drop to 0.2.
 
+The paper also compares the alpha elements and the place in the colour-magnitude diagram. These are not part of the count here. Nearly all halo stars this poor in metals are old and rich in alpha elements, so they should lower the number only a little, but this was not measured.
+
 ## What it means
 
 - The claimed ejections are **no evidence for black holes** in M2 or M15.

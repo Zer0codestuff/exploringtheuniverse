@@ -23,7 +23,7 @@ The velocities are from the updated HIRES catalogue [2]. Stellar mass 0.684 sola
 
 ## Evidence
 
-1. **Gaia alone.** Best period 388 d. chi2 is 40.7, against 186.7 for a single star and 185.4 for a constant pull (55 transits). The joint orbit has 43.5.
+1. **Gaia without velocities** (with the 1991 Hipparcos position). Best period 388 d. chi2 is 40.7, against 186.7 for a single star and 185.4 for a constant pull (55 transits). The joint orbit has 43.5.
 2. **Blind agreement.** Before learning of [1], our joint fit to 11 velocities published in 2017 gave P = 402.7 ± 1.6 d and K = 38.6 m/s.
 3. **Splits.** Both Gaia telescopes prefer the joint orbit (115.8 to 32.3, and 61.7 to 11.9).
 4. **Images.** A near-equal binary with this period would be 58 mas wide. A pixel-level fit [3] finds no pair (chi2 gain 0.08 per window); an injected twin gives 91 and a 10% companion 5.9.

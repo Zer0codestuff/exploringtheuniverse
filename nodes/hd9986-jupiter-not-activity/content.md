@@ -25,13 +25,13 @@ Data: 160 velocity nights (HIRES and others [1], HARPS [2]), 60 Gaia transits, a
 
 **Fixed orbit.** Velocities alone set period, phase, eccentricity and amplitude. Gaia may choose only the two angles that orient the orbit.
 
-| Model | chi2 (60 transits) |
+| Model | chi2 (60 transits and the Hipparcos-Gaia motion) |
 |---|---|
 | Single star | 78.5 |
 | Constant pull from a distant companion | 68.7 |
 | Velocity orbit | **48.8** |
 
-**False alarms.** The same orbit fitted to 226 velocity-quiet G and K stars makes 89% of them worse. The largest gain is 18.7, against 29.7 here. We tested 35 velocity signals without a published planet; two passed, this one and HD 85488 b.
+**False alarms.** The same orbit fitted to 226 velocity-quiet G and K stars makes 89% of them worse. The largest gain is 18.7, against 29.7 here. With the transits alone the gain is 24. We tested 35 velocity signals without a published planet; two passed, this one and HD 85488 b.
 
 **Luminous binary.** Horch et al. [4] flagged HD 9986 as "suspected nonsingle" from one speckle night in 2000, without a separation; 63 of their 230 stars got that flag. The Gaia images settle it. A near-equal binary with this period would be 0.21 arcsec wide. A pixel-level fit [5] finds no pair (chi2 gain 0.1 per window); an injected twin gives 2,264 and a 10% companion 87. The DR4 residual image shows nothing within 6.8 magnitudes at 0.15 to 0.3 arcsec, ordinary among 24 controls.
 

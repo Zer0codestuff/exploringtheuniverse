@@ -1,9 +1,9 @@
-# The fast blue stars leaving the Large Magellanic Cloud come from its disc, and no source is detected at its centre
+# Most fast blue stars leaving the Large Magellanic Cloud come from its disc, and no source is detected at its centre
 
 In the northern sky the HVS Survey found 21 young stars that are fast enough to leave the Milky Way. [Han et al. (2025)](https://arxiv.org/abs/2502.00102) traced about half of them back to the Large Magellanic Cloud (LMC) and
 concluded that a black hole of about 600,000 solar masses at its centre threw them out. A black hole that sent stars to the northern sky must also have filled the sky around the LMC with fast young stars. I looked for them with Gaia DR4.
 
-**Result.** Young stars do leave the LMC at high speed, but from its whole disc (and part of those seen around it come from the neighbouring Small Magellanic Cloud). The stars above 400 km/s that the black hole must also send here are missing. The black hole is not needed for most of the northern stars. It is not excluded either.
+**Result.** Young stars do leave the LMC at high speed, but from its whole disc (and part of those seen around it come from the neighbouring Small Magellanic Cloud). The stars above 400 km/s that a steadily active black hole must also send here are missing. The black hole is not needed for most of the northern stars. It is not excluded either.
 
 ![Left: outward stars around the LMC. Middle: fast outward stars against the number a black hole needs. Right: directions of the slower stars against a disc and a central source.](figure1.png)
 
@@ -21,7 +21,7 @@ Cloud (SMC).
 | HST motions only | 16 | 18.7 | 10 | 27 to 32 (p < 0.001) | 14 to 18 (p = 0.004 to 0.01) |
 
 The ranges cover four laws for the ejection speeds (section 3). I chose 400 km/s after a first look. Limits at 350, 450 and 500 km/s are in `fast_counts.csv`: 350 is weaker (p = 0.004 to 0.05 for Gaia's centre), 450 and 500 are stronger for all laws that reach well above 500 km/s, partly because fewer stars are seen than the background alone predicts.
-The counts and the background need no orbit model. The needed numbers do.
+The counts and the background need no orbit model. The needed numbers do. [Evans et al. (2021)](https://arxiv.org/abs/2108.01100) predicted that Gaia would see about 125 stars from a black hole in the LMC, away from the Clouds, if it ejects one star in 10,000 years. That forecast covers another part of the sky and is not tested here.
 
 **2. The slower stars point to the disc and to the SMC.** At 240 to 600 km/s and 5 to 30 degrees, 109 stars fly outward within 20 degrees, against 27 in the mirror field. Their mean parallax, -0.026 +/- 0.004 mas, is that of LMC stars (Gaia's zero point puts these at -0.03 to -0.04).
 

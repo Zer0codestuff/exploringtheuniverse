@@ -8,7 +8,7 @@ An interstellar object that was thrown out of a planetary system should once hav
 | Object | Passes inside 1 pc (expected number) | Same, control paths | Slowest pass | Slowest, control paths (median) | Closest pass |
 |---|---|---|---|---|---|
 | 1I/'Oumuamua | 22.9 | 28.7 +/- 5.2 | 9.3 km/s | 11.2 km/s | 0.22 pc, 76 km/s |
-| 2I/Borisov | 35.2 | 31.2 +/- 3.5 | 18.6 km/s | 13.7 km/s | 0.08 pc, 38 km/s |
+| 2I/Borisov | 35.2 | 31.2 +/- 3.5 | 18.6 km/s | 13.7 km/s | 0.07 pc, 38 km/s |
 | 3I/ATLAS | 34.1 | 28.6 +/- 6.5 | 18.8 km/s | 21.1 km/s | 0.37 pc, 49 km/s |
 
 Planets eject comets at a few km/s. No object has a likely pass inside 1 pc slower than 9 km/s.
@@ -29,10 +29,10 @@ Planets eject comets at a few km/s. No object has a likely pass inside 1 pc slow
 
 ## Limits
 
-- **Most stars are missing.** For 0.1 stars per cubic parsec, about 130 (1I) to 280 (3I) stars should pass within 1 pc in 15 Myr. DR4 velocities cover 10 to 20% of them, mostly the brighter ones.
+- **Most stars are missing.** For 0.1 stars per cubic parsec, about 210 (1I) to 300 (3I) stars should pass within 1 pc in 15 Myr, counting the motions of the stars themselves. DR4 velocities cover 10 to 15% of them, mostly the brighter ones.
 - **Distances blur with time.** A velocity error of 0.2 km/s becomes 1 pc after 5 Myr. Older ejections cannot be traced.
 - **Companions were not modelled.** An unseen companion can shift the velocity of a single star by more than its error.
 
 ## Reproduce
 
-`verify.py` rebuilds the paths from JPL Horizons and repeats the search and the controls in about 5 minutes. `encounters.csv` lists every pass inside 1 pc with a probability above 10%.
+`verify.py` rebuilds the paths from JPL Horizons and repeats the search and the controls in about 10 minutes. `encounters.csv` lists every pass inside 1 pc with a probability above 10%.

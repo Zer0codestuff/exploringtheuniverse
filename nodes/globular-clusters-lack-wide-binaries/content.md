@@ -13,7 +13,7 @@ Stars often come in pairs. In a globular cluster, passing stars can tear apart a
 Velocity surveys already showed that cluster giants have few companions: about 2.2% against about 16% for metal-poor field giants ([M22, 1996](https://arxiv.org/abs/astro-ph/9605013); [ten clusters, 2015](https://arxiv.org/abs/1509.05014)).
 They also found fewer in the second generation of cluster stars. The size of the shortage is therefore not new.
 
-New here: one method for cluster and field stars, 51 clusters at once, orbits instead of velocity scatter, and the test that places near other stars do not matter.
+New here: one method for cluster and field stars, 51 clusters at once, orbits instead of velocity scatter, and a test of pairs that hardly ever meet another star.
 
 ## Measured
 
@@ -31,7 +31,7 @@ The rate is for companions of 0.1 to 0.8 solar masses. One third of the third sa
 
 **A trap in DR4.** The main table `gaia_source` gives no proper motion for stars that DR4 solved as accelerating or as a poorly constrained orbit, so any cut on motion silently drops these pairs. They were put back from `all_source_astrometry` with the same cuts: 1 cluster giant and 33 field giants, nearly all of them pairs. The ratio was 6.1 before.
 
-**The shortage does not depend on the period.** The ratio is 7.3 (4.3-13), 5.3 (3.5-8.3) and 5.8 (4.0-8.8) for fitted periods below 2.2, 2.2 to 4.5 and above 4.5 years.
+**The shortage does not depend on the period between 0.4 and 30 years.** The ratio is 7.3 (4.3-13), 5.3 (3.5-8.3) and 5.8 (4.0-8.8) for fitted periods below 2.2, 2.2 to 4.5 and above 4.5 years.
 
 **Velocities give the same answer.** A separate search of 3 million DR4 epoch velocities finds 6 cluster orbits with periods of 146 to 2,000 days where 32 are expected. The official DR4 orbit tables, reweighted to the same stars, give a ratio of 7.0 both for
 astrometric orbits (23 cluster giants, 264 field giants) and for spectroscopic orbits above 146 days (6 and 55).
@@ -45,7 +45,7 @@ Even the first generation has about three times fewer pairs than the halo.
 - **179 have normal cerium: 8 pairs,** 4.5 +/- 1.6% per decade. The cluster rate predicts 2.4 pairs and the rate of the normal giants 15. About half of these stars could be escaped cluster stars.
 - For 45 stars cerium is not measured (5 pairs).
 
-A [velocity study (2026)](https://arxiv.org/abs/2608.03288) had found equal shares of closer pairs in nitrogen-rich and normal giants, without this split. A later test with new stars confirmed the many companions of the cerium-rich kind (node "Nitrogen-rich giants have two origins").
+A [velocity study (2026)](https://arxiv.org/abs/2608.03288) had found equal shares of closer pairs in nitrogen-rich and normal giants, without this split. A later test with new stars confirmed the many companions of the cerium-rich kind ([node](../nitrogen-rich-giants-two-origins/content.md)).
 
 **No part of the halo lacks pairs.** Stars from the Gaia-Sausage-Enceladus merger, the inner halo, fast backward orbits and the most metal-poor giants all had 7.9 to 9.2% (before the 24 lost backward giants were put back).
 
@@ -58,6 +58,8 @@ A [velocity study (2026)](https://arxiv.org/abs/2608.03288) had found equal shar
 | The same, if all stars had mixed completely through the cluster | 24 | 55 |
 
 A close encounter is a star passing within twice the size of the orbit, counted over 12 billion years.
+
+The safe pairs are 4.0 times too rare (95% interval 2.7 to 6.2), all other pairs 7.5 times. The difference has a chance of 1 percent, or 9 percent without M71, which holds 7 of the 24. With complete mixing it is 2.3 against 8.5. So the shortage does not need encounters today, but surroundings may still have made it stronger.
 
 ## Inferred
 
@@ -87,7 +89,7 @@ A close encounter is a star passing within twice the size of the orbit, counted 
 - The encounter numbers rest on today's cluster models. Clusters that lost most of their mass were denser once. That is the second picture above, not an error, but it cannot be excluded.
 - Periods below 146 days are undecided: no safe cluster orbit is found where 2.7 are expected. If tight pairs turned out to be normal, destruction would be favoured again.
 - The absolute rates depend on the assumed companion masses and orbit shapes (by 20% or more). The ratio does not, as long as both samples share them.
-- Clusters differ. M71 (NGC 6838) has 11 pairs where the average predicts 2 and is compatible with the field. It was born with the lowest mass of all of them. The node "Open clusters keep their star pairs, globular clusters lost them" follows this up.
+- Clusters differ. M71 (NGC 6838) has 11 pairs where the average predicts 2 and is compatible with the field. It was born with the lowest mass of all of them. [Another node](../open-clusters-keep-their-star-pairs/content.md) follows this up.
 
 ## Tried and not claimed
 

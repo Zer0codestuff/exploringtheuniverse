@@ -2,7 +2,8 @@
   "parent_ids": [
     "2a1283d1-0b15-488a-84bf-0670285be93c"
   ],
-  "title": "Asteroid positions of the ATLAS survey carry the unapplied motion of their reference stars",
+  "title": "Asteroid positions of the ATLAS survey look as if the motion of their reference stars was never applied",
   "summary": "Positions that ATLAS reports with the label Gaia DR2 behave as if the reference stars had never been moved from their 2015.5 places: about 95 percent (0.88 to 1.01) of the star motion is missing, while Catalina and Pan-STARRS show 0 to 0.1. The error is a smooth sky pattern that reaches about 0.1 arcsec by 2026 and grows every year. We infer the cause from the residuals; the survey has not confirmed it. The effect on published orbits is small: at realistic weights the predictions for risk-list objects and all but one of 209 close approaches, and all published A2 values we could test, move by less than one sigma. A correction table and code are included; they cut the scatter of ATLAS season means in right ascension from 74 to 42 mas in 2024 to 2026.",
-  "tag_ids": []
+  "tag_ids": [],
+  "flywheel_node_id": "d2386716-1f02-447c-80cd-5a218cc25f1e"
 }

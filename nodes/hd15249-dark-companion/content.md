@@ -1,7 +1,7 @@
 # HD 15249: an invisible companion at the mass limit of white dwarfs, 75 parsecs away
 
 HD 15249 (HIP 10978, Gaia DR4 4633684295458208128, G = 8.95, F8V) looks like an ordinary Sun-like star. Something unseen and heavier than the star itself is
-swinging it around a 41-year orbit.
+swinging it around a 40-year orbit.
 
 **Result.** The companion emits no light that Gaia can see and has **1.37 solar masses (95% interval 1.34 to 1.41)** if the star is as old as its fast motion through the Galaxy suggests,
 or 1.42 (1.36 to 1.49) if its colours and spectra alone set its mass. The heaviest stable white dwarf has 1.37 to 1.38 solar masses, so the companion is **a neutron star candidate, an ultramassive

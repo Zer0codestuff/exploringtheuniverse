@@ -1,4 +1,4 @@
-# 234 open star clusters show no central black holes: on average less than 2 percent of their mass is dark and central
+# 234 open star clusters show no central black holes: on average less than 4 percent of their mass is dark and central
 
 ![Speeds near the centre, and small clusters against artificial ones](figure1.png)
 
@@ -8,8 +8,8 @@ Do small star clusters keep the black holes that their most massive stars leave 
 
 One cluster has too few stars near its centre to tell. Here 234 clusters are stacked, each scaled to its own size and mass: 47,476 stars, 3,739 of them close to a centre.
 
-- **All clusters:** the average central dark mass is **below 2 percent**. Artificial clusters with 2 percent look different from the real ones in all 6 trials; those with none look the same.
-- **Worst case:** if all normal matter were spread like the star counts, with no heavier stars near the centre, the limit is 4 percent.
+- **All clusters:** the average central dark mass is **below 4 percent**, whatever the assumption about where the heavier stars sit.
+- **Expected case:** if the heavier visible stars sit closer to the centre, as they do in real clusters, the limit is 2 percent. Artificial clusters with 2 percent look different from the real ones in all 6 trials; those with none look the same.
 - **The 117 clusters with fewest stars** (typical mass 270 suns, like the Hyades): **10 percent, the share of two to three black holes, is excluded** (likelihood statistic 2 in the data, 18 to 27 in artificial clusters). One black hole each, 4 percent, is disfavoured: all 6 trials lie above the data, the nearest by 3.
 - **The centre is not empty of extra mass.** Stars there are faster than star counts alone would give. The heavier visible stars, which sit closer to the centre, and 5 percent of white dwarfs explain it.
 

@@ -1,4 +1,4 @@
-# Asteroid positions of the ATLAS survey carry the unapplied motion of their reference stars
+# Asteroid positions of the ATLAS survey look as if the motion of their reference stars was never applied
 
 An asteroid's position is measured against the stars in the same image. Stars move, so their catalogue places have to be carried forward to the night of the image. For the ATLAS survey, one of the main asteroid search
 programmes, the published positions behave as if this step were missing: as if every star still stood where Gaia saw it in mid 2015.

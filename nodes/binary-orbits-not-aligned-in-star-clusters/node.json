@@ -1,6 +1,11 @@
 {
-  "parent_ids": ["2a1283d1-0b15-488a-84bf-0670285be93c"],
+  "parent_ids": [
+    "2a1283d1-0b15-488a-84bf-0670285be93c"
+  ],
   "title": "Binary star orbits inside star clusters are not aligned: 11,389 Gaia DR4 orbits in 198 rich and 1,900 smaller clusters",
   "summary": "Do stars born in one cloud keep the spin of that cloud? Asteroseismology claimed that about 70 percent of the stars in two old clusters spin around one common axis, and a study of eclipsing binaries claimed the same kind of order for the orbits in NGC 2264. Gaia DR4 allows the first test with orbits in clusters all over the Milky Way. The planes of 11,389 binary orbits (46,849 pairs inside the same cluster) are as random as in fake clusters made of field stars. A common axis for 8 percent of the measured orbits in every cluster would have shown up. At most about 3 percent of the clusters can have 70 percent of their orbits aligned. In NGC 6819, one of the two clusters of the claim, none of 10 orbits lies near the claimed axis. Orbits are not spins: this does not disprove the spin claim by itself, but whatever aligned the spins did not align the orbits.",
-  "tag_ids": ["9ce0e8f0-3d9f-4676-ae9c-bf19519b7cdb"]
+  "tag_ids": [
+    "9ce0e8f0-3d9f-4676-ae9c-bf19519b7cdb"
+  ],
+  "flywheel_node_id": "6b9cd3ec-8bfb-4748-84b6-0ff3a6b851ff"
 }

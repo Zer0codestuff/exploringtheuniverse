@@ -16,8 +16,8 @@ A search for new astronomy in public survey archives, above all the raw epoch da
 | [A four-image gravitational lens hidden inside a single Gaia source: SDSS J1528+3637](nodes/gaia-dr4-hidden-quad-lens-j1528/content.md) ([Flywheel](https://flywheel.paradigma.inc/node/aa78fbfe-e011-4834-a7a8-fd7734b2906f)) | yes |
 | [A dark lens found blind from the motion of a background star](nodes/first-blind-astrometric-microlens/content.md) ([Flywheel](https://flywheel.paradigma.inc/node/bd0117ce-c7c5-4df0-8678-572e19394bf8)) | yes |
 | [Seven microlensing events and one candidate missing from the Gaia DR4 event list](nodes/position-led-microlensing-dr4/content.md) ([Flywheel](https://flywheel.paradigma.inc/node/6990a7bf-2053-49bc-8c4b-9f1453b618bc)) | yes |
-| [Five more missing microlensing events, three of them filed as young stars](nodes/second-pass-microlensing-dr4/content.md) | yes |
-| [Which Gaia DR4 black hole lens candidates survive light from an unseen companion](nodes/dr4-black-hole-candidates-blend-test/content.md) | yes |
+| [Five more missing microlensing events, three of them filed as young stars](nodes/second-pass-microlensing-dr4/content.md) ([Flywheel](https://flywheel.paradigma.inc/node/c161087b-03f8-4ad1-b326-5eeada52a609)) | yes |
+| [Which Gaia DR4 black hole lens candidates survive light from an unseen companion](nodes/dr4-black-hole-candidates-blend-test/content.md) ([Flywheel](https://flywheel.paradigma.inc/node/4ea90085-2db0-4cce-8e5c-e65e623d6563)) | yes |
 | [Four dark companions near the neutron star limit within 200 pc, and no hidden population of wide black holes](nodes/dark-companions-100pc/content.md) | yes |
 | [Infrared light and velocities confirm most hidden neutron star candidates of Gaia DR4](nodes/light-test-dark-companions-dr4/content.md) | yes |
 | [HD 15249: an invisible companion at the mass limit of white dwarfs](nodes/hd15249-dark-companion/content.md) | yes |
@@ -28,13 +28,13 @@ A search for new astronomy in public survey archives, above all the raw epoch da
 |---|---|
 | [An unknown near-Earth asteroid of about 100 m passed at 9 lunar distances in 2019, found in Gaia and confirmed in TESS, SkyMapper and ZTF](nodes/unknown-near-earth-asteroid-2019/content.md) ([Flywheel](https://flywheel.paradigma.inc/node/0af0e941-1c90-49b9-aae5-2ccd3f6ba853)) | yes |
 | [HD 7977 did not graze the Solar System](nodes/hd7977-no-close-flyby/content.md) | yes |
-| [Gliese 710's future flyby holds even with an unseen companion](nodes/gl710-flyby-survives-companions/content.md) | yes |
-| [More than half of the known stellar passes within a parsec disappear](nodes/dr4-stellar-flybys/content.md) | yes |
+| [Gliese 710's future flyby holds even with an unseen companion](nodes/gl710-flyby-survives-companions/content.md) ([Flywheel](https://flywheel.paradigma.inc/node/2cadfb2a-721e-46d4-81d1-daabede42058)) | yes |
+| [Only 25 of the 61 known stellar passes within a parsec of the Sun survive](nodes/dr4-stellar-flybys/content.md) | yes |
 | [No home star for the interstellar objects 1I, 2I and 3I](nodes/interstellar-objects-no-home-star/content.md) | yes |
-| [Asteroid positions of the ATLAS survey carry the unapplied motion of their reference stars](nodes/asteroid-positions-miss-star-motions/content.md) | yes |
-| [Asteroid Polyhymnia is ordinary rock, not superheavy matter](nodes/ultradense-asteroids-are-rock/content.md) | yes |
-| [Hidden comets are rare in the asteroid belt](nodes/no-hidden-comets-in-main-belt/content.md) | yes |
-| [381 asteroid names in Gaia DR4 belong to other bodies, 56 of them moons of planets](nodes/gaia-dr4-wrong-asteroid-names/content.md) | yes |
+| [Asteroid positions of the ATLAS survey look as if the motion of their reference stars was never applied](nodes/asteroid-positions-miss-star-motions/content.md) ([Flywheel](https://flywheel.paradigma.inc/node/d2386716-1f02-447c-80cd-5a218cc25f1e)) | yes |
+| [Asteroid Polyhymnia is ordinary rock, not superheavy matter](nodes/ultradense-asteroids-are-rock/content.md) ([Flywheel](https://flywheel.paradigma.inc/node/d134b6bc-f35f-42be-8b1c-6010da8fccec)) | yes |
+| [Hidden comets are rare in the asteroid belt](nodes/no-hidden-comets-in-main-belt/content.md) ([Flywheel](https://flywheel.paradigma.inc/node/e28d3999-659e-48e2-be9d-0ab7f0920505)) | yes |
+| [381 asteroid names in Gaia DR4 belong to other bodies, 56 of them moons of planets](nodes/gaia-dr4-wrong-asteroid-names/content.md) ([Flywheel](https://flywheel.paradigma.inc/node/c3c7859f-3c38-4285-be06-e532c5dc5469)) | yes |
 
 ### Planets
 | Result | Checked |
@@ -46,26 +46,26 @@ A search for new astronomy in public survey archives, above all the raw epoch da
 | [Gaia's planet hosts among brown dwarfs are mostly too bright to be single](nodes/gaia-brown-dwarf-planets-are-twins/content.md) | yes |
 | [Halo stars have about as many brown dwarf companions as disc stars, despite a sixth of the metals](nodes/halo-stars-substellar-companions/content.md) | yes |
 | [Gaia's leading white dwarf planet candidates are not planets](nodes/no-planets-around-white-dwarfs/content.md) | yes |
-| [Cold planets around the red dwarfs GJ 10840 and GJ 362](nodes/two-planets-nearby-m-dwarfs/content.md) | yes |
-| [HD 85488 b: the true mass](nodes/hd85488-b-true-mass/content.md) | yes |
-| [HD 9986: a Jupiter once rejected as stellar activity](nodes/hd9986-jupiter-not-activity/content.md) | yes |
+| [Cold planets around the red dwarfs GJ 10840 and GJ 362](nodes/two-planets-nearby-m-dwarfs/content.md) ([Flywheel](https://flywheel.paradigma.inc/node/22a6745a-dcb6-473b-993c-a493a9414499)) | yes |
+| [HD 85488 b: the true mass](nodes/hd85488-b-true-mass/content.md) ([Flywheel](https://flywheel.paradigma.inc/node/36ba1db6-494a-433e-bed3-9084ea8cbe6f)) | yes |
+| [HD 9986: a Jupiter once rejected as stellar activity](nodes/hd9986-jupiter-not-activity/content.md) ([Flywheel](https://flywheel.paradigma.inc/node/d740eedf-d846-489a-ae8c-fbdf8de00dcc)) | yes |
 
 ### Stars, clusters and gravity
 | Result | Checked |
 |---|---|
-| [Binary orbits inside star clusters point in random directions](nodes/binary-orbits-not-aligned-in-star-clusters/content.md) | yes |
+| [Binary orbits inside star clusters point in random directions](nodes/binary-orbits-not-aligned-in-star-clusters/content.md) ([Flywheel](https://flywheel.paradigma.inc/node/6b9cd3ec-8bfb-4748-84b6-0ff3a6b851ff)) | yes |
 | [Pairs of white dwarfs are three times rarer at 1 to 3 AU than closer in, but the valley is not where models put it](nodes/white-dwarf-pairs-valley-at-1-au/content.md) ([Flywheel](https://flywheel.paradigma.inc/node/39dc6f6c-e2df-463b-9bb7-78f119fcfb83)) | yes |
-| [Star pairs are missing from globular clusters at every period](nodes/globular-clusters-lack-wide-binaries/content.md) | yes |
-| [Triple stars are aligned when compact](nodes/triple-star-alignment/content.md) | yes |
-| [A companion of about 15 Jupiter masses around both stars of an eclipsing binary](nodes/circumbinary-companion-tic-140659978/content.md) | yes |
+| [Star pairs are missing from globular clusters, also those that nothing disturbs](nodes/globular-clusters-lack-wide-binaries/content.md) ([Flywheel](https://flywheel.paradigma.inc/node/ff20cc9e-301d-4951-ad30-7dadf7b75295)) | yes |
+| [Triple stars are aligned when compact](nodes/triple-star-alignment/content.md) ([Flywheel](https://flywheel.paradigma.inc/node/edf492d1-f07c-42ad-942d-fb53648177b1)) | yes |
+| [A companion of about 15 Jupiter masses around both stars of an eclipsing binary](nodes/circumbinary-companion-tic-140659978/content.md) ([Flywheel](https://flywheel.paradigma.inc/node/cd2de53d-8c6d-4067-b4de-7a7d1cf8795b)) | yes |
 | [Wide binaries show no MOND-like boost of gravity](nodes/wide-binaries-epoch-vetoed/content.md) | yes |
-| [Open clusters keep their star pairs, globular clusters lost them](nodes/open-clusters-keep-their-star-pairs/content.md) | yes |
-| [234 open star clusters show no central black holes](nodes/open-clusters-central-black-holes/content.md) | yes |
-| [Runaway stars do not show black holes in the globular clusters M2 and M15](nodes/runaway-stars-no-black-holes-m2-m15/content.md) | yes |
-| [Nitrogen-rich giants: those with cerium were fed by a companion that died](nodes/nitrogen-rich-giants-two-origins/content.md) | yes |
-| [The dark halo suspected around the globular cluster NGC 3201 is not seen](nodes/ngc-3201-has-no-dark-halo/content.md) | yes |
-| [Orbits of 36,600 giant stars confirm the Gaia DR4 distance correction to 4 microarcseconds](nodes/gaia-dr4-parallaxes-checked-with-orbits/content.md) | yes |
-| [The fast stars of the Large Magellanic Cloud come from its disc, no central black hole is needed for most](nodes/lmc-hypervelocity-stars-from-disc/content.md) | yes |
+| [Open clusters keep their star pairs, globular clusters lost them](nodes/open-clusters-keep-their-star-pairs/content.md) ([Flywheel](https://flywheel.paradigma.inc/node/a0d856f6-a494-4767-9b8c-053fbb29b794)) | yes |
+| [234 open star clusters show no central black holes](nodes/open-clusters-central-black-holes/content.md) ([Flywheel](https://flywheel.paradigma.inc/node/0794d126-3310-4a57-99a3-49515bd436ec)) | yes |
+| [Runaway stars do not show black holes in the globular clusters M2 and M15](nodes/runaway-stars-no-black-holes-m2-m15/content.md) ([Flywheel](https://flywheel.paradigma.inc/node/7f9e3005-a2e9-4aaa-a753-bf4ddecf3fae)) | yes |
+| [Nitrogen-rich giants that are also rich in cerium were fed by a companion that died](nodes/nitrogen-rich-giants-two-origins/content.md) ([Flywheel](https://flywheel.paradigma.inc/node/5206d2b6-86d8-4c24-8374-00a85f8e4f9f)) | yes |
+| [The dark halo suspected around the globular cluster NGC 3201 is not seen](nodes/ngc-3201-has-no-dark-halo/content.md) ([Flywheel](https://flywheel.paradigma.inc/node/e3f6ce60-664b-407a-aaa7-3c69bb76ab3a)) | yes |
+| [Orbits of 36,600 giant stars confirm the Gaia DR4 distance correction to 4 microarcseconds](nodes/gaia-dr4-parallaxes-checked-with-orbits/content.md) ([Flywheel](https://flywheel.paradigma.inc/node/15f4122d-41ad-4795-a5f4-80df8127e134)) | yes |
+| [Most fast stars of the Large Magellanic Cloud come from its disc, no central black hole is needed for them](nodes/lmc-hypervelocity-stars-from-disc/content.md) ([Flywheel](https://flywheel.paradigma.inc/node/e5053e68-3ae2-4f90-8e89-92c8f170917c)) | yes |
 
 ## Layout
 

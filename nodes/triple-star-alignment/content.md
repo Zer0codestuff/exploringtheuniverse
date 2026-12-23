@@ -1,4 +1,4 @@
-# Triple stars are aligned when compact, and the alignment fades with the ratio of their periods
+# Triple stars are aligned when compact, and the alignment fades as the ratio of their periods grows
 
 In a triple star, a close pair orbits a third star. Whether the two orbits lie in the same plane records how the system formed. Gaia DR4 now gives the outer orbit of thousands of pairs that also eclipse. Eclipses mean that we see the inner orbit nearly edge-on, so if the planes are aligned, the outer orbit should look edge-on too.
 
@@ -20,7 +20,7 @@ An excess of edge-on outer orbits in Gaia DR4 is already published [1, 2]. Here 
 | 1600 to 3200 | 1548 | 27 +- 3% | 3% | 56 +- 4% |
 | 3200 to 10,000 | 1085 | 13 +- 3% | 4% | 40 +- 5% |
 
-- **Compact triples are flat.** Below a period ratio of 100, most systems are aligned within 20 degrees, and we find no sign of tilts above 60 degrees.
+- **Compact triples are flat.** Below a period ratio of 100, most systems are aligned within 20 degrees, and we find no sign of tilts between 60 and 120 degrees. Opposite directions of rotation cannot be told apart here.
 - **Some alignment survives far out.** About a quarter of triples are still aligned beyond chance when the outer period is 2000 times the inner one. Beyond 3200 the signal is weak.
 - **The ratio is not the whole story.** Alignment falls with outer period and with the mass of the inner pair, and rises with inner period. Fitting these three separately improves the log likelihood by 51 over the ratio alone. Per factor of ten, the logit of the aligned share changes by -2.7 +- 0.2, -3.5 +- 0.4 and +1.5 +- 0.2.
 - **The third star's mass hardly matters.** The share is about the same for dark-equivalent masses from below 0.3 to above 1 solar mass. These masses assume a dark companion, so they are lower limits for most systems.
@@ -50,7 +50,7 @@ This also offers an explanation for an earlier puzzle. One study found that the 
 
 ## Relation to earlier work
 
-The direction of the trend was known. Tokovinin (2026) found more alignment in compact triples and around less massive stars, from 278 resolved triples and 371 with eclipsing pairs [3]. Borkovits and co-workers found a second group near 40 degrees among 62 Kepler triples [4]. A Zenodo record finds an edge-on share within 5.7 degrees of 32% for ratios below 300, against 9% in controls [1]. Another measures full three-dimensional tilts for 433 compact triples and finds most of them aligned [5].
+The direction of the trend was known. Tokovinin (2026) found more alignment in compact triples and around less massive stars, from 278 resolved triples and 371 with eclipsing pairs [3]. Borkovits and co-workers found a second group near 40 degrees among 62 Kepler triples [4]. A Zenodo record finds an edge-on share within 5.7 degrees of 32% for ratios below 300, against 9% in controls [1]. Another measures full three-dimensional tilts for several hundred compact triples (492 systems in the version of 21 December 2026), finds most of them aligned, and lists eleven retrograde candidates [5].
 
 New here are the tilt distribution by period ratio up to 10,000 with controls fitted by the same code, the eclipse-depth test, and the separate effects of the two periods and the mass.
 

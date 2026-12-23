@@ -1,7 +1,7 @@
-# Stars that pass within a parsec of the Sun: Gaia DR4 removes more than half of the known list
+# Stars that pass within a parsec of the Sun: 25 of the 61 known ones survive a check with Gaia DR4
 
 Stars that come close to the Sun can shake comets loose from the Oort cloud. The standard list is [Bailer-Jones (2022)](https://arxiv.org/abs/2207.06258), built from Gaia DR3: 61 stars that formally pass
-inside 1 parsec, of which the paper itself doubted 20. I redid it with Gaia DR4 (released 2026-12-02), and allowed every star to have an unseen companion that falsifies its motion.
+inside 1 parsec, of which the paper flags 20 as dubious or as wide binaries (its abstract counts 42 reliable stars, the flags in its table leave 41). I redid it with Gaia DR4 (released 2026-12-02), and allowed every star to have an unseen companion that falsifies its motion.
 
 **Result 1. Only 25 of the 61 passes are still inside 1 pc**, and 22 of the 41 that the DR3 paper did not flag. Seven of its twelve closest passes are gone, including number two, HD 7977.
 
@@ -38,7 +38,7 @@ inside 1 parsec, of which the paper itself doubted 20. I redid it with Gaia DR4 
 
 The upper ends are wide because a companion cannot be excluded for most stars. For Gl 710 a [dedicated analysis with Hipparcos data](../gl710-flyby-survives-companions/content.md) rules out most companions and gives 98%.
 
-**44 stars now have a better than even chance of a pass inside 1 pc.** 24 are from the DR3 list. 6 were found independently in a public DR4 search (linked at the end). The other **14 are in no list I know of, and all 14 have velocities
+**44 stars now have a better than even chance of a pass inside 1 pc.** 24 are from the DR3 list. 6 were found independently in a public DR4 search (linked at the end). The other **14 are in neither the DR3 list nor that search, and all 14 have velocities
 from spectra with signal-to-noise below 8**, the same kind of measurement that failed most often in DR3. They are candidates until a telescope measures their velocity.
 
 **HD 32816, a possible replacement for HD 7977.** This bright star (G 8.2, 249 pc) would have passed at 0.38 pc (0.21 to 0.61) 5.1 million years ago if it is single, with a stronger pull on the comets than any other known past star. But DR4 shows
@@ -73,6 +73,6 @@ would most likely be a faint red dwarf without a Gaia velocity.
 ## Earlier work
 
 [Bailer-Jones 2018](https://arxiv.org/abs/1805.07581) and [2022](https://arxiv.org/abs/2207.06258) made the DR2 and DR3 lists. A [public DR4 search](https://github.com/guillochon/gaia-dr4-ideas/tree/main/close-encounters) (2026, single-star motion plus literature velocities) lists 25 of the 44 passes found here.
-[Fernandez-Puig et al. 2026](https://arxiv.org/abs/2605.16496) treated nearby stars with DR3. New here: the fate of all 61 published passes, the treatment of unseen companions, the 14 weak-velocity candidates, the 0.1 pc probability, and the DR4 rate.
+[Fernandez-Puig et al. 2026](https://arxiv.org/abs/2605.16496) treated nearby stars with DR3. [Taylor 2026](https://doi.org/10.3847/2515-5172/aeccdb) checked 48 reliable DR3 passes with DR4: 28 stay inside 1 pc and 18 move outside. New here: the reason for each of the 61, the treatment of unseen companions, the 14 weak-velocity candidates, the 0.1 pc probability, and the DR4 rate.
 
 `verify.py` rebuilds the list, the fates, the probabilities and the rate from public data in about a minute.

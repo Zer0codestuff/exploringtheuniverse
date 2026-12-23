@@ -10,7 +10,7 @@ When a star circles an unseen companion, Gaia sees the size of its orbit as an a
 
 - **Gaia DR4 parallaxes as listed are too small by 54.2 microarcseconds**: +/- 0.4 from the statistics, +/- 3 from the spread between subsamples. The sample has 36,600 giants at G 5 to 14 and parallaxes of 0.3 mas and more.
 - **After the correction that comes with DR4, 4.2 +/- 0.4 (+/- 3) are left over.** The correction is right to 7 percent for these stars, but slightly too strong.
-- **The two orbit sizes agree in scale to 0.05 percent.** This scale was left free in the fit, and it came out as 0.9999 +/- 0.0004.
+- **The two orbit sizes agree in scale to about 0.1 percent.** This scale was left free in the fit. It came out as 0.9999 +/- 0.0004 with the listed parallaxes and 1.0008 +/- 0.0004 with the corrected ones; other choices of clipping and weights move it by up to 0.001.
 - **The leftover grows with colour**, from 1.2 +/- 0.5 for the reddest giants to 6.3 +/- 0.8 for the bluest (right panel). About a quarter of this trend comes from the method; without that part it runs from 1.9 to 5.8.
 - **It does not depend on the orbital period.** An apparent difference for short orbits is an artefact of the method (see below).
 
@@ -42,8 +42,9 @@ An error of 4 microarcseconds changes the constant by 0.8 percent if these Cephe
 
 ## What was known
 
-- El-Badry et al. 2026 (arXiv:2608.06453) invented this test for Gaia orbits. With 40 dark companions and their own velocities they found -36.2 +/- 5.3 microarcseconds for DR3. This node applies the idea to DR4, with giants in place of dark companions and about 900 times more systems.
+- Orbital parallaxes from other instruments were compared with DR3 by Groenewegen (2023, arXiv:2210.14734) and Ding et al. (2025, arXiv:2502.08068). El-Badry et al. 2026 (arXiv:2608.06453) first used Gaia's own orbits. With 40 dark companions and their own velocities they found -36.2 +/- 5.3 microarcseconds for DR3. This node applies the idea to DR4, with giants in place of dark companions and about 900 times more systems.
 - The DR4 correction comes from quasars and double stars (Lindegren et al. 2026). The DR4 binary paper (arXiv:2612.04623) compares parallaxes from orbit fits and from single-star fits of the same data, which cannot show a common error.
+- A Flywheel node of 15 December 2026 ([95d83c0d](https://flywheel.paradigma.inc/node/95d83c0d-8cd4-4d5d-9200-6ea70648aa59)) finds with open clusters that the correction leaves about 6 microarcseconds for bright blue stars, and a Hubble constant 0.8 percent lower without that leftover (72.63 against 73.25). The direction is the same as here.
 - Standard candles (arXiv:2612.30241) leave +3.9 for red clump stars, +1.8 for RR Lyrae and +2.2 for Cepheids after the correction. That is the same answer from brightness instead of geometry. They also see an offset at the red end of 13 to 14 microarcseconds and suspect dust; orbits do not depend on dust, and show 3 to 5 between the reddest and the bluest giants used here.
 
 ## Files

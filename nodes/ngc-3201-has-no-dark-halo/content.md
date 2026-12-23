@@ -74,10 +74,11 @@ Dark mass inside 50 parsecs for undamaged halos of the standard (NFW) shape with
 - NGC 3201 cannot now sit in an undamaged halo of 100 million solar masses, nor in one of 10 million formed at redshift 6 or earlier. NGC 6752 and M5 say the same with less margin.
 - Small halos, about 1 million solar masses, remain possible.
 - **The inner part of the halo must have survived.** At its closest point to the Galactic centre NGC 3201 still holds stars out to 82 parsecs, so the inner 50 are protected today. For NGC 6752 and M5 this boundary is at 45 to 47 parsecs. A cluster that once had a tighter orbit, or that lost its halo inside a parent galaxy, would escape this test.
-- The result does not show that clusters were born without halos. It removes one of the best claimed hints of one.
+- The result does not show that clusters were born without halos. It weakens one hint of a halo further, after the work of Wan et al. (2021).
 
 ## Limits
 
+- The five blind simulations with a hidden 200,000 solar masses came back with 163,000 on average, about 20 percent too low.
 - The fit assumes a round cluster in balance and dark mass that grows with the square of the distance.
 - Other choices for NGC 3201 (error factors 1.0 to 1.3, G limits of 17.5 and 18.5, no quality cuts) give limits of 33,000 to 66,000 before the errors are enlarged. With G < 17 half of the stars are lost and the limit is 151,000.
 - The same correction, complete star counts, was tried afterwards on the other clusters. NGC 3201 gives 9 +/- 24 instead of 31 +/- 29, so the limit gets stronger. M5 gives -79 +/- 73, NGC 6752 11 +/- 76, M3 82 +/- 128. The fit of 47 Tuc gets worse. The table keeps the values of the method that was tested with blind simulations.
@@ -85,7 +86,7 @@ Dark mass inside 50 parsecs for undamaged halos of the standard (NFW) shape with
 
 ## Already known
 
-Upper limits on dark matter in nine nearby clusters exist from older data ([Reynoso-Cordova et al. 2022](https://arxiv.org/abs/2203.13735)), and NGC 6397 was studied with a more complete treatment of depth (Yasin et al. 2026). New here: the DR4 profile of NGC 3201, the cluster with the suspected halo, limits calibrated with blind simulations, and one method for 16 clusters.
+Upper limits on dark matter in nine nearby clusters exist from older data ([Reynoso-Cordova et al. 2022](https://arxiv.org/abs/2203.13735)), and NGC 6397 was studied with a more complete treatment of depth (Yasin et al. 2026). For NGC 3201, [Wan et al. (2021)](https://arxiv.org/abs/2102.01472) found a lower spread of line-of-sight velocities near the edge, still above their model of the cluster, and called a dark halo unlikely because of the cluster's long tidal tails. New here: the DR4 profile of its motions across the sky, a limit in solar masses calibrated with blind simulations, and one method for 16 clusters.
 
 ## Check it
 

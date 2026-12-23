@@ -7,7 +7,7 @@ Physicists took the number at face value: it was offered as evidence for stable 
 
 **We weighed it with the asteroids it passed. Its mass is (0.27 +/- 0.20) x 10^18 kg, about 20 times less than the published 6.2 x 10^18 kg. The density is 3.3 +/- 2.5 g/cm3, below 9 at
 2 sigma: normal for a stony asteroid.** The same measurement covers 66 asteroids with a published density above 8 g/cm3. None of them needs exotic matter:
-all 66 agree with less than 4 g/cm3 within 2 sigma, although 14 are poorly measured.
+all 66 agree with less than 4 g/cm3 within 2 sigma, although 15 are poorly measured. For three of the 66, (481), (491) and (665), the diameter has no published error and only the error of the mass is counted.
 
 ![Left: published and measured density of the 49 asteroids measured to better than 4 g/cm3. Right: mass of Polyhymnia from single test asteroids.](figure1.png)
 
@@ -66,7 +66,7 @@ shows the drift. One solution of about 194,000 asteroids gives the masses of abo
 ## Limits
 
 - Polyhymnia is excluded from being ultradense, but its mass itself is only a 1.4 sigma measurement. The density uses a diameter of 53.7 km from infrared data; an occultation suggests 64 km, which would lower the density.
-- 14 small bodies, for example (3176), (1337) and (642), remain poorly constrained, with errors of 4 to 21 g/cm3. Of the 21 bodies that SiMDA still lists above 8 g/cm3, the published mass is above our
+- 15 small bodies, for example (3176), (1337) and (642), remain poorly constrained, with errors of 4 to 21 g/cm3. Of the 21 bodies that SiMDA still lists above 8 g/cm3, the published mass is above our
   2 sigma limit for 10. The other 11 have large published errors and agree both with their entry and with ordinary rock.
 - The weakest control is (21) Lutetia in the raw-data check: 1.42 +/- 0.10 against 1.70 from Rosetta. An error of this kind (0.3 x 10^18 kg) is 20 times too small to rescue the published Polyhymnia mass.
 - Test asteroids with flybys closer than the integrator resolves (about 0.5 percent) are removed by a rule that uses only geometry.

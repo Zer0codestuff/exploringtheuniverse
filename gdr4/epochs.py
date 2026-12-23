@@ -40,18 +40,21 @@ def fetch(ids, product="EPOCH_ASTROMETRY", chunk=50, retries=5, verbose=False):
     todo = [i for i in ids if not os.path.exists(f"{d}/{i}.parquet")]
     for k in range(0, len(todo), chunk):
         part = todo[k:k + chunk]
-        r = None
+        r = err = None
         for a in range(retries):
             try:
+                r = None
                 r = requests.post(URL, data=dict(ID=",".join(map(str, part)), RETRIEVAL_TYPE=product,
                                                  DATA_STRUCTURE="DATAMODEL_GAIA", FORMAT="csv",
                                                  RELEASE="Gaia DR4", USE_ZIP_ALWAYS="true"), timeout=600)
                 z = zipfile.ZipFile(io.BytesIO(r.content))
                 break
-            except (requests.RequestException, zipfile.BadZipFile):
+            except (requests.RequestException, zipfile.BadZipFile) as e:
+                err = e
                 time.sleep(4 * 2 ** a)
         else:
-            raise RuntimeError(f"DataLink failed for {part[:3]}...: " + (f"{r.status_code} {r.content[-400:]}" if r is not None else "no answer"))
+            raise RuntimeError(f"DataLink failed {retries} times for {part[:3]}..., last error {type(err).__name__}: "
+                               + (f"HTTP {r.status_code} {r.content[-400:]}" if r is not None else str(err)[:400])) from err
         got = set()
         for n in z.namelist():
             if not n.endswith(".csv"):

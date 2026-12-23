@@ -4,5 +4,6 @@
   ],
   "title": "Asteroid Polyhymnia is ordinary rock: Gaia DR4 rules out its 75 g/cm3, the case for superheavy elements in asteroids",
   "summary": "Asteroid (33) Polyhymnia has a published density of 75 g/cm3, which was used as evidence for stable superheavy elements (LaForge et al. 2023) and for degenerate dark matter (2024). Specialists doubted the number, but it is still the only value in the SiMDA catalogue. We weighed it directly from the deflection of 1,469 asteroids it passed, using Gaia DR4 and ground astrometry from 1995 to 2026: (0.27 +/- 0.20) x 10^18 kg instead of 6.2 x 10^18 kg, a density of 3.3 +/- 2.5 g/cm3, normal for rock. The same solution covers 66 asteroids with published densities above 8 g/cm3; none needs exotic matter. Bodies of known mass (Ceres, Vesta, Psyche and others) come out right, an independent code gives 0.05 +/- 0.36 for Polyhymnia, and a mass of the published size added to the raw data is recovered at 98 percent.",
-  "tag_ids": []
+  "tag_ids": [],
+  "flywheel_node_id": "d134b6bc-f35f-42be-8b1c-6010da8fccec"
 }
