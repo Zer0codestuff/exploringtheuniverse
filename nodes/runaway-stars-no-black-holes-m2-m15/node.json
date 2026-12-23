@@ -1,0 +1,6 @@
+{
+  "parent_ids": ["2a1283d1-0b15-488a-84bf-0670285be93c"],
+  "title": "Runaway stars do not show black holes in the globular clusters M2 and M15: chance gives the same matches",
+  "summary": "Two published claims say that a middle-sized black hole threw stars out of a globular cluster: one star from M15 (Huang et al. 2025, chance of coincidence given as 6 in 100 million) and three from M2 (Zhang et al. 2026). Gaia DR4 and a fair count of coincidences remove both arguments. In M2, one of the three stars is at 7.4 kpc instead of the needed 11.5 (4 sigma), and 66 stars in the field seem to come from M2, while 56 fake clusters in the same field give 68 on average. For M15, a search of 943 fast stars against all clusters, as it was done, finds about one star with the right metallicity by chance (0.8 to 1.6; 0.2 in an extreme case). It found one. The star can still come from M15, but the match is no evidence for it or for a black hole.",
+  "tag_ids": ["9ce0e8f0-3d9f-4676-ae9c-bf19519b7cdb"]
+}

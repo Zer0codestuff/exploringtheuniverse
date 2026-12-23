@@ -13,6 +13,7 @@ A search for new astronomy in public survey archives, above all the raw epoch da
 ### Dark objects and lensing
 | Result | Checked |
 |---|---|
+| [A four-image gravitational lens hidden inside a single Gaia source: SDSS J1528+3637](nodes/gaia-dr4-hidden-quad-lens-j1528/content.md) | yes |
 | [A dark lens found blind from the motion of a background star](nodes/first-blind-astrometric-microlens/content.md) | yes |
 | [Seven microlensing events and one candidate missing from the Gaia DR4 event list](nodes/position-led-microlensing-dr4/content.md) | yes |
 | [Five more missing microlensing events, three of them filed as young stars](nodes/second-pass-microlensing-dr4/content.md) | yes |
@@ -55,6 +56,7 @@ A search for new astronomy in public survey archives, above all the raw epoch da
 | [Wide binaries show no MOND-like boost of gravity](nodes/wide-binaries-epoch-vetoed/content.md) | yes |
 | [Open clusters keep their star pairs, globular clusters lost them](nodes/open-clusters-keep-their-star-pairs/content.md) | yes |
 | [234 open star clusters show no central black holes](nodes/open-clusters-central-black-holes/content.md) | yes |
+| [Runaway stars do not show black holes in the globular clusters M2 and M15](nodes/runaway-stars-no-black-holes-m2-m15/content.md) | yes |
 | [Nitrogen-rich giants: those with cerium were fed by a companion that died](nodes/nitrogen-rich-giants-two-origins/content.md) | yes |
 | [The dark halo suspected around the globular cluster NGC 3201 is not seen](nodes/ngc-3201-has-no-dark-halo/content.md) | yes |
 | [Orbits of 36,600 giant stars confirm the Gaia DR4 distance correction to 4 microarcseconds](nodes/gaia-dr4-parallaxes-checked-with-orbits/content.md) | yes |

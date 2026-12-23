@@ -17,7 +17,8 @@ def read(s):
             y = q[o[k - 1]:o[k]]
             if np.isfinite(y).all() and y.min() > 0 and 2 <= y.argmax() <= 9: Y.append(y); X.append(xa[k] + sa[k] * np.arange(12)); M.append([j, (int(r.transit_id) >> 15) & 1, k, np.radians(ha[k]), ty])
     if len(Y) < 60: return None
-    Y, X, M = np.array(Y), np.array(X), np.array(M); u, M[:, 0] = np.unique(M[:, 0], return_inverse=True); n = np.bincount(M[:, 0].astype(int)); k = n[M[:, 0].astype(int)] >= 4; Y, X, M = Y[k], X[k], M[k]; _, M[:, 0] = np.unique(M[:, 0], return_inverse=True); return Y, X, M
+    Y, X, M = np.array(Y), np.array(X), np.array(M); u, M[:, 0] = np.unique(M[:, 0], return_inverse=True); v = M[:, 0].astype(int); n = np.bincount(v); q = pd.Series(X[np.arange(len(Y)), Y.argmax(1)]).groupby(v).agg(np.ptp).values; k = (n[v] >= 4) & (q[v] < 600);   # about 1.5% of the transits have windows with positions wrong by 1.7 arcsec
+    Y, X, M = Y[k], X[k], M[k]; _, M[:, 0] = np.unique(M[:, 0], return_inverse=True); return Y, X, M
 class Src:
     def __init__(s, dat, T):
         s.Y, s.X, M = dat; s.tr = M[:, 0].astype(int); s.nt = s.tr.max() + 1; s.th = np.array([M[s.tr == i, 3].mean() for i in range(s.nt)]); s.c = (M[:, 1] * 8 + M[:, 2] - 2).astype(int) + 16 * np.digitize(M[:, 4], TB); s.T = T; s.G = np.gradient(T, H, axis=1)
@@ -70,4 +71,4 @@ if __name__ == "__main__":
     else:
         import multiprocessing as mp; L = pd.read_csv(sys.argv[2]); O = pd.read_csv(sys.argv[3]) if os.path.exists(sys.argv[3]) else pd.DataFrame(dict(source_id=[])); J = [(int(s), k) for s, k in zip(L.source_id, L.kind) if ex(s) and s not in set(O.source_id)]
         with mp.Pool(int(os.environ.get("NP", 1))) as p: R = [r for r in p.imap(job, J) if r]
-        pd.concat([O, pd.DataFrame(R)]).to_csv(sys.argv[3], index=False); print(len(O) + len(R))
+        pd.concat([x for x in (O, pd.DataFrame(R)) if len(x)]).astype({"source_id": "int64"}).to_csv(sys.argv[3], index=False); print(len(O) + len(R))

@@ -1,0 +1,7 @@
+galaxy,stars,pairs,matched,error
+standard,"all, 0 to 5 kpc",8.379,1.266,0.075
+standard,nearer than 2 kpc,4.949,0.783,0.134
+standard,"nearer than 2 kpc, all as poor in metals as M15 ([M/H] < -2)",4.949,0.165,0.072
+heavy,"all, 0 to 5 kpc",10.642,1.583,0.083
+heavy,nearer than 2 kpc,4.949,0.764,0.133
+heavy,"nearer than 2 kpc, all as poor in metals as M15 ([M/H] < -2)",4.949,0.165,0.072

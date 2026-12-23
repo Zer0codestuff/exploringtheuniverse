@@ -1,9 +1,11 @@
-"""How complete is the DR4 search for unmatched objects? Objects that got their designation after January 2025 (not in the catalogue DPAC used) and have orbits over several oppositions: predicted Gaia transits (scanning law) against the type 5 sources. Numbered asteroids give the detection rate per transit. unk_eff.py new|cal"""
+"""How complete is the DR4 search for unmatched objects? Objects that got their designation after January 2025 (not in the catalogue DPAC used) and have orbits over several oppositions: predicted Gaia transits (scanning law) against the type 5 sources. Numbered asteroids give the detection rate per transit. unk_eff.py new|miss|cal"""
 import sys; sys.path[:0]=['programs/solarsystem/src','.']
 import re,numpy as np,pandas as pd,numba as nb,response as Q,ephem as E,time; D='data/solarsystem/unk/'; mode=sys.argv[1]; K=lambda x:re.sub(' ','',str(x)).upper(); JD=2455197.5; GM=2.9591220828411956e-4
 m=pd.read_parquet(D+'mpcorb.parquet'); q=pd.read_parquet(D+'src.parquet').drop_duplicates('source_id')
 if mode=='new':
     h=m.name.str.extract(r'(\d{4}) ([A-Z])'); new=(h[0].astype(float)>=2025)&~((h[0]=='2025')&(h[1]=='A')); m=m[new&~m.name.map(lambda x:K(re.sub(r'^\(\d+\)','',x))).isin(set(q.denomination.map(K)))&~m.arc.astype(str).str.contains('day')&(m.H<21)].copy()
+elif mode=='miss':
+    n=pd.to_numeric(m.name.str.extract(r'^\((\d+)\)')[0]); m['num']=n.fillna(0).astype(int); m=m[~m.num.isin(set(q.number_mp)-{0,-1})&~m.name.map(lambda x:K(re.sub(r'^\(\d+\)','',x))).isin(set(q.denomination.map(K)))&~m.arc.astype(str).str.contains('day')&(m.H<21.5)].copy()
 else:
     n=pd.to_numeric(m.name.str.extract(r'^\((\d+)\)')[0]); m=m[n.notna()&(n%60==7)&(n<800000)].copy(); m['num']=n[m.index].astype(int)
 m=m[m.a.between(.7,6)&(m.e<.9)].reset_index(drop=True); print(len(m),'objects')
