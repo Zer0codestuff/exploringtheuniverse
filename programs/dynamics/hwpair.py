@@ -16,8 +16,8 @@ def pairs(d, s, tr, dra=0, dde=0):
     de = d.dec + dde; ra = d.ra + dra / np.cos(np.radians(de.clip(-89, 89))); I = tr.query_ball_point(uv(ra, de), np.radians(d.rad.values)); i = np.repeat(np.arange(len(d)), [len(x) for x in I]); j = np.concatenate([np.array(x, int) for x in I if len(x)]); a, b = d.iloc[i].reset_index(drop=True), s.iloc[j].reset_index(drop=True)
     th = 2 * np.degrees(np.arcsin(np.linalg.norm(uv(ra.values[i], de.values[i]) - uv(b.ra, b.dec), axis=1) / 2)) * 3600; plx = np.where(b.parallax_error < a.ePlx, b.parallax, a.Plx); sep = th / a.Plx * 1000; dp = np.abs(b.parallax - a.Plx) / np.sqrt(b.parallax_error**2 + a.ePlx**2 + .05**2 + (.02 * a.Plx)**2); dm = np.hypot(b.pmra - a.pmRA, b.pmdec - a.pmDE); em = np.sqrt(b.pmra_error**2 + a.epm**2 + .1**2); vmax = 2.1 * np.sqrt(1000 / sep) * 1.3 * a.Plx / 4.7405 + 3 * em + .5
     k = (th > TH) & (dp < 3) & (dm < vmax) & ~b.wd & (b.phot_g_mean_mag < 19.5) & sep.between(SB[0], SB[-1]) & (b.source_id.values != a.self.values); return pd.DataFrame(dict(w=i[k], sep=sep[k], th=th[k], G2=b.phot_g_mean_mag[k], MG2=b.MG[k], sid=b.source_id[k]))
-def table(mode):
-    d = pd.read_parquet(D + "wd_sample.parquet"); s = stars(); tr = cKDTree(uv(s.ra, s.dec)); h, i = tr.query(uv(d.ra, d.dec)); ok = (np.degrees(h) * 3600 < 1.) & (np.abs(s.phot_g_mean_mag.values[i] - d.Gmag) < .5); m = s.iloc[i].reset_index(drop=True); d["self"] = np.where(ok, m.source_id, 0)
+def table(mode, s=None, th=2., cut=None, tag=""):
+    global TH; TH = th; d = pd.read_parquet(D + "wd_sample.parquet"); d = (cut(d) if cut else d).reset_index(drop=True); print("\n==", tag or "main", flush=True); s = stars() if s is None else s; tr = cKDTree(uv(s.ra, s.dec)); h, i = tr.query(uv(d.ra, d.dec)); ok = (np.degrees(h) * 3600 < 1.) & (np.abs(s.phot_g_mean_mag.values[i] - d.Gmag) < .5); m = s.iloc[i].reset_index(drop=True); d["self"] = np.where(ok, m.source_id, 0)
     d["ePlx"] = np.where(ok, m.parallax_error, np.interp(d.Gmag, [15, 17, 18, 19, 20], [.04, .07, .12, .22, .45])); d["epm"] = np.where(ok, np.hypot(m.pmra_error, m.pmdec_error) / 2**.5, d.ePlx * 1.05)
     for a, b in (("Plx", "parallax"), ("pmRA", "pmra"), ("pmDE", "pmdec")): d[a] = np.where(ok, m[b], d[a])
     print("white dwarfs found again in DR4: %.3f heavy, %.3f normal" % (ok[d.heavy].mean(), ok[~d.heavy].mean()), flush=True)
@@ -40,7 +40,7 @@ def table(mode):
         for _ in range(2000):          # Gamma for the heavy counts, normal error for the normal ones
             B.append((g.gamma(kh + .5) / max(kh, 1) * (fh if kh else 1 / max(nh, 1)) - ch) / g.normal(fn - cn, np.sqrt(vn)))
         B = np.array(B); print(l, "| heavy %d pairs, share %.2f%% (chance %.2f%%) | R = %.2f (95%%: %.2f to %.2f)" % (kh, 100 * fh, 100 * ch, r0, *np.percentile(B, [2.5, 97.5]))); out.append((lo, hi, r0, *np.percentile(B, [2.5, 97.5])))
-    if mode == "open": R.assign(heavy=H[R.w.values], GaiaEDR3=d.GaiaEDR3.values[R.w.values], MassH=d.MassH.values[R.w.values], Teff=d.TeffH.values[R.w.values], plx=d.Plx.values[R.w.values]).to_parquet(D + "pairs.parquet")
+    if mode == "open" and not tag: R.assign(heavy=H[R.w.values], GaiaEDR3=d.GaiaEDR3.values[R.w.values], MassH=d.MassH.values[R.w.values], Teff=d.TeffH.values[R.w.values], plx=d.Plx.values[R.w.values]).to_parquet(D + "pairs.parquet")
     return out
 def kexp(H, R, C, w, dis, lo, hi, m):
     t = 0
@@ -48,4 +48,8 @@ def kexp(H, R, C, w, dis, lo, hi, m):
         if a_ < lo or b_ > hi: continue
         e = ~H & (dis * TH < a_); f = w[e].sum(); z = R[R.sep.between(a_, b_)]; t += (H & (dis * TH < a_)).sum() * w[z.w.values[e[z.w.values]]].sum() / max(f, 1e-9)
     return t
-if __name__ == "__main__": table(sys.argv[1])
+if __name__ == "__main__":
+    s = stars(); table(sys.argv[1], s)
+    if sys.argv[1] == "open":
+        for th in (3., 4.): table("open", s, th, tag=f"separation above {th:.0f} arcsec")
+        table("open", s, cut=lambda d: d[d.TeffH > 10000], tag="hotter than 10,000 K"); table("open", s, cut=lambda d: d[d.TeffH < 12000], tag="cooler than 12,000 K"); table("open", s, cut=lambda d: d[(d.MassH < .7) | (d.MassH > 1.05)], tag="heavy above 1.05"); table("open", s, cut=lambda d: d[(d.MassHe.between(.5, .68) & ~d.heavy) | ((d.MassHe > .9) & d.heavy)], tag="helium masses agree"); table("open", s, cut=lambda d: d[d.Plx > 10], tag="within 100 pc")

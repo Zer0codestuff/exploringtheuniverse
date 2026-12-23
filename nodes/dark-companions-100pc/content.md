@@ -1,19 +1,26 @@
-# Dark companions of Sun-like stars: no hidden population of wide black holes, and one or two neutron star candidates (1 to 30 per 100,000 stars) within 100 parsecs
+# At most a few neutron stars on 5 to 20 year orbits around 450,000 Sun-like stars within 200 parsecs, nothing in the mass gap, and no hidden wide black holes
 
 Gaia DR4 found black holes and neutron stars around ordinary stars, nearly all on orbits shorter than about 8 years. Is there a larger population farther out, where one orbit takes longer than the mission? DR4's own black hole
-paper says that [nothing is known beyond about 3,000 days](https://arxiv.org/abs/2612.04279). I fitted the raw Gaia epochs of every accelerating star within 100 pc, and of 22,417 accelerating stars over the whole sky.
+paper says that [nothing is known beyond about 3,000 days](https://arxiv.org/abs/2612.04279). I fitted the raw Gaia epochs of every accelerating star within 100 pc, of 4,570 candidates at 100 to 200 pc, and of 22,417 accelerating stars over the whole sky.
 
 **Result 1. No unknown black hole on a wide orbit.** Fewer than 1 star in 280,000 (95% limit) has an unlisted companion of 3 to 30 solar masses on an orbit of 5 to 100 years.
 Between 12 and 50 years, a range with no known case, the density per decade of period is at most about 30 times that of the known black holes. So wide orbits do not hide a dominant population, but the limit is **not in
 conflict** with the known one: if it continued with its measured slope, I would expect 0.5 detections.
 
-**Result 2. One or two neutron stars per 57,413 Sun-like stars** at 5 to 50 years: HD 165353, already published, and possibly [HD 15249](../hd15249-dark-companion/content.md). That is 4 to 9 in 100,000 stars, with a 95% range of 1 to 30 in 100,000 for two. "Neutron star" is **inferred from the mass alone** (about 1.4 solar masses, no light); no pulse, X-ray or radio signal is known, and the heaviest white dwarfs reach the same mass.
+**Result 2. Four dark companions of 1.3 to 1.5 solar masses among 452,782 Sun-like stars within 200 pc, on orbits of 5 to 20 years.** One is published (HD 165353), three are new. White dwarfs can reach 1.37 solar masses, and none of the three new ones is above that with 95% confidence, so I call them **heavy dark companions, not neutron stars**.
+If only HD 165353 is a neutron star, the rate is 0.45 per 100,000 stars (95% range 0.01 to 2.5); if all four are, 1.8 (0.5 to 4.7). "Dark" and the masses are measured; no pulse, X-ray or radio signal is known from any of them.
 
-**Result 3. Dark companions near the white dwarf mass limit have more eccentric orbits than ordinary white dwarfs** (mean 0.33 against 0.13 to 0.16; p = 0.003 with the rule set in advance), but the split is not clean.
+**Result 3. Nothing in the mass gap**: no companion of 2.3 to 5 solar masses at 5 to 20 years, fewer than 1.4 per 100,000 stars (95%).
 
-![Left: limits on black hole companions against the known ones. Right: eccentricity against the mass of the dark companion.](figure1.png)
+**Result 4. One Sun-like star in 385 has a white dwarf of 0.5 to 0.85 solar masses on an orbit of 3 to 20 years.** The number found at 100 to 200 pc agrees with the one expected from the first 100 pc.
+
+An earlier version of this census missed a quarter of the candidates at 100 to 200 pc, because the archive leaves the parallax or the orbit elements of many binaries empty. It wrongly concluded that nothing there exceeds 1.2 solar masses. See [the trap](#a-trap-in-the-archive) below.
+
+![Number of dark companions expected and found at 100 to 200 pc, by mass.](figure1.png)
 
 ## Black holes
+
+![Limits on black hole companions by orbital period, against the density of the known ones.](figure2.png)
 
 | Orbital period | Within 100 pc: injected ones found | Limit per star | Whole sky: limit per star |
 |---|---|---|---|
@@ -30,20 +37,62 @@ conflict** with the known one: if it continued with its measured slope, I would 
 - **What it means for their birth.** About 15 stars above 20 solar masses form for every 1,000 Sun-like stars. So, apart from the listed cases, fewer than about 1 in 4,000 of them ends as a black hole with such a companion on such an orbit.
   This does not tell kicks, common envelopes and a lack of small companions at birth apart.
 
-## Neutron stars
+## Heavy companions out to 200 pc
+
+I wrote the expected numbers down before I saw a mass at 100 to 200 pc: the counts of the first census within 100 pc times the ratio of the parent stars.
+
+| Dark companion, 5 to 20 yr [solar masses] | Within 100 pc | Expected at 100 to 200 pc (95% range) | Found |
+|---|---|---|---|
+| 0.45 to 0.55 | 9 | 59 (27 to 112) | 64 |
+| 0.55 to 0.70 | 32 | 191 (128 to 274) | 183 |
+| 0.70 to 0.85 | 4 | 13 (2 to 48) | 17 |
+| 0.85 to 1.20 | 0 | 5 to 20, from the masses of single white dwarfs | 14 |
+| 1.20 to 1.40 | 1 | 7 (0.2 to 37) | **1** |
+| 1.40 to 2.3 | 1 | 7 (0.2 to 37) | **2** |
+| 2.3 to 5 | 0 | 0 to 1 | 0 |
+
+(The counts within 100 pc include five white dwarfs that I added after the expectation was written. The table uses one simple host mass for all stars. It puts TYC 9275-2251-1 at 1.23 and HD 165353 at 1.48; with better host masses they have 1.18 and 1.40.)
+
+- **The heavy ones were not missed.** Injected companions are recovered equally well (48 to 56%) from 0.45 to 2.3 solar masses. White dwarfs come out at 0.85 +/- 0.14 of the number that the final counts within 100 pc predict, so I count the second volume with a completeness of 0.85.
+- **Stars without an orbit in DR4.** 384 more stars of this volume accelerate strongly but have no long orbit in DR4. I fitted them too: none has a dark companion that passes the cuts.
+- **A check without my fits.** The DR4 orbits of 4 to 22 years at 100 to 200 pc with the pull of 1.2 solar masses beside a Sun-like star are the three stars below, two cool dwarfs with white dwarfs of about 1.1 (668162083644287744, 3661038511182188288), and an evolved star (1952255707704390272), which the census leaves out.
+
+**Does this fit the neutron stars on shorter orbits?** Yes. [Shariat et al. (2026)](https://arxiv.org/abs/2610.00454) corrected the 27 candidates of [Gaia DR3](https://arxiv.org/abs/2405.00089) for selection: 119 (+48, -33) per cubic kiloparsec at 100 to 1,600 days, and a number per day of period that falls as P^-0.75. They call the tail beyond 1,600 days unconstrained and list four options. With one to four neutron stars here:
+
+| Tail beyond 1,600 days | Per 100,000 stars at 5 to 20 yr | Expected here (68%) | Chance of at most 1 | At least 4 |
+|---|---|---|---|---|
+| Same fall, P^-0.75 | 0.6 | 1.3 (0.6 to 2.8) | 0.58 | 0.15 |
+| Flat | 1.2 | 2.6 (1.5 to 4.3) | 0.31 | 0.33 |
+| Rising as P^0.5 | 1.9 | 4.3 (2.4 to 7.2) | 0.14 | 0.59 |
+| Rising as P | 3.3 | 7.4 (4.2 to 12.4) | 0.04 | 0.83 |
+
+If the three new ones are white dwarfs, a steep rise is disfavoured. If they are neutron stars, all four tails are allowed. Their masses decide it.
+
+**What it says about kicks.** Give every star of 8 to 20 solar masses a Sun-like companion on the most favourable orbit. With pulsar kicks for all (265 km/s in one dimension) I would find 4 such binaries here, so even one detection needs a quarter of all massive stars to have such a companion, which is far too many. If [10% of neutron stars get slow kicks, 6.5 km/s in the median](https://arxiv.org/abs/2610.04005), 0.2% are enough.
+[Population synthesis](https://arxiv.org/abs/2611.23372) agrees in kind: kicks break most wide pairs, and only 5 to 6% of the surviving ones with a normal companion have orbits beyond 10 years. I found no published prediction for 5 to 20 years to compare the number with.
+
+## The heavy companions one by one
 
 | Star | Distance [pc] | Period [yr] | Eccentricity | Dark companion [solar masses] | Reading |
 |---|---|---|---|---|---|
 | HD 165353 | 77 | 9.7 | 0.52 | 1.40 ([published](https://arxiv.org/abs/2612.20262): 1.43 +/- 0.04) | neutron star candidate, recovered here as a test |
-| HD 15249 | 75 | 40 | 0.50 | 1.37 to 1.42 | neutron star or heaviest white dwarf |
+| **TYC 9206-1945-1** | 194 | 9.8 (9.2 to 10.5) | 0.79 | **1.42 (1.27 to 1.57)** | heavy dark companion, 68% chance above 1.38 |
+| **Gaia DR4 4077255953522605824** | 178 | 11.9 (10.7 to 13.2) | 0.84 | **1.36 (1.22 to 1.58)** | heavy dark companion, 43% |
+| **Gaia DR4 5267151117889973504** | 140 | 19 (17 to 21) | 0.42 | **1.33 (1.22 to 1.45)** | heavy dark companion, 20% |
+| HD 15249 | 75 | 40 | 0.50 | 1.37 to 1.42 | neutron star or heaviest white dwarf, outside the 5 to 20 years counted here ([own node](../hd15249-dark-companion/content.md)) |
 | TYC 9275-2251-1 | 83 | 6.8 | 0.81 | 1.18 +/- 0.04 | heavy white dwarf, or a very light neutron star |
 | HD 110314 | 68 | 4.1 | 0.47 | 1.06 +/- 0.03 | heavy white dwarf |
 
-One or two neutron stars mean that 0.12% or 0.23% of all stars of 8 to 20 solar masses leave one beside a Sun-like star at 5 to 50 years (95% range for two: 0.03% to 0.8%). If all neutron stars got the kicks of
-[young pulsars](https://arxiv.org/abs/astro-ph/0504584) (265 km/s in one dimension), the most favourable orbit before the explosion would keep 0.07%, even if **every** such star had a Sun-like companion there. Real companion fractions are far smaller, so a
+**The three new ones** (95% ranges, flat prior on eccentricity). The orbits come from the raw positions, the Gaia velocities of single visits and positions from 1998 to 1999 (UCAC5) together.
+- **The orbits are real.** Both eccentric stars passed periastron during the mission, and their velocities jump there: TYC 9206-1945-1 from -1 km/s until mid 2019 to -20 km/s in early 2020, 4077255953522605824 from -37 km/s in early 2019 to -13 km/s.
+- **They are not ordinary white dwarfs made heavy by a poor fit.** I put companions of 0.6 and 1.0 solar masses with eccentricities up to 0.9 on the scans of these three stars. Before the quality cut up to 43% of them come out above 1.3 solar masses and eccentricity 0.8. After the cut, which all three stars pass, none of 298 does.
+- **They are dark.** The light of the companion is consistent with zero, and below 16%, 12% and 33% of the total at 95%. Extra infrared light is not seen. No X-ray source is listed (eROSITA, ROSAT).
+- **What could make them white dwarfs:** a lighter host. The host masses come from stellar models with solar metallicity: 1.18 +/- 0.09 (a subgiant), 0.89 +/- 0.04 and 0.60 +/- 0.05. For the second star Gaia's own spectral estimate is 1.07, which would raise the companion to 1.5. A spectrum of each host is the next step. The next periastra are near 2030.0 and 2031.3.
+
+If all neutron stars got the kicks of [young pulsars](https://arxiv.org/abs/astro-ph/0504584) (265 km/s in one dimension), the most favourable orbit before the explosion would keep 0.05%, even if **every** such star had a Sun-like companion there. Real companion fractions are far smaller, so a
 share of neutron stars must be born with small kicks. [The motions of DR4 binaries](https://arxiv.org/abs/2612.15890) say the same.
 
-**Checks of the four.** All darker than any normal star or close pair of normal stars that could swing them: DR4 light ratios for the first, third and fourth are 0.000 +/- 0.02 or better, and none shows extra infrared light. For HD 110314 the
+**Checks of the four within 100 pc.** All darker than any normal star or close pair of normal stars that could swing them: DR4 light ratios for the first, third and fourth are 0.000 +/- 0.02 or better, and none shows extra infrared light. For HD 110314 the
 [GAMS catalogue](https://gams-triage.org/) still allowed a close pair (52%); the best such pair pulls less than observed, would give about 7% of the light and make the star 0.1 mag brighter in K. Neither is seen. No X-ray or radio source is listed at any of them (eROSITA, ROSAT,
 XMM, SUMSS, NVSS, RACS, VLASS, where these cover the position). HD 110314 shows almost no far-ultraviolet light, so its white dwarf is cooler than about 10,000 K. Gaia's residual images cannot help, because the companions sit closer than 0.1 arcsec. The three orbits shorter than 10 years are in DR4.
 
@@ -51,36 +100,16 @@ XMM, SUMSS, NVSS, RACS, VLASS, where these cover the position). HD 110314 shows 
 
 | Mass of the companion | 3 to 5 yr | 5 to 10 yr | 10 to 20 yr |
 |---|---|---|---|
-| 0.50 to 0.85 | 3.3 +/- 0.6 | 4.4 +/- 0.5 | 1.3 +/- 0.4 |
+| 0.50 to 0.85 | 3.3 +/- 0.6 | 4.9 +/- 0.6 | 1.4 +/- 0.4 |
 | 0.85 to 1.20 | 0.3 +/- 0.2 | 0.01 +/- 0.01 | 0.2 +/- 0.15 |
 
-Rates are per 1,000 Sun-like stars and per decade of period. **About 1 Sun-like star in 420 has a white dwarf of 0.5 to 0.85 solar masses on an orbit of 3 to 20 years.** (1 in 515 above 0.55 solar masses, where red dwarfs are less likely to be mixed in.) Heavier ones are about 5% of the total. Beyond 10 years the white dwarfs become rarer than ordinary
-companions by a factor of about 2 (p about 0.02). Such a gap is expected where giants no longer pull the companion in, but the evidence is only suggestive.
+Rates are per 1,000 Sun-like stars and per decade of period, within 100 pc. **About 1 Sun-like star in 385 has a white dwarf of 0.5 to 0.85 solar masses on an orbit of 3 to 20 years.** (1 in 475 above 0.55 solar masses, where red dwarfs are less likely to be mixed in.) Heavier ones are about 5% of the total. Beyond 10 years they are rarer by a factor of about 3.
+ Such a gap is expected where giants no longer pull the companion in, but few stars carry the evidence.
 
 Dark and luminous companions were separated by brightness in K: a hidden red dwarf, or pair of them, adds 0.03 to 0.1 mag, a white dwarf nothing.
 
-## Eccentricity and mass
-
-**Companions near the white dwarf mass limit are more eccentric than ordinary white dwarfs.** In DR4 orbits at 100 to 250 pc, which I had not looked at before testing:
-
-| Dark companion [solar masses] | Stars | Mean eccentricity | Share below 0.15 |
-|---|---|---|---|
-| 0.45 to 0.50 | 114 | 0.28 | 24% |
-| 0.50 to 0.55 | 128 | 0.23 | 41% |
-| **0.55 to 0.65** | 109 | **0.13** | **71%** |
-| 0.65 to 0.80 | 28 | 0.16 | 50% |
-| 0.80 to 0.95 | 15 | 0.34 | 20% |
-| **0.95 to 2.0** | 19 | **0.33** | 16% |
-
-The relation is not a steady rise with mass: below 0.55 solar masses the eccentricities go up again. Luminous companions have 0.28 to 0.36 at every mass, so faint red dwarfs among the "dark" ones explain this most simply. A real difference of the lightest white dwarfs is possible too.
-
-| Comparison with 0.95 to 2.0 solar masses | Stars | p | p, same period | p, same period and host mass |
-|---|---|---|---|---|
-| 0.45 to 0.80 (rule written before the test) | 379, 19 | 0.003 | 0.004 | 0.02 |
-| 0.55 to 0.80 (without the contaminated range, chosen afterwards) | 137, 19 | < 0.0002 | < 0.0002 | < 0.0002 |
-
-So the orbital period does not cause the difference. The 100 pc sample had suggested the idea (54 and 3 stars, mean 0.23 and 0.60, p = 0.009) and is not independent evidence. About half of the heavy companions still have eccentricities below 0.3, so mass alone does not separate gentle mass loss from
-sudden ejection. A trend was [reported before](https://arxiv.org/abs/2612.15890) for DR4 orbits; new are the matching, the contaminated range and the extension beyond the 5 years that Gaia covers.
+**Heavy white dwarfs have more eccentric orbits than ordinary ones.** In DR4 orbits of 2 to 5.5 years, fully covered by the mission, 21 dark companions of 0.95 to 2.0 solar masses have a mean eccentricity of 0.34 and 122 of 0.55 to 0.80 solar masses 0.15 (p below 0.0001). My own fits at 4 to 30 years, on stars not used in that test, repeat it: 0.53 against 0.18, and 0.47 without the three heaviest (p = 0.0001).
+Most of the heavy ones are light enough to be white dwarfs, so an eccentric orbit does not mark a neutron star.
 
 ## What could still change it
 
@@ -88,6 +117,16 @@ sudden ejection. A trend was [reported before](https://arxiv.org/abs/2612.15890)
 - The black hole test needs a companion heavier than any pair of dwarfs can explain. A black hole of 3 to 5 solar masses passes it four times less often than one of 10 to 20.
 - Giants whose companion might be a hidden pair of Sun-like stars stay undecided. A few exist; none requires a black hole.
 - Host masses come from brightness. An error of 10% changes the companion masses by about 7%.
-- The sample had a gap: a heavy companion shifts the simple parallax, and HD 165353 itself first fell below the 10 mas cut. I added 2,107 such stars.
+- The sample within 100 pc had gaps: a heavy companion shifts the simple parallax, and HD 165353 itself first fell below the 10 mas cut. I added 2,107 such stars and later 185 binaries that lacked a fit quality value in the archive.
+- At 100 to 200 pc the candidates come from the DR4 orbit list. All dark companions above 0.45 solar masses that I know within 100 pc have a DR4 orbit that passes the same rule, but only two of them are heavier than 0.85.
+- Evolved stars are left out in both volumes. Two of them have heavy companions: Gaia DR4 3413293630635519744 (8.7 years, eccentricity 0.66, about 1.2 to 1.3 solar masses) and 1952255707704390272 (8 years, about 1.3 to 1.4). They are not counted.
 
-`verify.py` refits five stars from the public epochs and recomputes every rate, limit and p-value in about 3 minutes.
+## A trap in the archive
+
+Two empty columns in Gaia DR4 hide binaries, and both had hit the first version of this census:
+- **No parallax in `gaia_source`.** Of the 17,617 binaries that I had to add at 100 to 200 pc, 17,214 have none. They are stars with an acceleration solution or a poorly constrained orbit. `all_source_astrometry` and the `nss_*` tables have the parallax.
+- **No Thiele-Innes elements.** The solution types `Orbital`, `OrbitalPoorlyConstrained` and `AstroSpectroSB1` leave them empty and give `semi_major_axis` instead.
+
+Of 1,043 new candidates, 520 had no such elements, 441 no parallax, and 82 a single-star parallax on the wrong side of the distance limits. Among them were all three heavy companions.
+
+`verify.py` refits eight stars from the public epochs, counts the DR4 orbits again and recomputes every rate, limit and p-value in about 3 minutes. `orbits_200pc.csv` and `injections_200pc.csv.gz` hold the extension.

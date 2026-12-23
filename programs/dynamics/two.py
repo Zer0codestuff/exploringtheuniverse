@@ -3,7 +3,7 @@ import sys, numpy as np, pandas as pd; sys.path[:0] = ["programs/dynamics", "."]
 import joint as J; from gdr4 import epochs as E
 D = "data/dynamics/vol/"; a = sys.argv[1:]; S = {int(a[i]): float(a[i + 1]) for i in range(0, len(a), 2)} or {535026004508019200: 1.08, 4329332948541070976: .97}
 if __name__ == "__main__":
-    rv = E.fetch(list(S), "EPOCH_PARAMETERS_RVS_SINGLE"); f = pd.concat([pd.read_parquet(D + x)[["source_id", "plxo"]] for x in ("final200.parquet", "fitacc.parquet") if __import__("os").path.exists(D + x)]).drop_duplicates("source_id").set_index("source_id")
+    rv = E.fetch(list(S), "EPOCH_PARAMETERS_RVS_SINGLE"); f = pd.concat([pd.read_parquet(D + x)[["source_id", "plxo"]] for x in ("final200.parquet", "fitacc.parquet", "../hw/final.parquet") if __import__("os").path.exists(D + x)]).drop_duplicates("source_id").set_index("source_id")
     for s, M in S.items():
         d = rv.get(s); v = J.rvget(d) if d is not None and len(d) else tuple(np.empty(0) for _ in range(3)); print(s, "velocities", len(v[0]), "" if not len(v[0]) else np.round([v[0] + 2017.5, v[1], v[2]], 2).T.tolist(), flush=True)
         o, h = J.fit(s, f.plxo[s], M, v, H_=J.NOH, nstart=8, ns=3000); m = np.array([J.m2dark(x, M) for x in (h[:, 3] / h[:, 11] / np.exp(h[:, 0])**(2 / 3))[::7]])
