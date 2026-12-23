@@ -2,7 +2,7 @@
 psf   own point-spread functions (4x oversampled): start from the STScI standard library, refined on the residuals of quasars that look like one point -> data/lensing/qso/hst/psf.npz
 fit   every target: one point; two points (common separation on the sky, free share per filter) -> data/lensing/qso/hst/snapfit.csv"""
 import sys, glob, pickle, numpy as np, pandas as pd, warnings; warnings.filterwarnings("ignore"); from astropy.io import fits; from astropy.wcs import WCS; from scipy.ndimage import map_coordinates, spline_filter, gaussian_filter; from scipy.optimize import least_squares; import multiprocessing as mp
-H = "data/lensing/qso/hst/"; HB = 8; FL = ("F475W", "F625W")
+H = "data/lensing/qso/hst/"; HB = 12; FL = ("F475W", "F625W")
 def lib(f):
     n = ["F475Wx"] if f == "F475W" else ["F606W", "F621M"]; P = 0
     for a in n: h = fits.open(H + f"STDPSF_{a}.fits", ignore_missing_end=True)[0]; P = P + h.data[:28].mean(0) if False else P + h.data[0].astype(float)      # lower left corner of UVIS2
@@ -17,11 +17,14 @@ class T:
         if len(s.F) < 4: return False
         a = []; r0 = s.F[0]
         for r in s.F: g = gaussian_filter(np.where((r["dq"] & ~4096) > 0, 0, r["d"]), 1.); yy, xx = np.mgrid[-32:33, -32:33]; a.append(map_coordinates(g, [yy + r["y"], xx + r["x"]], order=1) / 1)
-        m = np.minimum(np.median(a[:3], 0) * 1., 1e9) + np.median(a[3:], 0); j, i = np.unravel_index(m.argmax(), m.shape); s.dx, s.dy = i - 32, j - 32; s.C = []
+        fs = [r["f"] for r in s.F]; pk = {}
+        for f in FL:      # brightest smoothed pixel of the three frames of each filter
+            m = np.median([x for x, g in zip(a, fs) if g == f], 0); j, i = np.unravel_index(m.argmax(), m.shape); pk[f] = (i - 32, j - 32)
+        s.dx, s.dy = pk["F625W"]; s.C = []
         for r in s.F:
-            x0, y0 = int(round(r["x"] + s.dx)), int(round(r["y"] + s.dy)); k = (slice(y0 - HB, y0 + HB + 1), slice(x0 - HB, x0 + HB + 1)); d, e = r["d"][k], r["e"][k]
+            px, py = pk[r["f"]]; x0, y0 = int(round(r["x"] + px)), int(round(r["y"] + py)); k = (slice(y0 - HB, y0 + HB + 1), slice(x0 - HB, x0 + HB + 1)); d, e = r["d"][k], r["e"][k]
             if d.shape != (2 * HB + 1,) * 2: return False
-            yy, xx = np.mgrid[y0 - HB:y0 + HB + 1, x0 - HB:x0 + HB + 1]; b = np.median(r["d"][max(0, y0 - 30):y0 + 31, max(0, x0 - 30):x0 + 31]); s.C.append(dict(f=r["f"], d=d - b, e=e, x=xx - r["x"] - s.dx, y=yy - r["y"] - s.dy, m=((r["dq"][k] & 0b0000000000111100) == 0) & np.isfinite(d) & (e > 0), J=r["J"]))
+            yy, xx = np.mgrid[y0 - HB:y0 + HB + 1, x0 - HB:x0 + HB + 1]; b = np.median(r["d"][max(0, y0 - 30):y0 + 31, max(0, x0 - 30):x0 + 31]); s.C.append(dict(f=r["f"], d=d - b, e=e, x=xx - r["x"] - px, y=yy - r["y"] - py, m=((r["dq"][k] & 0b0000000000111100) == 0) & np.isfinite(d) & (e > 0), J=r["J"]))
         return True
     def psf(s, f, x, y): return map_coordinates(s.B[f], [50 + 4 * y, 50 + 4 * x], order=3, prefilter=False, mode="constant")
     def res(s, c, x0, y0, v, q, full=False):
@@ -33,7 +36,7 @@ class T:
         n = len(s.C); X = np.zeros(2 * n) if not hasattr(s, "X") else s.X.copy(); pair = v0 is not None; fi = [FL.index(c["f"]) for c in s.C]
         if pair: X = np.r_[X, np.array(v0) / 100., q0]; X[:2 * n] -= np.concatenate([(c["J"] @ np.array(v0)) * q0[fi[i]] for i, c in enumerate(s.C)])
         def fun(X):
-            v = 100 * X[2 * n:2 * n + 2] if pair else None; q = X[2 * n + 2:] if pair else (0, 0); return np.concatenate([s.res(c, X[2 * i], X[2 * i + 1], v, q[fi[i]]) for i, c in enumerate(s.C)] + ([1e3 * np.minimum(0, np.r_[q, .5 * 0 + 1 - q]), [1e2 * max(0, np.hypot(*v) - 330) / 100]] if pair else []))
+            v = 100 * X[2 * n:2 * n + 2] if pair else None; q = X[2 * n + 2:] if pair else (0, 0); return np.concatenate([s.res(c, X[2 * i], X[2 * i + 1], v, q[fi[i]]) for i, c in enumerate(s.C)] + ([1e3 * np.minimum(0, np.r_[q, .5 * 0 + 1 - q]), [1e2 * max(0, np.hypot(*v) - 460) / 100]] if pair else []))
         for k in range(it):
             R = least_squares(fun, X, method="trf", loss="soft_l1" if k == 0 else "linear", f_scale=3, max_nfev=40); X = R.x; v = 100 * X[2 * n:2 * n + 2] if pair else None; q = X[2 * n + 2:] if pair else (0, 0); G = [s.res(c, X[2 * i], X[2 * i + 1], v, q[fi[i]], True) for i, c in enumerate(s.C)]
             for i, c in enumerate(s.C):
@@ -45,8 +48,8 @@ class T:
     def dof(s): return sum(c["m"].sum() for c in s.C) - 4 * len(s.C)
 def pairfit(s):
     c1, X1 = s.fit(); d = s.dof(); n = len(s.C); st = []
-    for r in (60, 110, 180, 260):
-        for a in np.arange(0, 6.28, 6.28 / (8 if r < 150 else 12)):
+    for r in (60, 110, 180, 250, 320, 390):
+        for a in np.arange(0, 6.28, 6.28 / (8 if r < 150 else 16 if r < 300 else 24)):
             for q in ((.12, .12), (.45, .45)): v = np.array([r * np.sin(a), r * np.cos(a)]); st.append((sum((s.res(c, *(X1[2 * i:2 * i + 2] - (c["J"] @ v) * q[0]), v, q[0]) ** 2).sum() for i, c in enumerate(s.C)), tuple(v), q))
     st.sort(key=lambda z: z[0]); B = []
     for c, v, q in st:

@@ -1,0 +1,11 @@
+{
+  "parent_ids": [
+    "2a1283d1-0b15-488a-84bf-0670285be93c"
+  ],
+  "title": "A dark companion of 128 Jupiter masses, 29.5 parsecs away, must be a hidden pair with at least one brown dwarf",
+  "summary": "The red dwarf 2MASS J16371189+6435475, 29.5 parsecs away, wobbles every 1562 days as if an unseen companion of 128 +- 4 Jupiter masses circled it at 1.8 au. One star of this mass would give at least 14% of the light. In Gaia's raw images the companion gives less than 1.3% (95%). So it is more than one body. Two stars would need at least 157 Jupiter masses and are excluded by 10 errors, so at least one body is a brown dwarf, below the mass where hydrogen burns. We found no earlier paper on this star. The same test on 294 red dwarfs shows no dark companion between 100 and 127 Jupiter masses and four more at 149 to 163, which are either brown dwarfs or stars at the hydrogen limit. About 12% (4 to 25%) of such companions are close pairs. If the red dwarf were itself a double star the brown dwarf would be less certain, but its colour speaks against that.",
+  "tag_ids": [
+    "e767cf18-6982-4555-a153-832a1cf8a3a3",
+    "9ce0e8f0-3d9f-4676-ae9c-bf19519b7cdb"
+  ]
+}

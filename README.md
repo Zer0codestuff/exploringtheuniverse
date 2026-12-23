@@ -26,6 +26,7 @@ A search for new astronomy in public survey archives, above all the raw epoch da
 ### The neighbourhood of the Sun
 | Result | Checked |
 |---|---|
+| [An unknown near-Earth asteroid of about 100 m passed at 9 lunar distances in 2019, found in Gaia and confirmed in TESS, SkyMapper and ZTF](nodes/unknown-near-earth-asteroid-2019/content.md) | yes |
 | [HD 7977 did not graze the Solar System](nodes/hd7977-no-close-flyby/content.md) | yes |
 | [Gliese 710's future flyby holds even with an unseen companion](nodes/gl710-flyby-survives-companions/content.md) | yes |
 | [More than half of the known stellar passes within a parsec disappear](nodes/dr4-stellar-flybys/content.md) | yes |
@@ -38,6 +39,7 @@ A search for new astronomy in public survey archives, above all the raw epoch da
 ### Planets
 | Result | Checked |
 |---|---|
+| [A dark companion of 128 Jupiter masses, 29.5 parsecs away, must be a hidden pair with at least one brown dwarf](nodes/hidden-pair-of-brown-dwarfs/content.md) | yes |
 | [Raw images clear 241 Gaia planets of being pairs of stars, and correct Gaia's planet probabilities](nodes/gaia-planets-tested-in-raw-images/content.md) | yes |
 | [A quarter of Gaia's brown dwarf orbits lie at 4 to 5.5 years, where only a third of the stars move as predicted](nodes/which-gaia-small-orbits-are-real/content.md) | yes |
 | [Giant planets do not become rarer around the smallest M dwarfs](nodes/giants-around-smallest-stars/content.md) | yes |

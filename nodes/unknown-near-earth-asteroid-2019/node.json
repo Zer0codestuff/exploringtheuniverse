@@ -1,0 +1,8 @@
+{
+ "parent_ids": [
+  "2a1283d1-0b15-488a-84bf-0670285be93c"
+ ],
+ "title": "An unknown near-Earth asteroid of about 100 m passed the Earth at 9 lunar distances in April 2019, found in Gaia DR4 and confirmed in TESS, SkyMapper and ZTF",
+ "summary": "Gaia DR4 source -4157684062, one of about 2,000 unidentified Solar System sources, is a near-Earth asteroid without designation. Three Gaia transits within 6 hours allow 220,761 grid orbits; adding TESS images along them gives one peak (S/N 9.5, highest of 37 null searches 5.4). Orbits then predicted its place on later TESS days, in SkyMapper images (found 1.7 arcsec away, S/N 11 to 20 in g, r, i) and in ZTF images of May 2019 (S/N 9.7, 1,000 nulls lower). Orbit: a 1.4714 au, e 0.3159, i 11.43 deg; H 22.9, about 56 to 160 m. It passed at 0.0238 au (9.3 lunar distances) on 26 April 2019 and returns on 1 May 2035 at 0.019 to 0.024 au. It is no danger: none of 300 possible orbits comes closer than 0.0139 au until 2126. It can be seen again at V 23.7 in September 2028 and easily in spring 2035. Not reported to the Minor Planet Center.",
+ "tag_ids": []
+}
