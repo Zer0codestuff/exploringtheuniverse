@@ -1,0 +1,5 @@
+"""Round 5 goal 2: tentative parallax bias and quality columns of the candidate stars from the bulk main table."""
+import sys, numpy as np, pandas as pd; sys.path[:0] = ["programs/clusters/src", "programs/dynamics", "."]; import bulkrows as B, dcnss, zpfore as Z, zpfore2 as Z2
+if __name__ == "__main__":
+    d = Z2.sel(Z.base()); m1 = np.interp(d.MG, [3, 4, 4.8, 5.5, 6.3, 7.2, 8], [1.35, 1.12, 1.0, .9, .78, .68, .6]); k = (d.parallax > .15) & (d.rel < .10) & ((d.MG.between(3, 8) & (d.A > .38 * m1 ** (1 / 3))) | ((d.MG < 2.6) & (d.nueff < 1.55))); print("stars", k.sum(), flush=True)
+    c = dcnss.cols(B.GS, "source_id tentative_parallax_bias phot_g_mean_mag bp_rp nu_eff_used_in_astrometry pseudocolour ecl_lat ecl_lon l b ruwe ipd_frac_multi_peak ipd_gof_harmonic_amplitude phot_bp_rp_excess_factor duplicated_source rv_nb_transits unreliable_astrometry".split()); r = B.rows(B.GS, d.source_id[k].values, c, 3); r.to_parquet("data/clusters/r5/gs.parquet"); print("DONE", len(r), r.tentative_parallax_bias.notna().mean() if "tentative_parallax_bias" in r else "no bias column")

@@ -14,7 +14,7 @@ if __name__=='__main__':
         j=[float(v) for v in sys.argv[2:5]]; o=one('3I',9,np.array(j)); print(json.dumps(o,indent=0)); sys.exit()
     a=json.load(open('data/solarsystem/cat/jplA2.json')); T=[dict(zip(a['fields'],x)) for x in a['data']]; T=[x for x in T if x.get('A2')]
     if sys.argv[1]=='run':
-        K,N=int(sys.argv[2]),int(sys.argv[3]); out=[]; done=set(); L=T[K::N]; f=D+f'a2c{K}.json'
+        K,N=int(sys.argv[2]),int(sys.argv[3]); L=T[K::N]; f=D+f'a2c{K}.json'; out=json.load(open(f)) if os.path.exists(f) else []; done={x['des'] for x in out}
         while len(done)<len(L):
             k=0
             for x in L:
@@ -25,7 +25,9 @@ if __name__=='__main__':
                 except Exception as ex: print('fail',d,repr(ex)[:90],flush=True); continue
                 if o: o.update(name=x['name'],cls=x['class'],A2=float(x['A2'])*1e13,sA2=float(x['A2_sigma'] or 0)*1e13,H=x['H']); out.append(o)
                 if len(done)%25==0: json.dump(out,open(f,'w')); print(len(done),flush=True)
-            if not k: time.sleep(30)
+            if not k:
+                if 'done' in open(D+'fetch.log').read().split('\n')[-2:]: print('missing',[x['pdes'] for x in L if x['pdes'] not in done]); break
+                time.sleep(30)
         json.dump(out,open(f,'w')); print('done',len(out),flush=True)
     else:
         import glob; o=[x for f in glob.glob(D+'a2c?.json') for x in json.load(open(f))]; d=pd.DataFrame(o)

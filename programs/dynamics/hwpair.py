@@ -35,12 +35,10 @@ def table(mode, s=None, th=2., cut=None, tag=""):
             return t, v, N
         fn, vn, nn = share(~H, R); cn, vcn, _ = share(~H, C, len(SH)); nh = (H & (dis * TH < lo)).sum(); fh, vh, kh = share(H, R); ch, _, _ = share(H, C, len(SH)); l = f"{lo:5d} to {hi:5d} AU {n or '':5s}: heavy usable {nh:5d} | normal {nn:4d} pairs, share {100 * fn:.2f}% (chance {100 * cn:.2f}%)"
         if mode == "blind": print(l, "| expected heavy pairs if R = 1: %.1f" % (kexp(H, R, C, w, dis, lo, hi, len(SH)))); continue
-        B = []; r0 = (fh - ch) / (fn - cn)
-        ih, il = np.flatnonzero(H), np.flatnonzero(~H)
-        for _ in range(2000):          # Gamma for the heavy counts, normal error for the normal ones
-            B.append((g.gamma(kh + .5) / max(kh, 1) * (fh if kh else 1 / max(nh, 1)) - ch) / g.normal(fn - cn, np.sqrt(vn)))
-        B = np.array(B); print(l, "| heavy %d pairs, share %.2f%% (chance %.2f%%) | R = %.2f (95%%: %.2f to %.2f)" % (kh, 100 * fh, 100 * ch, r0, *np.percentile(B, [2.5, 97.5]))); out.append((lo, hi, r0, *np.percentile(B, [2.5, 97.5])))
-    if mode == "open" and not tag: R.assign(heavy=H[R.w.values], GaiaEDR3=d.GaiaEDR3.values[R.w.values], MassH=d.MassH.values[R.w.values], Teff=d.TeffH.values[R.w.values], plx=d.Plx.values[R.w.values]).to_parquet(D + "pairs.parquet")
+        x0 = kexp(H, R, C, w, dis, lo, hi, len(SH)); xc = kexp(H, C, C, w, dis, lo, hi, len(SH)) / len(SH); ck = sum((C.sep.between(a_, b_) & (H & (dis * TH < a_))[C.w.values]).sum() for a_, b_ in zip(SB[:-1], SB[1:]) if a_ >= lo and b_ <= hi) / len(SH); net = x0 - xc
+        z = R[R.sep.between(lo, hi) & (~H)[R.w.values]]; rel = np.sqrt((w[z.w.values]**2).sum()) / max(w[z.w.values].sum(), 1e-9); B = (g.gamma(kh + .5, size=20000) - ck) / (net * g.normal(1, rel, 20000)); q = np.percentile(B, [2.5, 97.5]); out.append((lo, hi, kh, net, (kh - ck) / net, *q))
+        print(l, "| heavy %d pairs (chance %.1f), expected %.1f +- %.1f if R = 1 | R = %.2f (95%%: %.2f to %.2f)" % (kh, ck, net, net * rel, (kh - ck) / net, *q))
+    if mode == "open" and not tag: d.assign(weight=w)[["GaiaEDR3", "self", "ra", "dec", "Plx", "pmRA", "pmDE", "Gmag", "TeffH", "MassH", "heavy", "weight"]].to_parquet(D + "wd_weight.parquet"); R.assign(heavy=H[R.w.values], GaiaEDR3=d.GaiaEDR3.values[R.w.values], MassH=d.MassH.values[R.w.values], Teff=d.TeffH.values[R.w.values], plx=d.Plx.values[R.w.values]).to_parquet(D + "pairs.parquet")
     return out
 def kexp(H, R, C, w, dis, lo, hi, m):
     t = 0
@@ -50,6 +48,6 @@ def kexp(H, R, C, w, dis, lo, hi, m):
     return t
 if __name__ == "__main__":
     s = stars(); table(sys.argv[1], s)
-    if sys.argv[1] == "open":
+    if sys.argv[1] == "open" and "main" not in sys.argv:
         for th in (3., 4.): table("open", s, th, tag=f"separation above {th:.0f} arcsec")
         table("open", s, cut=lambda d: d[d.TeffH > 10000], tag="hotter than 10,000 K"); table("open", s, cut=lambda d: d[d.TeffH < 12000], tag="cooler than 12,000 K"); table("open", s, cut=lambda d: d[(d.MassH < .7) | (d.MassH > 1.05)], tag="heavy above 1.05"); table("open", s, cut=lambda d: d[(d.MassHe.between(.5, .68) & ~d.heavy) | ((d.MassHe > .9) & d.heavy)], tag="helium masses agree"); table("open", s, cut=lambda d: d[d.Plx > 10], tag="within 100 pc")

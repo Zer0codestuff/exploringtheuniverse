@@ -6,10 +6,10 @@ AT=('T05','T08','M22','W68','R17'); AS=206264.806; _T=None; C=E.C_AUD; GM=np.r_[
 def table():
     """Sun, planets, Moon on a 0.25 d grid, barycentric au, TDB days since 2010-01-01; positions and velocities for Hermite interpolation"""
     global _T
-    f=D+'plan.npz'
+    f=D+'plan2.npz'
     if _T is None:
         if not os.path.exists(f):
-            t=np.arange(-23800,11400,.25); e=E.Eph(ast=False); td=E.tcb2tdb(t); s,p=e.planets(t); np.savez(f,t=td,x=np.concatenate([s[None],p]).transpose(2,0,1)/E.K)
+            t=np.arange(-23800,43200,.25); e=E.Eph(ast=False); td=E.tcb2tdb(t); s,p=e.planets(t); np.savez(f,t=td,x=np.concatenate([s[None],p]).transpose(2,0,1)/E.K)
         z=np.load(f); x=z['x']; t=z['t']; v=np.gradient(x,t[1]-t[0],axis=0); v[2:-2]=(x[:-4]-8*x[1:-3]+8*x[3:-1]-x[4:])/12/(t[1]-t[0]); _T=(t[0],t[1]-t[0],x,v)
     return _T
 def planets(t):

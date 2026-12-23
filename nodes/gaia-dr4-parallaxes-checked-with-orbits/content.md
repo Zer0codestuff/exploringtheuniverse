@@ -1,0 +1,49 @@
+# Orbits of 36,600 giant stars confirm the Gaia DR4 parallax correction to 4 microarcseconds, without using any parallax as a reference
+
+![Offset of the Gaia parallaxes measured with orbits](figure1.png)
+
+## Result
+
+Gaia measures distances through parallax, but its parallaxes carry a small common error. The distance scale of the universe, and with it the Hubble constant, depends on knowing this error. Here it is measured with the orbits of double stars.
+
+When a star circles an unseen companion, Gaia sees the size of its orbit as an angle, and its velocities give the same size in kilometres. The two together are a distance that needs no parallax.
+
+- **Gaia DR4 parallaxes as listed are too small by 54.2 microarcseconds**: +/- 0.4 from the statistics, +/- 3 from the spread between subsamples. The sample has 36,600 giants at G 5 to 14 and parallaxes of 0.3 mas and more.
+- **After the correction that comes with DR4, 4.2 +/- 0.4 (+/- 3) are left over.** The correction is right to 7 percent for these stars, but slightly too strong.
+- **The two orbit sizes agree in scale to 0.05 percent.** This scale was left free in the fit, and it came out as 0.9999 +/- 0.0004.
+- **The leftover grows with colour**, from 1.2 +/- 0.5 for the reddest giants to 6.3 +/- 0.8 for the bluest (right panel).
+
+No fit is needed to see it: in eight separate parallax ranges the plain median gives 51 to 55 microarcseconds (left panel).
+
+## What it means for the Hubble constant
+
+For giants with the brightness and colour of nearby Cepheids (G < 11, wavenumber 1.42 to 1.50) the leftover is 7.9 +/- 1.1. If the correction is used as it is, Cepheids in the Milky Way come out slightly too close, and the Hubble constant slightly too high.
+
+An error of 4 microarcseconds changes the constant by 0.8 percent if these Cepheids are the only anchor. The range is 0.2 to 1.4 percent for leftovers of 1 to 8. This goes in the direction of the lower values, but it is far from the 8 percent of the Hubble tension. Published analyses use other anchors too, and most fit a remaining offset themselves, so the true effect on them is smaller.
+
+## How it was measured
+
+- **Stars:** the DR4 orbits that combine positions and velocities (253,233 in the main table). Kept are giants (absolute G brighter than 2.6, wavenumber below 1.50) with a total orbit error below 8 percent, periods up to 5 years but not 0.8 to 1.2, and predicted light of the companion below 4 percent.
+- **Why giants:** light from the companion shrinks the orbit that Gaia sees and would mimic an offset. A giant outshines a normal companion by about a hundred times. The light expected from each companion was computed beforehand; the data want 0.89 of it.
+- **Fair selection:** cuts use the average of the two orbit sizes, weighted so that its error is independent of their ratio.
+- **Blind analysis:** a secret offset and a secret factor were added to the data until the cuts, the model and the pass mark (scale within 1 percent of 1) were written down.
+- **Artificial data** with offsets of 0 and -60 give back 0.1 and -60.0.
+
+## What could be wrong
+
+- **Short periods disagree.** Below 0.8 years (3,505 stars) the leftover is -2.7 +/- 2.0, above 3 years it is 5.8 +/- 0.5. The cause is not known. The +/- 3 is meant to cover this, and it was widened after the result was seen: the rule fixed in advance gave only +/- 0.9.
+- **The colour trend may belong to the method** and not to Gaia. It does not follow from the predicted companion light.
+- **Two choices were made after looking at the blinded data.** Stars bluer than 1.50 were removed because their fit was poor. A second sample of 2,778 dwarfs was dropped: it disagreed by 60 microarcseconds, because many of its companions are hidden close pairs that shine.
+- **Dark companions of dwarfs are too few to measure the offset.** For the 26 whose companions are too heavy for any pair of normal stars, the orbit sizes agree with the giants to -0.2 +/- 0.6 percent.
+- **Cepheids themselves are not tested.** They pulsate, and many are bluer than 1.50.
+
+## What was known
+
+- El-Badry et al. 2026 (arXiv:2608.06453) invented this test for Gaia orbits. With 40 dark companions and their own velocities they found -36.2 +/- 5.3 microarcseconds for DR3. This node applies the idea to DR4, with giants in place of dark companions and about 900 times more systems.
+- The DR4 correction comes from quasars and double stars (Lindegren et al. 2026). The DR4 binary paper (arXiv:2612.04623) compares parallaxes from orbit fits and from single-star fits of the same data, which cannot show a common error.
+- Standard candles (arXiv:2612.30241) leave +3.9 for red clump stars, +1.8 for RR Lyrae and +2.2 for Cepheids after the correction. That is the same answer from brightness instead of geometry. They also see an offset at the red end of 13 to 14 microarcseconds and suspect dust; orbits do not depend on dust, and show 3 to 5 between the reddest and the bluest giants used here.
+
+## Files
+
+- `stars.csv.gz`: the 36,600 giants and 26 dwarfs with all input values. `companion_light` is the predicted shrinking of the orbit (natural logarithm).
+- `zplib.py`: the fit. `verify.py`: all numbers, then all orbits downloaded again.

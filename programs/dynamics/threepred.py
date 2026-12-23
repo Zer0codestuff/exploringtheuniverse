@@ -1,7 +1,7 @@
 """Predicted velocities of the three heavy dark candidates from the joint posteriors (three.py joint), with host mass spread; writes programs/dynamics/rv_<id>.csv"""
 import sys, numpy as np, pandas as pd; sys.path[:0] = ["programs/dynamics", "."]
 import joint as J; from tiorb import m2dark
-S = {4077255953522605824: (.89, .04), 5219699838168437504: (1.18, .09), 5267151117889973504: (.60, .05)}; g = np.random.default_rng(3); t = np.r_[np.arange(2026.5, 2034.01, .25)]
+S = {4077255953522605824: (.89, .04), 5219699838168437504: (1.18, .09), 5267151117889973504: (.60, .05), 1985087090548806912: (.76, .035), 1635907555050148992: (1.05, .045)}; g = np.random.default_rng(3); t = np.r_[np.arange(2026.5, 2034.01, .25)]
 for s, (m, e_) in S.items():
     h = np.load(f"data/dynamics/vol/three_{s}_2.npy"); h = h[g.integers(len(h), size=1500)]; P, e, ph, w = np.exp(h[:, 0]), h[:, 1], h[:, 2], h[:, 5]; A = h[:, 3] / h[:, 11] / P**(2 / 3); M1 = g.normal(m, e_, 1500); m2 = np.array([m2dark(a, x) for a, x in zip(A, M1)]); f = h[:, 8]; K = J.VK * 2 * np.pi / P * h[:, 3] / h[:, 11] * np.sqrt(1 - h[:, 4]**2) / np.sqrt(1 - e**2)
     x = 2 * np.pi * (t[:, None] - 2017.5) / P + ph; E = x.copy()

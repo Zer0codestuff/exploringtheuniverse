@@ -350,3 +350,7 @@ Pan-STARRS 1.19 +- 0.06; LINEAR 1.26 +- 0.10; Catalina 0.62 +- 0.09; ATLAS -0.17
   Season scatter in RA 56 -> 40, 57 -> 32, 84 -> 39 mas.
 - 3I/ATLAS (`a2cons.py 3i`, r^-2 law, no delay): 641 of 8,393 positions are affected; correction moves A1 by 0.8 to 1.8, A2 by 0.1 to 0.2, A3 by 0.2 to 0.9 (1e-10 au/d2) against JPL errors of 48, 20, 17: 0.05 sigma at most. No effect.
 - chainE.sh: runs neo.py after a2cons, then longarc.py list and run after the fetch.
+
+### 2026-12-23 01:25 New parallel goal (coordinator): risk objects with Gaia DR4, above all (29075) 1950 DA (2880)
+- Order: list of risk and mission objects with DR4 transits; prior art; forecast of A2 and the 2880 position with and without DR4, radar included (own delay and Doppler model, test on Bennu or another object); fit only if the forecast shows a clear gain, and an impact
+  probability only if JPL's own number is reproduced first by the same code without the new data. Text rule: unofficial, with uncertainty, next to JPL's, no alarm. Node A stays first.
