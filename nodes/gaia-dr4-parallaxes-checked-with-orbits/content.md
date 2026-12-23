@@ -11,13 +11,14 @@ When a star circles an unseen companion, Gaia sees the size of its orbit as an a
 - **Gaia DR4 parallaxes as listed are too small by 54.2 microarcseconds**: +/- 0.4 from the statistics, +/- 3 from the spread between subsamples. The sample has 36,600 giants at G 5 to 14 and parallaxes of 0.3 mas and more.
 - **After the correction that comes with DR4, 4.2 +/- 0.4 (+/- 3) are left over.** The correction is right to 7 percent for these stars, but slightly too strong.
 - **The two orbit sizes agree in scale to 0.05 percent.** This scale was left free in the fit, and it came out as 0.9999 +/- 0.0004.
-- **The leftover grows with colour**, from 1.2 +/- 0.5 for the reddest giants to 6.3 +/- 0.8 for the bluest (right panel).
+- **The leftover grows with colour**, from 1.2 +/- 0.5 for the reddest giants to 6.3 +/- 0.8 for the bluest (right panel). About a quarter of this trend comes from the method; without that part it runs from 1.9 to 5.8.
+- **It does not depend on the orbital period.** An apparent difference for short orbits is an artefact of the method (see below).
 
 No fit is needed to see it: in eight separate parallax ranges the plain median gives 51 to 55 microarcseconds (left panel).
 
 ## What it means for the Hubble constant
 
-For giants with the brightness and colour of nearby Cepheids (G < 11, wavenumber 1.42 to 1.50) the leftover is 7.9 +/- 1.1. If the correction is used as it is, Cepheids in the Milky Way come out slightly too close, and the Hubble constant slightly too high.
+For giants with the brightness and colour of nearby Cepheids (G < 11, wavenumber 1.42 to 1.50) the leftover is 7.9 +/- 1.1 if the scale is left free and 4.8 +/- 0.4 if it is fixed at 1. If the correction is used as it is, Cepheids in the Milky Way come out slightly too close, and the Hubble constant slightly too high.
 
 An error of 4 microarcseconds changes the constant by 0.8 percent if these Cepheids are the only anchor. The range is 0.2 to 1.4 percent for leftovers of 1 to 8. This goes in the direction of the lower values, but it is far from the 8 percent of the Hubble tension. Published analyses use other anchors too, and most fit a remaining offset themselves, so the true effect on them is smaller.
 
@@ -31,8 +32,10 @@ An error of 4 microarcseconds changes the constant by 0.8 percent if these Cephe
 
 ## What could be wrong
 
-- **Short periods disagree.** Below 0.8 years (3,505 stars) the leftover is -2.7 +/- 2.0, above 3 years it is 5.8 +/- 0.5. The cause is not known. The +/- 3 is meant to cover this, and it was widened after the result was seen: the rule fixed in advance gave only +/- 0.9.
-- **The colour trend may belong to the method** and not to Gaia. It does not follow from the predicted companion light.
+- **Short periods seemed to disagree, and this is now explained.** Below 0.8 years (3,505 stars) the fit leaves -2.7 +/- 2.0, above 3 years 5.8 +/- 0.5. The first version of this node could not say why. The cause is the weighting: an orbit whose size is measured too large by chance looks more precise than it is and counts too much. This matters most for small orbits. Artificial data with the same leftover of 4.0 at every period give 0.2 and 4.5. With the scale fixed at 1 the match is closer: 0.3 and 4.5 expected, 0.1 and 4.0 found. Over all periods the effect cancels to within 0.1.
+- **No other trace of the year or of Gaia's scanning pattern.** With the real observing times of 200 of the stars, errors of orbit size and parallax are unrelated on average at every period. Only within about 10 percent of one year do single stars become unreliable, and 0.8 to 1.2 years was left out from the start. Seventy-five narrow period ranges scatter as expected from their errors.
+- **The +/- 3 was widened after the result was seen**, because of the short periods; the rule fixed in advance gave +/- 0.9. It is kept, because the sky and colour ranges still differ by this much.
+- **The rest of the colour trend may also belong to the method** and not to Gaia. It does not follow from the predicted companion light.
 - **Two choices were made after looking at the blinded data.** Stars bluer than 1.50 were removed because their fit was poor. A second sample of 2,778 dwarfs was dropped: it disagreed by 60 microarcseconds, because many of its companions are hidden close pairs that shine.
 - **Dark companions of dwarfs are too few to measure the offset.** For the 26 whose companions are too heavy for any pair of normal stars, the orbit sizes agree with the giants to -0.2 +/- 0.6 percent.
 - **Cepheids themselves are not tested.** They pulsate, and many are bluer than 1.50.
