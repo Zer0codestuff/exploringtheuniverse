@@ -14,7 +14,8 @@ astronomers think. Findings target the Flywheel problem "Mapping the Universe" (
 - `programs/allsky`: streaming engine over the bulk epoch data, shared.
 
 ## Environment
-- Python: `.venv/bin/python` (3.12). Install with `uv pip install --python .venv/bin/python <pkg>`.
+- Python: `.venv/bin/python` (3.12), shared by all agents, versions fixed in `requirements.txt`. Never install into it while jobs run: a new package can downgrade numpy or pandas and break every job that starts.
+  Put extra packages in an own environment: `uv venv data/<program>/venv && uv pip install --python data/<program>/venv/bin/python <pkg>`.
 - Machine: 16 cores, 31 GB RAM, no GPU, about 100 MB/s downlink. It cannot be rebooted remotely.
 - Run every heavy job through `bin/capped` (`MEM=4G` default, never above 7G). All capped jobs share an 18 GB, 14-core slice; a job over its cap is killed alone. Use at most 3 processes per agent.
 - Python started outside `bin/capped` gets a MemoryError at 4 GB (`etu_guard` in `.venv`): an uncapped job once killed a whole agent session. Start
