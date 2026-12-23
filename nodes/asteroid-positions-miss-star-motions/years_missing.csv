@@ -1,0 +1,32 @@
+survey,year,years_missing,error
+ATLAS (Gaia2),2019.233,4.44,0.183
+ATLAS (Gaia2),2020.011,4.489,0.086
+ATLAS (Gaia2),2020.985,5.271,0.088
+ATLAS (Gaia2),2021.928,5.791,0.105
+ATLAS (Gaia2),2022.931,6.888,0.105
+ATLAS (Gaia2),2024.014,8.085,0.089
+ATLAS (Gaia2),2025.006,8.998,0.075
+ATLAS (Gaia2),2025.884,9.421,0.078
+Catalina (Gaia2),2019.065,0.666,0.115
+Catalina (Gaia2),2020.029,0.16,0.086
+Catalina (Gaia2),2021.011,0.399,0.07
+Catalina (Gaia2),2022.057,0.241,0.076
+Catalina (Gaia2),2023.079,0.35,0.083
+Catalina (Gaia2),2024.029,0.275,0.074
+Catalina (Gaia2),2025.03,0.894,0.071
+Catalina (Gaia2),2025.998,0.595,0.093
+"Pan-STARRS (Gaia1 with public debiasing, Gaia3E)",2019.063,-0.873,0.063
+"Pan-STARRS (Gaia1 with public debiasing, Gaia3E)",2020.015,-0.377,0.039
+"Pan-STARRS (Gaia1 with public debiasing, Gaia3E)",2020.963,-0.268,0.03
+"Pan-STARRS (Gaia1 with public debiasing, Gaia3E)",2021.963,0.436,0.05
+"Pan-STARRS (Gaia1 with public debiasing, Gaia3E)",2022.963,-0.169,0.054
+"Pan-STARRS (Gaia1 with public debiasing, Gaia3E)",2023.965,0.831,0.037
+"Pan-STARRS (Gaia1 with public debiasing, Gaia3E)",2024.993,0.215,0.033
+"Pan-STARRS (Gaia1 with public debiasing, Gaia3E)",2025.877,0.06,0.04
+P07 (Gaia2),2020.433,15.453,1.718
+P07 (Gaia2),2021.119,20.189,0.321
+P07 (Gaia2),2021.943,19.308,0.221
+P07 (Gaia2),2022.902,20.575,0.255
+P07 (Gaia2),2023.87,23.01,0.566
+P07 (Gaia2),2025.066,22.745,0.479
+P07 (Gaia2),2025.838,23.431,0.354

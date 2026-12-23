@@ -1,0 +1,9 @@
+"""The longest unidentified sources: motion night by night, distance to planets and bright stars, magnitude."""
+import sys; sys.path[:0]=['programs/solarsystem/src','.']
+import numpy as np,pandas as pd,ephem as E; from unk_look import tracks,D; from gdr4 import tap
+o,t=tracks('type5.parquet'); e=E.Eph(ast=False); n=t.groupby('source_id').n.sum().sort_values(ascending=False).index[:int(sys.argv[1]) if len(sys.argv)>1 else 4]
+for s in n:
+    g=t[t.source_id==s]; a,b=g.iloc[0],g.iloc[-1]; ra=np.degrees(np.unwrap(np.arctan2(g.y,g.x))); de=np.degrees(np.arcsin(g.z)); T=g.t-g.t.mean(); c=np.cos(np.radians(de.mean())); p=np.polyfit(T,ra,2); q=np.polyfit(T,de,2); r1=np.hypot((ra-np.polyval(p,T))*c,de-np.polyval(q,T))*3600; mr,md=p[1]*c*150,q[1]*150
+    _,P=e.planets(np.array([g.t.mean()])); G=g[['gx','gy','gz']].mean().values; d=P[:,:,0]/E.K-G; d/=np.linalg.norm(d,axis=1)[:,None]; u=g[['x','y','z']].mean().values; u=u/np.linalg.norm(u); sp=np.degrees(np.arccos(d@u)); k=np.argsort(sp)[:2]; R0,D0=ra.mean()%360,de.mean()
+    st=tap.tap(f"select top 3 source_id,ra,dec,phot_g_mean_mag from gaiadr3.gaia_source where 1=contains(point(ra,dec),circle({R0:.5f},{D0:.5f},1.0)) and phot_g_mean_mag<9 order by phot_g_mean_mag"); m=o[(o.source_id==s)]; gm=m.g_mag.dropna()
+    print(f"{s} n {len(m)} transits {len(g)} {pd.Timestamp('2010-01-01')+pd.Timedelta(days=a.t):%Y-%m-%d} span {b.t-a.t:.2f} d  at {R0:.2f} {D0:.2f}  rate RA {mr:+.2f} Dec {md:+.2f} arcsec/h  curved fit leaves rms {np.sqrt((r1**2).mean()):.2f} arcsec (parallax of the L2 orbit included)  G {gm.mean():.2f} +- {gm.std():.2f} ({len(gm)})  nearest planets {[(E.PL[i],round(float(sp[i]),1)) for i in k]}  bright stars within 1 deg {[(round(x.phot_g_mean_mag,1),round(float(np.hypot((x.ra-R0)*c,x.dec-D0)),2)) for x in st.itertuples()]}",flush=True)

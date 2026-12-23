@@ -1,0 +1,18 @@
+"""Data files of nodes/halo-stars-substellar-companions"""
+import numpy as np, pandas as pd, shutil; from sklearn.decomposition import PCA; O = 'programs/planets/out/'; N = 'nodes/halo-stars-substellar-companions/data/'
+d = pd.read_pickle(O + 'halo_d.pkl'); g = pd.read_parquet('data/planets/halo/gse.parquet').drop_duplicates('source_id').set_index('source_id'); g = g[g.index.isin(d.index)]; d['origin'] = g.grp.reindex(d.index).fillna(''); r = (g.cls == 'halo') & (g.Lz3 < -.5) & g.feh.between(-1.6, -.7) & (g.grp != 'gse'); d.loc[r.index[r], 'origin'] = 'retrograde'; d['origin_weight'] = g.w.reindex(d.index)
+k = d.cls.isin(['halo', 'thick2', 'thin2']) | d.origin.ne(''); u = d[k].copy(); u['group'] = u.cls.map(dict(halo='halo', thick2='thick', thin2='thin', thick='thick_old', thin='thin_old'))
+c = dict(group='group', origin='origin', origin_weight='origin_weight', ra='ra', dec='dec', phot_g_mean_mag='G', plx='parallax', parallax_error='parallax_error', feh='fe_h', v='speed', Lz='Lz', M='star_mass', n='transits', S='S', S_acc='S_acc', lfv='log10_fap_visit', P='period', m='companion_mass', rms1='rms_after', se='expected_rms', dM='above_sequence_colour')
+s = u[list(c)].rename(columns=c); s.index.name = 'source_id'; s.round(dict(ra=6, dec=6, G=3, parallax=4, parallax_error=4, fe_h=2, speed=1, Lz=0, star_mass=4, S=3, S_acc=3, log10_fap_visit=2, period=3, companion_mass=4, rms_after=4, expected_rms=4, above_sequence_colour=3, origin_weight=4)).to_csv(N + 'stars.csv.gz')
+j = pd.read_parquet(O + 'halo_inj.parquet'); j = j[j.sid.isin(s.index)]; j[['sid', 'P', 'm', 'S', 'Sacc', 'Pf', 'mf']].rename(columns=dict(sid='source_id', P='true_period', m='true_mass', Sacc='S_acc', Pf='period', mf='companion_mass')).round(dict(true_period=2, true_mass=3, S=2, S_acc=2, period=2, companion_mass=3)).to_csv(N + 'injections.csv.gz', index=False)
+x = pd.read_parquet('data/planets/halo/xp4.parquet').drop_duplicates('source_id').set_index('source_id'); q = d[d.cls.isin(['halo', 'thick2', 'thin2'])].join(x, how='inner'); q = q[q.bp_coefficients.notna() & q.MG.notna()]; A = np.stack(q.bp_coefficients)[:, :30]; B = np.stack(q.rp_coefficients)[:, :30]; F = np.hstack([A / B[:, :1], B[:, 1:] / B[:, :1]]); F = np.sign(F) * abs(F) ** .5
+Z = PCA(14, random_state=0).fit_transform((F - np.median(F, 0)) / (1.48 * np.median(abs(F - np.median(F, 0)), 0) + 1e-3).clip(1e-2)); Z = Z / Z.std(0); z = pd.DataFrame(Z.round(4), q.index, [f'x{i}' for i in range(14)]); z.insert(0, 'absolute_G', q.MG.round(3)); z.insert(1, 'quiet', ((q.S < 12) & (abs(Z) < 6).all(1) & (q.parallax_error / q.parallax < .03)).astype(int)); z.index.name = 'source_id'; z.to_csv(N + 'spectra.csv.gz')
+for f in ('tracks.csv', 'transits.csv.gz', 'template.npz'): shutil.copy(O + 'winexp_halo_' + f, N + 'windows_' + f)
+print(len(s), len(j), len(z)); print(s.groupby(['group', 'origin']).size())
+import os, sys; os.environ['SMP'] = 'halo'; sys.path.insert(0, 'programs/planets/src'); from ucdbase import *
+g = cat(); L = u[u.group.isin(['halo', 'thick', 'thin']) & u.det & u.P.between(100, 2500) & u.m.between(5, 25)].index; t = pd.read_parquet(TR, filters=[('sid', 'in', list(L))]).drop_duplicates(['sid', 'tid']); E = []
+for s_ in L:
+    st = ustar(s_, t[t.sid == s_], g.loc[s_], floor=FL, clip=7.); b = st.b; e = pd.DataFrame(dict(source_id=s_, transit_id=b.tid.astype('int64'), t=b.t, scan_angle=b.th, parallax_factor=b.fw, w=st.y0, sigma=st.e0, fov=b.fov))
+    for i in range(5, st.X.shape[1]): e[f'nuis{i - 4}'] = st.X[:, i]; e[f'nuis{i - 4}_sigma'] = 1 / st.prior[i]
+    E.append(e)
+pd.concat(E).to_csv('nodes/halo-stars-substellar-companions/data/signals_astrometry.csv.gz', index=False, float_format='%.8g'); print('astrometry', len(E))

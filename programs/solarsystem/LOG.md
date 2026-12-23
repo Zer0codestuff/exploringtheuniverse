@@ -372,11 +372,11 @@ Pan-STARRS 1.19 +- 0.06; LINEAR 1.26 +- 0.10; Catalina 0.62 +- 0.09; ATLAS -0.17
 - 1 who are they (match against everything known today, control: about 200 hidden known asteroids, false match rate from shifted positions or dates); 2 rank what is left by rules written BEFORE looking; 3 was 2I or 1I in the field; 4 count and identify wrong names.
 - Claim rule: one orbit fits all Gaia positions at the mas level AND predicts an independent detection not used in the fit. Nothing is submitted anywhere.
 
-### 2026-12-23 04:55 Resumed after a break; first read of the near-Earth runs found a numerical fault
+### 2026-12-23 04:51 Resumed after a break; first read of the near-Earth runs found a numerical fault
 - neo.py, longarc.py, chainE.sh all finished. But for the risk list the median shift of the whole orbit came out as exactly 0.000 for two weights: normal equations of short arcs are too ill-conditioned and gave negative chi2, cut to 0. Those numbers are NOT to be used. Fix: singular value decomposition of the weighted design (`response.shift`). Rerun.
 - Matcher (`unk_match.py`) runs: 1.6 million orbits against 341 control targets in 446 s. Control not yet evaluated. unk_get.py stopped or finished near source 12,000 of 13,637 unnumbered (to be checked).
 
-### 2026-12-23 05:05 Unknown DR4 objects: control passed, rules fixed before the look
+### 2026-12-23 04:52 Unknown DR4 objects: control passed, rules fixed before the look
 - First description (`unk_look.py`; seen at 02:10, before these rules): 1,957 sources, 720 with a single transit, longest span 5.75 d, G 18.7 to 20.7, elongation 44 to 136 deg, rate 6.9 to 106 arcsec/h, 562 at ecliptic latitude above 40 deg.
   The long ones (296, 152, 133, 95 observations) are nothing special in kind: 40, 23, 17, 11 nearly consecutive transits near the turning points of the scan (elongation 134 to 136 deg), rates 22 to 38 arcsec/h as in the main belt.
 - Prior art: DPAC (arXiv 2612.04628) says most misses come from poor orbits whose ephemerides are off by arcseconds or more. In DR3 (Tanga et al. 2023) 712 of 1,320 were identified afterwards (567 asteroids). A Zenodo preprint of 2026 treats distant objects only.
@@ -386,3 +386,42 @@ Pan-STARRS 1.19 +- 0.06; LINEAR 1.26 +- 0.10; Catalina 0.62 +- 0.09; ATLAS -0.17
 - RANKING of the rest: score 1 point each for (a) no bound orbit with 1.6 < a < 5.5 au, e < 0.5 fits position and rate (scan over distance and radial velocity), (b) absolute ecliptic latitude above 40 deg AND not reproduced by (a), (c) elongation below 60 deg and a solution inside 1.05 au,
   (d) rate below 3 arcsec/h (distant), (e) only hyperbolic solutions, (f) solution co-orbital with the Earth (a 0.98 to 1.02, e < 0.2) preferred by (a) failing. High latitude alone is not strange: Gaia looks there and Hungarias, Phocaeas and Pallas-like orbits live there.
   At least 2 transits are required, single transits are listed but not ranked.
+
+- 04:58 CORRECTION of the 04:51 entry: the zeros were not a numerical fault. The stable method gave the same zeros. Cause: my station positions ignored precession (0.36 deg by 2025, about 40 km); for objects near the Earth that shifts predictions by several arcsec, so my 4 sigma cut
+  removed the ATLAS positions themselves. Fixed with erfa (GST and precession-nutation) in `response.topo`. All three runs (neo, longarc, a2cons) are repeated; the earlier A2 counts (0, 0, 3 of 326 to 337) must be confirmed.
+- The four longest unidentified DR4 sources (`unk_four.py`): 2017-09-30 (40 transits, 5.75 d, 30 arcsec/h, G 20.12), 2017-03-09 (23, 4.25 d, 38 arcsec/h, G 20.25), 2017-04-06 (17, 2.33 d, 25 arcsec/h, no G), 2019-09-09 (11, 2.00 d, 22 arcsec/h, G 20.14).
+  Smooth motion, steady magnitude (0.05), more than 37 deg from every planet, no star brighter than G 5 within 1 deg: real moving bodies with main belt or Phocaea-like rates, not satellites, stars or artefacts.
+
+### 2026-12-23 05:05 Unknown DR4 objects: most of the 1,957 are not moving objects at all (first result, checks running)
+- Identification with the rules of 04:52 (`unk_id.py type5`): class A (within 60 arcsec, offsets equal within 3 arcsec, magnitude within 1.5) 105 of 1,957 sources, 97 of the 1,237 with two or more transits, 1 ambiguous, V-G 0.18; class B (one-opposition orbits) 23. False rate from moved dates: running (shift7, shift20).
+- NEW TEST, not in the 04:52 rules, thought of after seeing that the identified sources sit at elongation 133 deg and the others at 47 deg: `unk_vel.py` compares the along-scan speed inside one transit (40 s, 9 CCDs) with the displacement between the first two transits.
+  Control, known asteroids: 102 of 108 pairs agree within 3 arcsec/h in both transits. Identified sources: 90 of 97. Unidentified: 86 of 1,021. The 935 others have speeds near ZERO inside each transit (median 1.2 arcsec/h; known asteroids 8.9): two detections of things that stand still, linked by mistake.
+  They lie at low galactic latitude (median |b| 14.5 deg) and mostly in the first year of the mission. Single transits: median speed 1.9 arcsec/h, so most of them stand still too.
+- Being checked: `unk_star.py`, are there Gaia DR4 stars at those positions, against positions moved by 8 arcsec.
+- FAULT found: the first 25 entries of a2c0.json come from the run with the wrong station positions. They are removed and recomputed when chainF ends.
+- For about two minutes four of my jobs ran at once (limit three). The star check was stopped; it restarts when chainF ends.
+
+### 2026-12-23 05:23 Node A written, clean check running; corrected consequences (station fault fixed, all numbers of 02:05 and 02:2x replaced)
+- Shift caused by the star motions, ATLAS weight 1.0 / 0.5 / 0.25 arcsec. Risk list: 222 of 1,484 objects affected, along the least known direction max 0.16 / 0.26 / 0.51 sigma, all six elements max 0.53 / 0.79 / 1.66.
+  Objects with coming approaches (267): six elements max 1.9 / 5.1 / 11.4 sigma, above 1: 2 / 19 / 112 (best-known orbits, tiny formal errors). Approach distance where own error is below twice JPL's (184 to 189 approaches): median 0.02 / 0.04 / 0.08, max 0.54 / 0.65 / 1.35 of JPL's error, above 1: 0 / 0 / 2.
+  Exception (242450) in 2029 at 7 million km: 13 km against own error 9 km (JPL 0.3 km). Published A2: 329 to 341 comparable, above 1 sigma 0 / 0 / 3 (11398, 1865, 85953). Long arcs: 0 of 500 with ATLAS above half of the positions and no radar or Gaia (95% limit 13 of 2,219).
+- `content.md`, `node.json`, figure done; `bin/cleanverify asteroid-positions-miss-star-motions` started 05:23.
+
+### 2026-12-23 05:27 Unknown DR4 objects: two thirds are stars, 175 are real movers, 62 of these are not in the MPC catalogue
+- False match rate with dates moved by 7 days: 0 of 1,237 sources with two or more transits, 3 of 1,957 in total. So the 105 identifications are safe.
+- `unk_star.py`: a Gaia DR4 star lies within 0.5 arcsec of 98.3% of the transits without inside motion (1,679), against 1.5% at positions moved by 8 arcsec. Census (`unk_sum.py`, census.csv; 91 sources have no transit with three CCD positions and are not judged):
+  1,274 sources: every transit on a star that stands still; 270: at least one transit on a star and the motions disagree; 175: real movers, motion inside the transit = motion between transits; 58 single transits that move and have no star; 50 single without star and motion; 38 unclear; 1 star near but motion agrees.
+- Of the 175 real movers 90 are class A, 23 class B (one-opposition orbits), 62 have no match among 1.6 million orbits.
+- Ranging (`unk_orb.py`, checked on 40 known asteroids) and free fits (`unk_fit.py`): nearly all 62 allow normal main belt orbits. Special ones:
+  -4164632357 (2017-04-06, 17 transits, no magnitude): a 3.005 +- 0.03, e 0.823 +- 0.002, i 4.244 +- 0.004, q 0.5325 +- 0.001, r 1.72. These are the elements of comet 45P/Honda-Mrkos-Pajdusakova (perihelion 2016-12-31); to be confirmed with JPL positions.
+  -4160833562 and -4158277800 are one object: joint fit over 4.83 d, chi2 109 for 234 degrees of freedom, a 2.553 +- 0.002, e 0.281, i 11.42. -4160252528 (23 transits, 4.25 d): a 2.431 +- 0.001, e 0.254, i 22.75. -4157684062: every orbit has q near 1.0 (near-Earth or Mars crosser), 3 transits.
+- NEXT: comets with JPL positions, irregular satellites, linking of all pairs, isolated tracklet file of the MPC (read only) for an independent detection; then the wrong names (match running, matchu.log).
+
+### 2026-12-23 05:37 Node A finished: `nodes/asteroid-positions-miss-star-motions`, `bin/cleanverify` exit 0 (all 6 tests, 629 s)
+
+### 2026-12-23 05:37 Unknown DR4 objects: four are comets, some have tracklets in the MPC isolated tracklet file
+- `unk_comet.py` (4,099 comets of JPL, rough two-body search within 4 deg, then exact JPL positions seen from Gaia): 45P/Honda-Mrkos-Pajdusakova (-4164632357, 0.39 arcsec), 315P/LONEOS (-4161343285, 0.40), 96P/Machholz (-4172281477, 0.11), P/2017 TW13 Lemmon (-4171251926, 0.25). So 58 real movers stay unmatched.
+  Three sources within 1 deg of Saturn are not its outer moons Phoebe, Albiorix, Siarnaq, Paaliaq, Tarvos, Ijiraq, Ymir, Kiviuq, Erriapus, Mundilfari, Skathi; two of them are matched to known asteroids.
+- `unk_itf.py` (file itf.txt.gz of 2026-12-23, read only; 987,273 tracklets of 2014 to 2020): tracklets within 12 days on the path predicted from the Gaia orbit alone, rate within 4 arcsec between first and last position. For the well determined orbits (limit 20 arcsec):
+  -4159412197 with ZJ9DEE5 (G96, +6.73 d, 0.2 arcsec), -4164401278 with C1CY7C2 (G96, -7.37 d, 1.8), -4159179792 with C15X2D2 (G96, -4.29 d, 3.1). For weaker orbits: -4163210692 with P10HVTu (F51), -4158481698 with C14F5P2 and C15X2D2 (G96). One source (-4172291197) has a limit of 3 deg and only chance hits.
+  C15X2D2 lies on the path of two Gaia sources: they are probably one object. "sep" is the smallest over the sampled orbits, so the honest error comes from the joint fits and from a run with shifted dates. NEXT.

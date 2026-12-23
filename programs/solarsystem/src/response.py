@@ -56,14 +56,15 @@ def state(des,t0):
     v=[float(a) for a in re.findall(r'=\s*(-?\d\.\d+E[+-]\d+)',t[t.index('$$SOE'):t.index('$$EOE')])]; return np.array(v[:6])
 _P=None
 def topo(st,t):
-    """station from the geocentre, au (equator of date taken as J2000: error below 0.03 arcsec for objects beyond 0.1 au)"""
+    """station from the geocentre, au in J2000 axes, with precession and nutation"""
     global _P
     if _P is None:
         _P={}
         for l in open('data/solarsystem/cat/ObsCodes.html'):
             try: _P[l[:3]]=(np.radians(float(l[4:13])),float(l[13:21]),float(l[21:30]))
             except ValueError: pass
-    p=np.array([_P.get(s,(0,0,0)) for s in st]); ut=t-69.2/86400; th=np.radians((280.46061837+360.98564736629*(ut+3652.5-.0))%360)+p[:,0]; return np.c_[p[:,1]*np.cos(th),p[:,1]*np.sin(th),p[:,2]]*6378.137/E.AU
+    import erfa
+    p=np.array([_P.get(s,(0,0,0)) for s in st]); tt=55197+np.asarray(t); u1=tt-69.2/86400; th=erfa.gst06a(2400000.5,u1,2400000.5,tt)+p[:,0]; x=np.c_[p[:,1]*np.cos(th),p[:,1]*np.sin(th),p[:,2]]; return np.einsum('nji,nj->ni',erfa.pnm06a(2400000.5,tt),x)*6378.137/E.AU
 def bias(R,st):
     """position error by the recipe (arcsec) and flag of the affected positions"""
     from recipe import offset,cd

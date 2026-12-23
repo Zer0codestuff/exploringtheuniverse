@@ -115,7 +115,7 @@ def slope(v, o):
     cv = np.linalg.pinv((X[k] * w[k, None]).T @ (X[k] * w[k, None])) * ((r[k] * w[k]) ** 2).sum() / max(k.sum() - 5, 1); return b[0], np.sqrt(cv[0, 0]), s, D2[k].std(), k.sum()
 IX = {s: np.where((Z['sid'] == s) & good)[0] for s in np.unique(Z['sid'])}; V = {s: visits(i) for s, i in IX.items()}; G_ = pd.Series({s: np.median(Z['A'][i]) for s, i in IX.items()}); RF = [s for s in V if s in set(refs) and len(V[s]) > 20]
 if __name__ == '__main__' and act == 'export':                    # per-transit widths, templates and tracks for the nodes
-    r = pd.read_csv(f'programs/planets/out/winlight_{grp}.csv').set_index('source_id'); keep = [s for s in r.index if grp != 'halo' or L.m[L.source_id == s].iloc[0] < 80]; O2 = f'programs/planets/out/winexp_{grp}_'
+    r = pd.read_csv(f'programs/planets/out/winlight_{grp}.csv').set_index('source_id'); keep = [s for s in r.index if grp != 'halo' or L.m[L.source_id == s].iloc[0] < 400]; O2 = f'programs/planets/out/winexp_{grp}_'
     with Pool(3) as p_: o = p_.starmap(track, [(s, L.P[L.source_id == s].iloc[0], L.M[L.source_id == s].iloc[0]) for s in keep])
     pd.DataFrame([dict(source_id=s, period=q['P'], e=q['e'], phase=q['ph'], A=q['ti'][0], B=q['ti'][1], F=q['ti'][2], G=q['ti'][3], sep=q['sep'], a=q['a'], ff=r.ff[s], eff=r.eff[s], refmed=r.refmed[s], refsc=r.refsc[s], equal=r.equal[s]) for s, q in zip(keep, o)]).to_csv(O2 + 'tracks.csv', index=False)
     v = pd.concat([V[s].assign(source_id=s, role='target' if s in set(keep) else 'ref', flux=G_[s]) for s in keep + RF]).reset_index(); v = v[['source_id', 'role', 'flux', 'tid', 't', 'th', 'fov', 'q', 'w', 'n']].rename(columns=dict(tid='transit_id')); v.round(dict(t=6, th=6, q=2, w=8, flux=1)).to_csv(O2 + 'transits.csv.gz', index=False)
