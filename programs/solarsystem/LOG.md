@@ -335,3 +335,18 @@ Pan-STARRS 1.19 +- 0.06; LINEAR 1.26 +- 0.10; Catalina 0.62 +- 0.09; ATLAS -0.17
 - Star choice (`starw.py`): best fit with stars of G 14 to 16 (factor 0.88), 0.93 for G 15 to 17, 1.02 for G 17 to 19. Fine structure of the star field: ATLAS 0.46 +- 0.05, Catalina UCAC4 0.98 +- 0.08, nulls -0.32 and +0.37: weak test. |b| 0 to 90: factor 0.72 to 0.89 while the star motion triples.
 - Scan of all stations (`who.py`, `p07.py`): also P07 (label V: 20 years missing in 2020.6, 24 in 2026.1, stars at J2000), D29 (label q, 14 to 19 years until 2020.5, -1.7 in 2021.3), J43 (q, u), DECam with label X (18 years at 2024.5), PTF label N. ZTF label U grows 0.6 per year from about 2015 to 2016. Rubin X05 clean (0.05 +- 0.01).
 - `recipe.py`: offset = -0.93 mu (t - T0), table `data/solarsystem/pm/starfield.npy`. `contrib.py`: exact linear share of each survey in the false A2 (rerun with station-matched labels).
+
+### 2026-12-23 01:00 (clock) Contributions, plan of two nodes, coordinator's independent result
+- `contrib.py` (32,383 asteroids, exact linear response, fits with Gaia): share of the smooth false A2 pattern: Pan-STARRS Dec 0.23, RA 0.08, LINEAR RA 0.17, other RA 0.24, all offsets 0.71 (0.3 unexplained); star motions of ATLAS 0.002, all affected stations 0.007.
+  So the missing star motions do NOT make the smooth pattern. They give each asteroid its own false A2: rms 24e-16 au/d2 (ATLAS), 36e-16 (all), median 12 and 20e-16, on average negative and largest for bright bodies (-40 to -49e-16 for H < 14; real force at 5 km about 23e-16). `falsemap.py`.
+- `ulabel.py`, label Gaia1 as reported / after the Eggl table: ZTF 1.08 / 0.59, ATLAS 1.15 / 0.68, Catalina 1.05 / 0.60, Pan-STARRS 0.44 / -0.02.
+- Coordinator's independent test (60 asteroids, JPL orbits; coordinator_review/atlas_pm_result.txt): ATLAS Gaia2 1.01 +- 0.02, Catalina Gaia2 0.10 +- 0.04, Pan-STARRS Gaia3E 0.03 +- 0.03, ZTF Gaia1 1.28 +- 0.09. Difference to my 0.88 to 0.93 is the honest systematic error, about 0.1.
+- PLAN: node A `asteroid-positions-miss-star-motions` first (size, growth, recipe, consequences, clean check). B (smooth pattern) only if it changes a published conclusion, else a paragraph in the census node. Then the family clocks.
+- Running: `fetchneo.py` (pm/fetch.log), `a2cons.py run 0 1` (pm/a2cons.log), node verify.py on 40 asteroids (pm/verify.log). To do: `neo.py run 0 1`, `longarc.py list; run; read`, `contrib.py nogaia 0 1 12`, `a2cons.py read`, `a2cons.py 3i A1 A2 A3`.
+
+### 2026-12-23 01:15 Independent check of the node passes on 40 random asteroids (JPL orbits, no pipeline)
+- verify.py (87,160 positions, 829 s): ATLAS Gaia2 k 0.96 +- 0.02 (RA 0.97, Dec 0.85 +- 0.04), Catalina Gaia2 0.04 +- 0.04, Pan-STARRS Gaia3E 0.03 +- 0.03, Catalina UCAC4 0.90 +- 0.06, P07 Gaia2 2.46 +- 0.11 (more than 1 because the epoch is not 2015.5 but near 2000),
+  Gaia1: ATLAS 1.44 +- 0.16, Catalina 1.45 +- 0.26, ZTF 1.22 +- 0.11, Pan-STARRS 0.44 +- 0.04. Free date for ATLAS 2014.1 +- 0.5, growth 0.83 +- 0.05. Mean Dec offset +31, +39, +42, +57, +61 mas, expected +25, +37, +46, +61, +68.
+  Season scatter in RA 56 -> 40, 57 -> 32, 84 -> 39 mas.
+- 3I/ATLAS (`a2cons.py 3i`, r^-2 law, no delay): 641 of 8,393 positions are affected; correction moves A1 by 0.8 to 1.8, A2 by 0.1 to 0.2, A3 by 0.2 to 0.9 (1e-10 au/d2) against JPL errors of 48, 20, 17: 0.05 sigma at most. No effect.
+- chainE.sh: runs neo.py after a2cons, then longarc.py list and run after the fetch.

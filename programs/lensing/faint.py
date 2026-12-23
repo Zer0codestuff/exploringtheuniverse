@@ -45,7 +45,7 @@ def astro(sid):
     b = epochs.bin_transits(epochs.ccds(x)); ra, de = x.ra0.iloc[0], x.dec0.iloc[0]
     if len(b) < 20: return None
     pE, pN = ephem.factors(b.t.values * ephem.YR + ephem.TREF, ra, de); bad = x.multipeak.astype(str).str.lower().eq("true") | x.blended.astype(str).str.lower().eq("true")
-    return [b[c].values.astype(float) for c in ("t", "th", "w", "s", "chi", "fw")] + [pE, pN], ra, de, set(x.transit_id[bad])
+    b["s"] = b.s / np.sqrt(np.maximum(b.chi, 1.)); return [b[c].values.astype(float) for c in ("t", "th", "w", "s", "chi", "fw")] + [pE, pN], ra, de, set(x.transit_id[bad])
 JN = "c ca cp t0 tE u0 phi piE thE plx G0 c0 noise rms k ek".split(); SC = "nt c5 c7 c9 cl co t0 tE u0 thE phi P aphot plx eplx pmra pmdec acc_ra acc_de nin".split()
 def fit1(a):
     import scan, joint, refine, ephem, phot; from chan_a import nev

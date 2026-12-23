@@ -1,94 +1,54 @@
-"""Joint astrometric + photometric lens fit in numba, with a sign control.
-
-joint(..., sg): sg=+1 is a real lens (the star brightens by A(u)); sg=-1 is the impossible mirror lens (it fades by the same amount).
-A binary or an artefact has no preference between the two, so the number of sg=-1 detections measures the false alarms of sg=+1.
-Photometric errors are the robust scatter between successive transits (never below the formal ones); tp must be sorted; residuals are capped at 5 sigma.
-"""
-import os, sys, numpy as np
-from numba import njit
-R = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); sys.path[:0] = [R, R + "/programs/allsky", R + "/programs/lensing"]
-from scan import qr, solve, capped, FLOOR, CAP
-from refine import lens_vec
-
-@njit(cache=True, fastmath=True, error_model="numpy")
-def dmag(q, t, pE, pN, dm):
-    tE = np.exp(q[1]); pi = np.exp(q[4]); s = np.sin(q[3]); c = np.cos(q[3])
-    for i in range(len(t)):
-        x = (t[i] - q[0]) / tE; a = x * s + q[2] * c - pi * pE[i]; b = x * c - q[2] * s - pi * pN[i]; u2 = a * a + b * b; dm[i] = -1.0857362 * np.log((u2 + 2) / np.sqrt(u2 * (u2 + 4) + 1e-12))
-
-@njit(cache=True, fastmath=True, error_model="numpy")
-def res(q, t, S, C, pE, pN, n, Q, yp, w, tp, qE, qN, m, wp, sg, D, dm, dp, r):
-    lens_vec(q, t, S, C, pE, pN, n, D, dm)
-    for i in range(n): D[i] *= w[i]
-    for a in range(5):
-        s = 0.
-        for i in range(n): s += Q[a, i] * D[i]
-        for i in range(n): D[i] -= s * Q[a, i]
-    a = 0.; b = 1e-12
-    for i in range(n): a += D[i] * yp[i]; b += D[i] * D[i]
-    th = max(a / b, 0.)
-    for i in range(n): r[i] = yp[i] - th * D[i]
-    dmag(q, tp, qE, qN, dp); a = 0.; b = 1e-12
-    for i in range(len(tp)): a += wp[i] * wp[i] * (m[i] - sg * dp[i]); b += wp[i] * wp[i]
-    a /= b
-    for i in range(len(tp)): r[n + i] = (m[i] - sg * dp[i] - a) * wp[i]
-    return th
-
-@njit(cache=True, error_model="numpy")
-def lmj(q0, lo, hi, step, A, n, np_, nit):
-    t, S, C, pE, pN, Q, yp, w, tp, qE, qN, m, wp, sg = A; q = q0.copy(); N = n + np_; D = np.empty(n); dm = np.empty(n); dp = np.empty(np_); r = np.empty(N); r1 = np.empty(N); J = np.empty((N, 5)); lam = 1e-2
-    res(q, t, S, C, pE, pN, n, Q, yp, w, tp, qE, qN, m, wp, sg, D, dm, dp, r); f = (r * r).sum()
-    for it in range(nit):
-        for j in range(5):
-            z = q.copy(); z[j] += step[j]; res(z, t, S, C, pE, pN, n, Q, yp, w, tp, qE, qN, m, wp, sg, D, dm, dp, r1); J[:, j] = (r1 - r) / step[j]
-        H = J.T @ J; g = J.T @ r; ok = False
-        for tr in range(7):
-            B = H.copy()
-            for j in range(5): B[j, j] += lam * H[j, j] + 1e-9
-            z = np.minimum(np.maximum(q - np.linalg.solve(B, g), lo), hi); res(z, t, S, C, pE, pN, n, Q, yp, w, tp, qE, qN, m, wp, sg, D, dm, dp, r1); f1 = (r1 * r1).sum()
-            if f1 < f: ok = True; break
-            lam *= 5
-        if not ok: break
-        d = f - f1; q = z; f = f1; r[:] = r1; lam = max(lam / 5, 1e-7)
-        if d < 1e-3 * (1 + 1e-3 * f): break
-    return f, q
-
-@njit(cache=True, error_model="numpy")
-def joint(t, th, y, s, x, fw, pE, pN, tp, m, ep, qE, qN, sg, starts):
-    """Returns [chi2 total (capped), astrometric part, photometric part, t0, tE, u0, phi, piE, thE, plx, G0, chi2 of constant light, noise, predicted rms, free amplitude k, its error]"""
-    n = len(t); S = np.sin(th); C = np.cos(th); W = 1 / np.sqrt(s ** 2 * np.maximum(x, 1.) + FLOOR ** 2); X = np.empty((6, n)); X[0] = S; X[1] = C; X[2] = fw; X[3] = t * S; X[4] = t * C
-    md = np.median(m); sc = 1.4826 * np.median(np.abs(np.diff(m))) / 1.41421; e = np.sqrt(ep ** 2 + max(sc ** 2 - np.median(ep) ** 2, 0.) + 1e-6)
-    lo = np.array([t[0] - 1.5, np.log(.02), -8., -50., np.log(3e-3)]); hi = np.array([t[-1] + 1.5, np.log(6.), 8., 50., np.log(3.)]); st = np.array([2e-4, 1e-3, 1e-3, 1e-3, 2e-3])
-    out = np.full(16, np.nan); best = 1e30; D = np.empty(n); dm = np.empty(n); dp = np.empty(len(tp))
-    ns = len(starts); F0 = np.empty(ns); Q0 = np.empty((ns, 5)); w0 = W.copy(); wp = 1 / e; Q = qr(X, W, np.ones(n, np.bool_), n, 5); yp = y * w0   # short descent from every start, full fit from the best four
-    for a in range(5): yp = yp - (Q[a] * yp).sum() * Q[a]
-    for js in range(ns): F0[js], Q0[js] = lmj(np.minimum(np.maximum(starts[js], lo), hi), lo, hi, st, (t, S, C, pE, pN, Q, yp, w0, tp, qE, qN, m, wp, sg), n, len(tp), 9)
-    od = np.argsort(F0)[:4]
-    for js in od:
-        q = Q0[js].copy(); k = np.ones(n, np.bool_); kp = np.ones(len(tp), np.bool_)
-        for rnd in range(4):
-            Q = qr(X, W, k, n, 5); w = W * k; yp = y * w; wp = kp / e
-            for a in range(5): yp = yp - (Q[a] * yp).sum() * Q[a]
-            f, q = lmj(q, lo, hi, st, (t, S, C, pE, pN, Q, yp, w, tp, qE, qN, m, wp, sg), n, len(tp), 40 if rnd == 0 else 15)
-            lens_vec(q, t, S, C, pE, pN, n, D, dm); X[5] = D; p, r = solve(X, y, W, k, n, 6); dmag(q, tp, qE, qN, dp); g0 = ((m - sg * dp) * wp ** 2).sum() / ((wp ** 2).sum() + 1e-30); rp = (m - sg * dp - g0) / e
-            ca = capped(r); cp = capped(rp)
-            if p[5] > 0 and ca + cp < best:
-                best = ca + cp; out[0] = best; out[1] = ca; out[2] = cp; out[3] = q[0]; out[4] = np.exp(q[1]); out[5] = q[2]; out[6] = q[3]; out[7] = np.exp(q[4]); out[8] = p[5]; out[9] = p[2]; out[10] = g0
-                kk = np.abs(rp) < 6; z = dp - dp.mean(); v = kk / e ** 2; mm = m - (m * v).sum() / (v.sum() + 1e-30); zz = dp - (dp * v).sum() / (v.sum() + 1e-30); kk = np.abs(rp) < 6; V = (zz ** 2 * v * kk).sum() + 1e-12
-                out[13] = np.sqrt((z ** 2).mean()); out[14] = (zz * mm * v * kk).sum() / V; out[15] = 1 / np.sqrt(V)
-            kn = np.abs(r) < 5; kq = np.abs(rp) < 5
-            if kn.sum() < max(12, .6 * n): break
-            if (kn == k).all() and (kq == kp).all(): break
-            k = kn; kp = kq
-    c0 = 1e30; g0 = md
-    for it in range(6):
-        kk = np.abs(m - g0) < 5 * e; g0 = (m[kk] / e[kk] ** 2).sum() / (1 / e[kk] ** 2).sum()
-    out[11] = capped((m - g0) / e); out[12] = np.median(e); return out
-
-def starts(rows):
-    """Start points from astrometric solutions [(t0, tE, u0, phi, piE)], with wider impact parameters and both parallax scales."""
-    L = []
-    for t0, tE, u0, phi, pi in rows:
-        for u in {u0, np.sign(u0 + 1e-9) * max(abs(u0), 1.5), np.sign(u0 + 1e-9) * max(abs(u0), 3.)}:
-            for p in (pi, .05, .2): L.append([t0, np.log(max(tE, .02)), u, phi, np.log(max(p, .003))]); L.append([t0, np.log(max(tE, .02)), -u, phi, np.log(max(p, .003))])
-    return np.array(L)
+"""Joint fit of one event: Gaia epoch astrometry, Gaia G, ASAS-SN V and g (single exposures, every camera with its own source and blend flux), ZTF where present. Own piE, no published value used.
+joint.py source_id t0_HJD' tE_d u0 [noground] [noastro]    ground files from data/lensing/auto/<source_id>/ (ground_auto.py get)
+Geocentric frame at t0,par = the given t0 (pubfit.vec). Free: t0, tE, u0 (both signs), piN, piE (flat in both components), Gaia blend g = other light / source light >= 0 at the source position, one noise scale per series. Linear and marginalised: fluxes, five astrometric terms, theta_E (flat, >= 0). dynesty; prints both u0 signs with their weights."""
+import sys, os, glob, numpy as np, pandas as pd, pubfit as F, ofit, ephem; from gdr4 import epochs, tap; from scipy.stats import norm, truncnorm
+a = [x for x in sys.argv[1:] if x not in ("noground", "noastro", "nogaiag")]; sid = int(a[0]); t0, tE, u0 = F.yr(float(a[1])), float(a[2]) / 365.25, abs(float(a[3])); K = 8.144; o = f"data/lensing/auto/{sid}"
+z = tap.tap(f"SELECT source_id,ra,dec FROM gaiadr4.gaia_source WHERE source_id={sid}").iloc[0]; ra, de = z.ra, z.dec; h = 1 / 365.25
+fac = lambda t: np.array(ephem.factors(np.atleast_1d(t) * ephem.YR + ephem.TREF, ra, de)); c0, v0 = fac(t0), (fac(t0 + h) - fac(t0 - h)) / (2 * h); sun = lambda t: fac(t) - c0 - v0 * (np.atleast_1d(t) - t0)
+def xy(q, t, d): te = np.exp(q[1]); p = np.hypot(q[3], q[4]) + 1e-12; nE, nN = q[4] / p, q[3] / p; tau = (t - q[0]) / te + q[3] * d[1] + q[4] * d[0]; b = q[2] - d[1] * q[4] + d[0] * q[3]; return -(tau * nE + b * nN), -(tau * nN - b * nE)
+def amp(q, t, d): x, y = xy(q, t, d); u2 = x * x + y * y; return (u2 + 2) / np.sqrt(u2 * (u2 + 4)), x, y, u2
+S = []                                                    # photometric series: name, t, flux, 1/err, sun
+p = epochs.load_phot(sid); p = p[np.isfinite(p.m) & np.isfinite(p.e)]
+def add(n, t, m, e):
+    f = 10 ** (-.4 * (m - np.median(m))); S.append([n, t, f, 1 / (f * .921 * e), sun(t)])
+if "nogaiag" not in sys.argv: add("Gaia G", p.t.values.astype(float), p.m.values.astype(float), np.hypot(p.e.values.astype(float), .003))
+f = f"{o}/asn_{sid}.csv"
+if "noground" not in sys.argv and os.path.exists(f):
+    d = pd.read_csv(f, comment="#"); d = d[(d.quality == 0) & (d.detected == 1)]; d["t"] = (d.bjd - 2457936.875) / 365.25; er = next(c for c in ("mag_err", "mag_error", "magerr", "e_mag") if c in d)
+    for (c, b), x in d.groupby(["camera", "band"]):
+        if len(x) > 20 and ((x.t - t0).abs() < 3 * tE).sum() > 5 or len(x) > 150: add(f"ASAS-SN {c} {b}", x.t.values, x.mag.values, np.hypot(x[er].values, .01))
+A_ = F.data(sid); t, th, y, e, fw = A_; sA, cA = np.sin(th), np.cos(th); X5 = np.column_stack([sA, cA, fw, t * sA, t * cA]); dA = sun(t); NOA = "noastro" in sys.argv; SV = [0., .1, .2]
+def linear(A, f, w):                                       # f = fs A + fb
+    M = np.column_stack([A, np.ones(len(A))]) * w[:, None]; b, *_ = np.linalg.lstsq(M, f * w, rcond=None); return b, f * w - M @ b
+def phot(q, full=False):
+    L, R = 0., []
+    for i, (n, ts, fl, w, d) in enumerate(S):
+        A = amp(q, ts, d)[0]
+        if n == "Gaia G": B = (A + q[5]) / (1 + q[5]); k = (B * fl * w * w).sum() / (B * B * w * w).sum(); r = (fl - k * B) * w
+        else: b, r = linear(A, fl, w); L += 1e3 * (b[0] < 0)
+        s = SC[i]; r = r / s; L += np.minimum(r * r, 16).sum(); R.append((n, len(r), r))
+    return (L, R) if full else L
+def astro(q, sv):
+    A, x, yy, u2 = amp(q, t, dA); W = 1 / np.hypot(e, sv); D = (sA * x + cA * yy) / (u2 + 2) * A / (A + q[5]); Q, _ = np.linalg.qr(X5 * W[:, None]); r0 = y * W; r0 = r0 - Q @ (Q.T @ r0); D = D * W; D = D - Q @ (Q.T @ D); dd = D @ D; a = (D @ r0) / dd; return r0 @ r0, a, dd ** -.5
+SC = np.ones(len(S)); lo = np.array([t0 - .1, np.log(tE) - .5, 0, -1.5, -1.5, 0.]); hi = np.array([t0 + .1, np.log(tE) + .5, 1., 1.5, 1.5, 2.]); lo[2], hi[2] = max(u0 / 3, .001), min(u0 * 3 + .02, 3)
+from scipy.optimize import least_squares, minimize
+def best(sg):
+    B = None
+    for pn in (-.2, 0, .2):
+        for pe in (-.2, 0, .2):
+            r = minimize(lambda q: phot([q[0] * h + t0, q[1], sg * abs(q[2]), q[3], q[4], abs(q[5])]), [0., np.log(tE), u0, pn, pe, .1], method="Nelder-Mead", options=dict(maxiter=4000, maxfev=4000, xatol=1e-5, fatol=.01, initial_simplex=np.array([0., np.log(tE), u0, pn, pe, .1]) + np.vstack([np.zeros(6), np.diag([.5, .05, .1 * u0, .1, .1, .1])])))
+            if B is None or r.fun < B.fun: B = r
+    q = B.x; return np.array([q[0] * h + t0, q[1], sg * abs(q[2]), q[3], q[4], abs(q[5])]), B.fun
+for it in range(3):
+    b = min((best(s) for s in (1, -1)), key=lambda x: x[1]); L, R = phot(b[0], True); SC = SC * np.array([max(1.4826 * np.median(np.abs(r)), .3) for _, _, r in R])
+L, R = phot(b[0], True); print(sid, "best light curve: t0 %.4f tE %.1f u0 %.4f piN %.3f piE %.3f g %.3f" % (b[0][0] + 2017.5, np.exp(b[0][1]) / h, *b[0][2:])); print("  series: " + "; ".join("%s n %d, error scale %.2f, within 2 tE %d" % (n, k, s, (np.abs(x[1] - b[0][0]) < 2 * np.exp(b[0][1])).sum()) for (n, k, _), s, x in zip(R, SC, S)), flush=True)
+sv = min(SV + [.3, .5], key=lambda s: astro(b[0], s)[0] - 2 * np.log(1 / np.hypot(e, s)).sum() - (max(astro(b[0], s)[1], 0) / astro(b[0], s)[2]) ** 2)
+def ll(q):
+    L = -.5 * phot(q)
+    if NOA: return L
+    c, a, s = astro(q, sv); return L - .5 * c + .5 * (a / s) ** 2 + np.log(s) + norm.logcdf(a / s)
+import dynesty; g = np.random.default_rng(4); out = []
+for sg in (1, -1):
+    q0, _ = best(sg); pt = lambda u: np.where(np.arange(6) == 2, sg, 1) * (lo + u * (hi - lo)); H = dynesty.NestedSampler(ll, pt, 6, nlive=400, sample="rwalk", walks=30, rstate=np.random.default_rng(5)); H.run_nested(dlogz=.1, print_progress=False); r = H.results; Q = r.samples_equal(rstate=g); Q = Q[g.choice(len(Q), 3000)]; T = np.array([astro(q, sv)[1:] for q in Q]); thE = truncnorm.rvs(-T[:, 0] / T[:, 1], np.inf, T[:, 0], T[:, 1], random_state=1); pi = np.hypot(Q[:, 3], Q[:, 4]); out.append((r.logz[-1], Q, thE, pi)); f = lambda x: "%.3f (%.3f to %.3f)" % tuple(np.quantile(x, [.5, .16, .84]))
+    print("  u0 %s: ln Z %.1f, tE %s, |u0| %s, piN %s, piE %s, |piE| %s, g %s, theta_E %s, M %s, 5%% %.2f, 95%% %.2f" % ("+" if sg > 0 else "-", r.logz[-1], f(np.exp(Q[:, 1]) / h), f(np.abs(Q[:, 2])), f(Q[:, 3]), f(Q[:, 4]), f(pi), f(Q[:, 5]), f(thE), f(thE / K / pi), *np.quantile(thE / K / pi, [.05, .95])), flush=True)
+w = np.exp(np.array([x[0] for x in out]) - max(x[0] for x in out)); w /= w.sum(); Mm = np.concatenate([g.choice(x[2] / K / x[3], int(30000 * k)) for x, k in zip(out, w)]); print("  both signs, weights %s: M %.2f (%.2f to %.2f), 5%% %.2f, 95%% %.2f, P(M>1.4) %.3f, P(M>2.3) %.3f; visit noise %.1f mas" % (w.round(2), *np.quantile(Mm, [.5, .16, .84, .05, .95]), (Mm > 1.4).mean(), (Mm > 2.3).mean(), sv)); np.savez(f"data/lensing/long/pub/joint_{sid}.npz", M=Mm, Q=out[0][1], Q2=out[1][1])

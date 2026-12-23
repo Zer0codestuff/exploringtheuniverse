@@ -10,11 +10,11 @@ os.environ["OMP_NUM_THREADS"] = os.environ["OPENBLAS_NUM_THREADS"] = "1"
 import sys, numpy as np, pandas as pd, multiprocessing as mp
 from scipy.optimize import least_squares
 H = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data"); a_, g_, z_, s_ = (pd.read_csv(f"{H}/{f}") for f in ("astrometry.csv", "gaia_g.csv", "ground.csv.gz", "ground_series.csv"))
-START = {1823388856154896768: (.52, .37, .75, .26), 5913863963069914368: (-.51, .3, 2.1, .36), 4048964900863796992: (.28, .17, .33, .88), 1784457073519965824: (.2, .14, 3.3, .1), 1995583578305878528: (1.91, .11, 3.6, .25), 2934883545734923392: (1.69, .1, 3., .15), 6054502667204629760: (-.45, .1, 3.1, .1)}
+START = {1823388856154896768: (.52, .37, .75, .26), 5913863963069914368: (-.51, .3, 2.1, .36), 4048964900863796992: (.28, .17, .33, .88), 1784457073519965824: (.2, .14, 3.3, .1), 1995583578305878528: (1.91, .11, 3.6, .25), 2934883545734923392: (1.69, .1, 3., .15), 6054502667204629760: (-.45, .1, 3.1, .1), 4092881048951298048: (1.04, .21, 2., .1)}
 def sun(t, ra, dec):
     """Parallax factors east and north of the Earth, from the low-precision solar position (error below 0.001)."""
     d = t * 365.25 + 6392.875 + 0.; M = np.radians(357.528 + .9856003 * d); l = np.radians(280.460 + .9856474 * d) + np.radians(1.915) * np.sin(M) + np.radians(.02) * np.sin(2 * M); R = 1.00014 - .01671 * np.cos(M) - .00014 * np.cos(2 * M); o = np.radians(23.4393); X, Y, Z = R * np.cos(l), R * np.sin(l) * np.cos(o), R * np.sin(l) * np.sin(o); a, b = np.radians(ra), np.radians(dec); return -X * np.sin(a) + Y * np.cos(a), -X * np.sin(b) * np.cos(a) - Y * np.sin(b) * np.sin(a) + Z * np.cos(b)
-POS = {1823388856154896768: (299.654683, 20.551126), 5913863963069914368: (259.295355, -61.303248), 4048964900863796992: (273.017395, -31.530315), 1784457073519965824: (322.632070, 17.535104), 1995583578305878528: (348.655194, 53.762422), 2934883545734923392: (108.678183, -16.977664), 6054502667204629760: (184.5621, -62.377863)}
+POS = {1823388856154896768: (299.654683, 20.551126), 5913863963069914368: (259.295355, -61.303248), 4048964900863796992: (273.017395, -31.530315), 1784457073519965824: (322.632070, 17.535104), 1995583578305878528: (348.655194, 53.762422), 2934883545734923392: (108.678183, -16.977664), 6054502667204629760: (184.5621, -62.377863), 4092881048951298048: (277.149072, -19.443036)}
 def u(q, t, E, N): x = (t - q[0]) / np.exp(q[1]); p = np.hypot(q[3], q[4]) + 1e-12; h = np.arctan2(q[3], q[4]); S, C = np.sin(h), np.cos(h); return x * S + q[2] * C - p * E, x * C - q[2] * S - p * N   # source minus lens in Einstein radii; q3, q4 = parallax vector
 def mag(q, t, E, N): x, y = u(q, t, E, N); z = x * x + y * y; return 2500 * np.log10((z + 2) / np.sqrt(z * (z + 4)))
 def job(s):
@@ -85,9 +85,13 @@ def known(d):
                     if lin(r.x)[1][-1] > 0 and (best is None or r.cost < best.cost): best = r
     r, b, X = lin(best.x); c = (r ** 2).sum() / (len(t) - 6); return "| %d | %.2f +/- %.2f | %.2f +/- %.2f | %.1f sigma | our position chi2 %.0f for %d visits; table chi2 per degree of freedom %.1f |" % (s, b[-1], np.linalg.inv(X.T @ X)[-1, -1] ** .5 * max(c, 1) ** .5, d["paczynski3_einstein_radius"], d["paczynski3_einstein_radius_error"], abs(b[-1] - d["paczynski3_einstein_radius"]) / np.hypot(np.linalg.inv(X.T @ X)[-1, -1] ** .5 * max(c, 1) ** .5, d["paczynski3_einstein_radius_error"]), (r ** 2).sum(), len(t), d["paczynski3_chi2_dof"])
 def table():
-    import io, requests
+    import io, time, requests
     q = "SELECT m.source_id, s.ra, s.dec, m.paczynski0_tmax, m.paczynski0_te, m.paczynski0_u0, m.paczynski3_einstein_radius, m.paczynski3_einstein_radius_error, m.paczynski3_chi2_dof FROM gaiadr4.vari_microlensing AS m JOIN gaiadr4.gaia_source AS s ON s.source_id = m.source_id WHERE m.source_id IN (%s)" % ",".join(map(str, KNOWN))
-    r = requests.get("https://gea.esac.esa.int/tap-server/tap/sync", params=dict(REQUEST="doQuery", LANG="ADQL", FORMAT="csv", QUERY=q), timeout=300); r.raise_for_status(); d = pd.read_csv(io.StringIO(r.text)); assert sorted(d.source_id) == sorted(KNOWN); return [x.to_dict() | {"source_id": int(i)} for i, (_, x) in zip(d.source_id, d.iterrows())]
+    for k in range(20):  # the archive answers 503 during its short outages
+        r = requests.get("https://gea.esac.esa.int/tap-server/tap/sync", params=dict(REQUEST="doQuery", LANG="ADQL", FORMAT="csv", QUERY=q), timeout=300)
+        if r.status_code != 503: break
+        time.sleep(60)
+    r.raise_for_status(); d = pd.read_csv(io.StringIO(r.text)); assert sorted(d.source_id) == sorted(KNOWN); return [x.to_dict() | {"source_id": int(i)} for i, (_, x) in zip(d.source_id, d.iterrows())]
 if __name__ == "__main__":
     N_ = [int(v) for v in sys.argv[1:] if v.isdigit()]; P_ = 1 if "one" in sys.argv else 3
     with mp.get_context("spawn").Pool(P_) as p:

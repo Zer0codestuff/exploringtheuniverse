@@ -43,6 +43,16 @@ A neutron star of 2 solar masses fits worse by only 3.8 in chi-square, so a heav
 - **Error bars matter.** We scaled Gaia's errors to the observed scatter, and decided this before seeing its effect. With our earlier, larger errors the mass falls to 2.5 (1.7 to 4.5) for equally likely vectors, and the chance of less than 1.4 rises to 5%.
 - **The fading of 2018** in ZTF is 1.37 +/- 0.24 times the forecast. Comparison stars scatter by 0.55, so ZTF adds little.
 
+## How many such lenses should there be?
+
+We searched the epochs of about 77 million stars brighter than G = 16 and wrote down a rule for heavy lenses before we looked at the final list. We already knew this star then, so its passing the rule is not a surprise. The count of others is a fair test.
+
+- **Expected:** we put black hole lenses from our model of the Galaxy into the search. With 100 million black holes in the Milky Way, 1.9 +/- 0.3 should pass. None of the 200 simulated events of each other kind (neutron stars, white dwarfs, ordinary stars) passed.
+- **Found:** three stars pass. One is this star. Another (5849637056532627712) is probably an active star, and the third (185957450966001920) has an ordinary DR4 orbit and no support from ZTF.
+- **False alarms:** we ran the same search on light curves reflected in time, where no lens can be. One star passes. So the rule alone proves nothing: this star stands on the tests above.
+
+One lens where 1.9 are expected means 0.5 (0.1 to 1.7) times the assumed number of black holes, if this one is a black hole. That agrees with 100 million, but also with a third of it. The range is counting noise only.
+
 ## How to settle it
 
 The lens is now well clear of the star. A deep, sharp infrared or optical image should show nothing at the place below for a black hole or neutron star.
@@ -61,7 +71,7 @@ An image cannot tell a black hole from a neutron star. For that, someone needs u
 
 ## How to check
 
-`verify.py` downloads the Gaia and ZTF data and recomputes every number above except the "earlier, larger errors" line, the second set of simulations and the archive searches (about 35 minutes). `injection.py` runs the disguise and drift tests. ASAS-SN limits daily requests, so its nightly table is in `data/`, as are the SkyMapper and NEOWISE visits.
+`verify.py` downloads the Gaia and ZTF data and recomputes every number above except the "earlier, larger errors" line, the second set of simulations, the search counts and the archive searches (about 35 minutes). `injection.py` runs the disguise and drift tests. ASAS-SN limits daily requests, so its nightly table is in `data/`, as are the SkyMapper and NEOWISE visits.
 
 **The model of the Galaxy.** Local numbers per cubic parsec: white dwarfs 0.0047, close pairs of them 0.00028, neutron stars 0.001, black holes 0.00017. Spread of velocities: 38, 38, 200 and 60 km/s. Black hole masses run from 5 to 40 with a slope of -2.3; neutron stars are 80% near 1.35 and 20% near 1.8, up to 2.3.
 
