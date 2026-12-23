@@ -1,6 +1,6 @@
 """Goal F: orbits of wide pairs of white dwarfs with the two-image centroid (dwdfit.cen) instead of a point: P, e, relative orbit, mass share and light ratio, with weak priors (total mass 1.24 +- 0.25, mass share 0.50 +- 0.08, magnitude difference 0 to 4).
 dwdimg.py data ids... | inj n   (inj: the same fit on injected pairs with known e, a 2.8 to 7 AU)"""
-import sys, numpy as np, pandas as pd; sys.path[:0] = ["programs/dynamics", "."]
+import os, sys, numpy as np, pandas as pd; sys.path[:0] = ["programs/dynamics", "."]
 import dwdfit as F; from gdr4 import fit; from scipy.optimize import least_squares; O = F.O
 def curve(t, s, c, P, e, ph, TI): E = np.array([O.ecc_anom(2 * np.pi * x / P + ph, e) for x in t]); u, v = np.cos(E) - e, np.sqrt(1 - e * e) * np.sin(E); return c * (TI[0] * u + TI[2] * v) + s * (TI[1] * u + TI[3] * v)
 def pair(t, s, c, w, sg, X, P0):
@@ -34,7 +34,7 @@ def inj(a):
     except Exception as x: return dict(source_id=i, err=repr(x)[:80])
 if __name__ == "__main__":
     from multiprocessing import Pool
-    with Pool(2) as p:
+    with Pool(int(os.environ.get("N", 2))) as p:
         if sys.argv[1] == "data":
             o = pd.read_parquet("data/dynamics/dwd/r2_0_16_16_17.parquet"); o = o[~o.red & (o.a > .6) & (o.a < 7.1)]; r = pd.DataFrame(p.map(star, list(zip(o.source_id, o.P)))).merge(o[["source_id", "P", "e", "x2", "g"]], on="source_id", suffixes=("", "_pt")); r.to_parquet(F.D + "img_data.parquet"); print(r.sort_values("P").round(3).to_string())
         else:

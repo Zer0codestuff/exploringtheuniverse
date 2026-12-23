@@ -32,6 +32,7 @@ A search for new astronomy in public survey archives, above all the raw epoch da
 | [Asteroid positions of the ATLAS survey carry the unapplied motion of their reference stars](nodes/asteroid-positions-miss-star-motions/content.md) | yes |
 | [Asteroid Polyhymnia is ordinary rock, not superheavy matter](nodes/ultradense-asteroids-are-rock/content.md) | yes |
 | [Hidden comets are rare in the asteroid belt](nodes/no-hidden-comets-in-main-belt/content.md) | yes |
+| [381 asteroid names in Gaia DR4 belong to other bodies, 56 of them moons of planets](nodes/gaia-dr4-wrong-asteroid-names/content.md) | yes |
 
 ### Planets
 | Result | Checked |

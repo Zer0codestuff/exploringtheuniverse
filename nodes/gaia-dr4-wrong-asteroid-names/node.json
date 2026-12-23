@@ -1,0 +1,6 @@
+{
+  "parent_ids": ["2a1283d1-0b15-488a-84bf-0670285be93c"],
+  "title": "381 asteroid names in Gaia DR4 are attached to other bodies: 301 to other asteroids, 56 to planetary moons, 20 to stars",
+  "summary": "Gaia DR4 publishes positions for 13,631 asteroids without a number. We compared each with the orbit of the named object. For 381 (2.8 percent, a lower limit) the named object was elsewhere, typically by 10 arcminutes, or several magnitudes too faint. For 377 we find what was observed: another known asteroid (301), a moon of Jupiter, Saturn, Uranus or Neptune (56) or a still star (20); the median distance is 0.17 arcsec for the asteroids and 0.04 arcsec for the moons. 2014 HJ197, a 3 metre object on the JPL risk list, is in DR4 the moon Himalia, and 2024 WF32 is nine moons of Saturn. Six of the names are on the risk list, and 13 of the published taxonomic classes are of moons. The 38 planetary moons that DR4 lists on purpose are right, and so are 2,000 random numbered asteroids. A table for the repair is included.",
+  "tag_ids": []
+}
