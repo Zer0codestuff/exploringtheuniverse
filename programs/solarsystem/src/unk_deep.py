@@ -30,6 +30,18 @@ def final(name,grp):
     T0=L.table(0.); ids,S,s,used=base(grp,T0); s=L.solve(S,s['y'],s['t0'],it=20); print(name,L.show(s),flush=True); r=s['res']; n=len(s['t']); lab=s['lab']; g=np.array([x[0]=='G' and ':' not in x for x in lab]); R=[]
     print('   Gaia rms along %.1f mas; '%(1e3*np.sqrt(np.mean((r[:n]*s['sp'][:n])[g]**2))),'  '.join('%s %.0f rms %.2f'%(k,np.mean(s['t'][lab==k])-s['t0'],np.sqrt(np.mean(np.r_[(r[:n]*s['sp'][:n])[lab==k]**2,(r[n:]*s['sp'][n:])[lab==k]**2]))) for k in dict.fromkeys(lab[~g])),flush=True)
     return dict(id=name,grp=grp,acc=[x for x in grp.split('+')[1:]],chi2=float(s['chi2']),dof=int(s['dof']),y=s['y'].tolist(),t0=s['t0'],C=s['C'].tolist(),arc=float(np.ptp(s['t'])))
+def pick(s,T0,x): k,st=x.split(':'); z=T0[(T0.trk==k)&(T0.st==st)]; return min((z.iloc[h] for h in range(len(z))),key=lambda r:near(s,r))
+def loo():
+    T0=L.table(0.); R=[]; FN={x['id']:x for x in json.load(open(D+'objects.json'))}
+    for n,g in dict(l.split() for l in open(D+'objects.txt')).items():
+        q=g.split('+')
+        for x in q[1:]:
+            rest='+'.join([q[0]]+[y for y in q[1:] if y!=x])
+            try:
+                S=L.Set(); ids=[int(v) for v in q[0].split(',')]; [S.gaia([v]) for v in ids]; f=FN[n]; f=dict(f,y=np.array(f['y'])); [S.ground(int(pick(f,T0,y).tid)) for y in q[1:] if y!=x]; s=L.solve(S,f['y'],f['t0'],it=20); k,st=x.split(':'); z=T0[(T0.trk==k)&(T0.st==st)]; r=min((z.iloc[h] for h in range(len(z))),key=lambda r:near(s,r)); g_=L.itfobs(int(r.tid)); t=g_.t.values; o=np.array([L.Q.planets(v)[3] for v in t])+L.Q.topo(g_.st.tolist(),t); c,J,_=L.predict(s,t,o); u=L.uv(g_.ra.values,g_.dec.values); e1=np.cross([0,0,1.],c[0]); e1/=np.linalg.norm(e1); B=np.r_[[e1],[np.cross(c[0],e1)]]; d=(B@(u-c).T).mean(1)*L.AS; A=B@J.mean(0).T*L.AS; V=A@s['C']@A.T; w,E_=np.linalg.eigh(V); p=E_.T@d; o_=dict(obj=n,trk=x,dt=float(t.mean()-s['t0']),n=len(t),along=float(p[1]),across=float(p[0]),smaj=float(np.sqrt(w[1])),smin=float(np.sqrt(max(w[0],0))),chi2=float(d@np.linalg.solve(V+np.eye(2)*(.2**2+.25/len(t)),d)))
+            except Exception as ex: o_=dict(obj=n,trk=x,fail=repr(ex)[:80])
+            R.append(o_); print(o_,flush=True); pd.DataFrame(R).to_csv(D+'loo.csv',index=False)
+if __name__=='__main__' and sys.argv[1]=='loo': loo(); sys.exit()
 if __name__=='__main__' and sys.argv[1]=='final':
     G=dict(l.split() for l in open(D+'objects.txt')); json.dump([final(k,v) for k,v in G.items()],open(D+'objects.json','w')); sys.exit()
 if __name__=='__main__':

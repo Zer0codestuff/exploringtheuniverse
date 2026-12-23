@@ -455,3 +455,32 @@ Pan-STARRS 1.19 +- 0.06; LINEAR 1.26 +- 0.10; Catalina 0.62 +- 0.09; ATLAS -0.17
 - ZTF, object D (never fitted; places and magnitudes written before, `ztf_predictions.csv` 06:02): 14 images of 2019, expected G 20.5, depth 19.7 to 21.1 (5 sigma): signal at the predicted place in all 14, 2.2 to 12 sigma, median 4.3. Images of the other objects running.
   Stars in the ring of comparison places spoil the single-image null; the test will be a stack that moves with the object, against stacks at shifted places.
 - Written: `unk_poscon.py` (113 known movers as unknowns, their real ground tracklets hidden in the file), `unk_H.py` (one H per object), `unk_gaiaonly.py` (orbits from Gaia alone, known asteroids), `unk_namehz.py` (names against JPL).
+
+### 2026-12-23 06:43 Names: 383 of 13,631 unnumbered designations are wrong; 56 "asteroids" are moons of planets
+- `unk_names.py read`, `unk_namehz.py run|read` (JPL place, error and magnitude of 604 names that did not fit; control: 60 names that fit agree with JPL to 0.24 arcsec median, 0.97 max), `unk_moons.py`, `unk_wrong.py` -> `wrong_names.csv`.
+- 13,027 names fit. Of the other 604: 310 sources lie within 5 arcsec of ANOTHER known asteroid (JPL place) while the named one is elsewhere; in 134 of these the named one is excluded by itself (more than 10 sigma off or 2 mag too faint), in the others its orbit is only too poor to say.
+  None of 308 pairs has similar orbits, so they are not one body with two names. 56 sources lie within 1 arcsec of a moon: Iapetus 6, Phoebe 6, Helene 5, Lysithea 5, Hyperion 4, Sinope 4, Titan 2, Triton 2, Io 1 and others.
+  17 more: named object excluded, owner unknown. The remaining 221: the named object is off only because its orbit is poor; name not disproved.
+- The JPL risk object 2014 HJ197 in DR4 is Jupiter's moon Himalia. 2013 UJ9 is Iapetus, 2008 US347 (72 observations, G 10.4) is Tethys. 4,763 observations carry a wrong name; 43 sources have more than 20.
+- PLAN: the number is large, so it becomes node D, separate from node C.
+
+### Same time: checks of the linked asteroids
+- Null: `unk_batch.py` 4 shifts, `unk_weak.py` 3 shifts, `unk_deep.py` 5 shifts: not one false link of two tracklets. Positive control running (`poscon_0.json`; first 36 movers: 22 right tracklets, 0 wrong).
+- ZTF moving stacks (`unk_stack.py`, never fitted): D 14 images 11.8 sigma, E 14 images 9.0, F 15 images 11.5, all within 0.7 arcsec of the prediction; every single image has positive signal (44 of 44). B: no images found; A, G: too faint or too far south; C to come.
+- H from Gaia and tracklets agree within 0.1 to 0.35 mag for A to F. G is the exception: Gaia 17.8, N94 tracklets 16.4 and 16.6, F51 17.4. Station N94 must be checked for a zero point error before G is trusted.
+
+### 2026-12-23 06:45 Prior art for nodes C and D (read today)
+- DR4 documentation 12.2.5 "Unmatched objects": search without position match, on the along-scan motion given by the first processing (IDT), only data after 2016-12-01; 5,727 transits in 2,542 groups; "about 84% ... only two consecutive transits, the less reliable group with a significant proportion of spurious pairing"; with four or more transits
+  "it is obvious that a real moving source has been found". The bundle of 40 transits is identified there with 2023 XK (our match: 2023 XK36). So DPAC announces false pairs but gives no number and no list. OUR numbers are new: two thirds sit on still stars. CORRECTION: the early ones are of December 2016 to autumn 2017, the first year of this SEARCH, not of the mission.
+- Documentation 12.3 "object identification": match by position and orbit error only, "no magnitude-based criterion was used in Gaia DR4"; if several fit, the smallest normalised distance wins. That explains the wrong names (a poor orbit has a wide window). Validation paper 2612.02792: warns only of renamed or merged designations. Validation 19.13.1: moons and comets inspected, wrong asteroid names not mentioned.
+  Known issues page (2 December): only Eros twice and phase angle in radians. DR4 lists 38 moons on purpose (type 2); our 56 are type 3 (asteroid) rows. No magnitude check, no list of wrong names found anywhere.
+- A public repository (guillochon/Gaia_DR4_TNO_search, 2026-12-03) links slow movers beyond 30 au in the on-board detections: one new object. It does not treat main belt objects or sso_source type 5. The on-board detections (OnboardDetectionAfXp, bulk only) could confirm A, B, C, G at other dates.
+
+### 2026-12-23 07:04 Controls for names; leave-one-out; what the 58 are
+- Names, control (`unk_nctl.py`): 2,000 random numbered asteroids: 0 wrong names. 3,000 sources moved by 3 arcmin along their motion: 0 times another asteroid fits.
+- Leave one tracklet out (`unk_deep.py loo`, loo.csv): 30 of 30 tracklets lie where the rest predicts them (chi2 of place at most 8.1 for 2 numbers); across the motion within 1 arcsec, along it as the ellipse says, also 3.8 to 9.8 yr away from the Gaia run (for example C9WJJW2: 2,438 d, ellipse 13.7 x 0.4 arcsec, missed by 9.3 and 0.9).
+- Object G: station N94 reports faint asteroids 0.5 and 0.8 mag too bright in the two known cases I could compare (`unk_n94.py`), so its 1.2 to 1.4 mag excess is explained in part only. Grade: probable, not confirmed.
+- Positive control so far (84 of 113 known movers): 18 objects linked, 808 right tracklets, 1 not on the list of its asteroid: P10Ck2q on 2023 XK36, 5 arcsec from the prediction, so probably a new tracklet of it and not an error. No Gaia run shorter than 0.3 d can be linked with these settings (0 of 47), 14 of 42 above 0.45 d; the 58 behave alike.
+- The 58 and the 113 matched ones do not differ in brightness, declination, latitude, rate or date (all p above 0.09). Median G 20.45, H of the known ones 16.7 to 18.8; e 0.22 to 0.40, i 11 to 30 deg (10 to 90%): bodies near perihelion on inclined, eccentric orbits, two thirds south of -30 deg.
+  After linking, the 58 tracks are 54 objects at most.
+- Frozen score: only -4157684062 reaches 2 (no main belt orbit; high latitude): 3 transits in 0.25 d, 2019-04, G 20.0, 67 arcsec/h, q 0.97 to 1.02, distance 0.05 to 0.21 au: a small near-Earth asteroid, no tracklet to link.

@@ -1,0 +1,10 @@
+{
+  "parent_ids": [
+    "2a1283d1-0b15-488a-84bf-0670285be93c"
+  ],
+  "title": "Infrared light and velocities confirm most of the hidden neutron star candidates of Gaia DR4, and show that eccentric dark companions start below neutron star masses",
+  "summary": "The GAMS catalogue lists 482 unseen companions above 0.9 solar masses on Gaia DR4 orbits, 280 of them in the neutron star range of 1.2 to 2.5, and found that their orbits are far more eccentric than those of lighter ones. Are they really dark? A white dwarf with a red dwarf can mimic a heavy dark body, and Gaia's own colours hardly show it. I tested them in the infrared with 2MASS and AllWISE, after fixing the method on 40,000 quiet stars. Of the companions of 1.2 to 2.5 solar masses, 87 to 96% are dark (two versions of the test). Between 0.7 and 1.1 a quarter to a third add light. Velocities that were not used for the light test agree: for 38 stars the measured amplitude is 0.999 +/- 0.006 of the one predicted from the positions alone, 19 of them with eccentricities above 0.3. The 89 companions of 0.95 to 1.2 solar masses that are dark in both versions have a mean eccentricity of 0.49, against 0.10 for ordinary white dwarfs, and injections show that the selection does not cause this. They match the neutron star range and exceed ordinary double stars of the same period (0.43). So whatever makes these orbits eccentric does not start at the lightest known neutron star. Pairs of white dwarfs, and red dwarfs below about 0.25 solar masses, stay possible. A table gives both probabilities for 3,351 stars.",
+  "tag_ids": [
+    "9ce0e8f0-3d9f-4676-ae9c-bf19519b7cdb"
+  ]
+}

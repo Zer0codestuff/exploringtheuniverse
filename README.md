@@ -18,6 +18,7 @@ A search for new astronomy in public survey archives, above all the raw epoch da
 | [Five more missing microlensing events, three of them filed as young stars](nodes/second-pass-microlensing-dr4/content.md) | yes |
 | [Which Gaia DR4 black hole lens candidates survive light from an unseen companion](nodes/dr4-black-hole-candidates-blend-test/content.md) | yes |
 | [Four dark companions near the neutron star limit within 200 pc, and no hidden population of wide black holes](nodes/dark-companions-100pc/content.md) | yes |
+| [Infrared light and velocities confirm most hidden neutron star candidates of Gaia DR4](nodes/light-test-dark-companions-dr4/content.md) | yes |
 | [HD 15249: an invisible companion at the mass limit of white dwarfs](nodes/hd15249-dark-companion/content.md) | yes |
 | [A dark lens above 1.5 solar masses: black hole or neutron star](nodes/massive-dark-lens-4379/content.md) | yes |
 
@@ -51,6 +52,7 @@ A search for new astronomy in public survey archives, above all the raw epoch da
 | [A companion of about 15 Jupiter masses around both stars of an eclipsing binary](nodes/circumbinary-companion-tic-140659978/content.md) | yes |
 | [Wide binaries show no MOND-like boost of gravity](nodes/wide-binaries-epoch-vetoed/content.md) | yes |
 | [Open clusters keep their star pairs, globular clusters lost them](nodes/open-clusters-keep-their-star-pairs/content.md) | yes |
+| [234 open star clusters show no central black holes](nodes/open-clusters-central-black-holes/content.md) | yes |
 | [Nitrogen-rich giants: those with cerium were fed by a companion that died](nodes/nitrogen-rich-giants-two-origins/content.md) | yes |
 | [The dark halo suspected around the globular cluster NGC 3201 is not seen](nodes/ngc-3201-has-no-dark-halo/content.md) | yes |
 | [Orbits of 36,600 giant stars confirm the Gaia DR4 distance correction to 4 microarcseconds](nodes/gaia-dr4-parallaxes-checked-with-orbits/content.md) | yes |

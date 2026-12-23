@@ -37,12 +37,12 @@ if sys.argv[1] == 'show':
         v = np.asarray(v, float); v = v[np.isfinite(v)]
         if len(v) < 8: return np.nan, np.nan, len(v), np.nan
         md = np.median(v); s = 1.4826 * np.median(abs(v - md)); k = abs(v - md) < 5 * s; b = [rng.choice(v[k], k.sum()).mean() for _ in range(400)]; return v[k].mean(), np.std(b), int(k.sum()), 1 - k.mean()
-    def wmean(x, s): k = np.isfinite(x + s); g = 1 / s[k] ** 2; return (x[k] * g).sum() / g.sum(), g.sum() ** -.5, int(k.sum())
+    def wmean(x, s, T): k = np.isfinite(x + s + T); r = x[k] / T[k]; g = 1 / ((s[k] / T[k]) ** 2 + .15 ** 2); m = (r * g).sum() / g.sum(); b = [np.average(r[i], weights=g[i]) for i in (rng.integers(0, len(r), len(r)) for _ in range(400))]; return m, np.std(b), int(k.sum())      # second light in units of the expected light of a pair with this wobble; floor .15 so that no star dominates
     def line(lab, u):
         o = f'{lab:26s} n {len(u):5d} |'
         for m, n in (('eMG', 'G'), ('nMG', 'null'), ('eMK', 'K'), ('nMK', 'null')): a = mean(u[m]); o += ' %s %+.4f+-%.4f (out %.1f%%)' % (n, a[0], a[1], 100 * a[3])
         d = u[u.dec]
-        if len(d) > 7 and 'cx' in d: a = wmean(d.x.values, d.s.values); c = wmean(d.cx.values, d.cs.values); e = wmean(d.xT.values, d.s.values); o += ' | light n %d %+.4f+-%.4f, control %+.4f+-%.4f, all twins %.3f' % (len(d), a[0], a[1], c[0], c[1], e[0]); q = mean(d.wd - d.cw); o += ' | width^2 %+.1f+-%.1f' % q[:2]
+        if len(d) > 7 and 'cx' in d: a = wmean(d.x.values, d.s.values, d.xT.values); c = wmean(d.cx.values, d.cs.values, d.xT.values); o += ' | light (1 = all pairs) n %d %+.3f+-%.3f, control %+.3f+-%.3f' % (len(d), a[0], a[1], c[0], c[1]); q = mean(d.wd - d.cw); o += ' | width^2 %+.1f+-%.1f' % q[:2]
         print(o, flush=True)
     L_ = w.pexo > .5; line('likely', w[L_]); line('likely, single', w[L_ & (w.verdict == 'single')]); line('all single', w[w.verdict == 'single']); line('pairs', w[w.verdict == 'pair']); line('p 0.05-0.2', w[w.pexo.between(.05, .2)]); line('p<0.05', w[w.pexo < .05]); line('known', w[w.known_system.notna()])
     for a, b in ((0, 2), (2, 4), (4, 6), (6, 9), (9, 13), (13, 25), (25, 80)): line(f'likely {a}-{b} MJ', w[L_ & w.mp.between(a, b)]); line(f'single {a}-{b} MJ', w[(w.verdict == 'single') & w.mp.between(a, b)])
@@ -62,7 +62,7 @@ if sys.argv[1] == 'bright':                                       # brightness a
                 b = np.linalg.lstsq(X[g], y[g], rcond=None)[0]; r = y - X @ b; s = 1.4826 * np.median(abs(r[g])); g = (r > -2 * max(s, .03)) & (r < 3 * max(s, .03))      # lean to the single star side
             o[i] = b[0] - d.MG.values[i]
         return o
-    hs['e'] = ex(hs); q = ps.sample(6000, random_state=3); q = q[q.phot_g_mean_mag < 15]; q['e'] = ex(q, 1); z = np.nanmedian(q.e); w['eMG'] = hs.e - z; q['e'] -= z; q = q[np.isfinite(q.e)]; ok = w.eMG.notna(); w['mp'] = w.m2_lower * 1047.57; tq = cKDTree(ft(q)); w.to_parquet(O + 'candbright.parquet')
+    hs['e'] = ex(hs); q = ps.sample(6000, random_state=3); q = q[q.phot_g_mean_mag < 15]; q['e'] = ex(q, 1); z = np.nanmedian(q.e); w['eMG'] = hs.e - z; q['e'] -= z; q = q[np.isfinite(q.e)]; ok = w.eMG.notna(); w['mp'] = w.m2_lower * 1047.57; tq = cKDTree(ft(q)); ix = w.index[ok]; kq = tq.query(ft(h.loc[ix]), k=5)[1]; w.loc[ix, [f'quiet{j}' for j in range(5)]] = q.e.values[kq]; w[['eMG'] + [f'quiet{j}' for j in range(5)]].to_parquet(O + 'candbright.parquet')
     def line(lab, k):
         u = w[k & ok]; e = u.eMG
         if len(u) < 10: return

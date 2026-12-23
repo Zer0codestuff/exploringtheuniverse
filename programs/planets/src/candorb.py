@@ -1,0 +1,4 @@
+"""Epochs of the candidates that still need the orbit check (new singles below 13 M_J and pairs): bulk below G 16, DataLink above -> out/cand_ids.csv"""
+import sys; sys.path[:0] = ['.', 'programs/planets/src']; import os, subprocess, pandas as pd; from gdr4 import epochs; O = 'programs/planets/out/'; w = pd.read_parquet(O + 'candeval.parquet')
+k = ((w.verdict == 'single') & (w.m2_lower * 1047.57 < 13)) | ((w.verdict == 'pair') & ((w.pexo > .5) | w.known_system.notna())); I = sorted(set(w.index[k]) | set(pd.read_csv(O + 'cand_ids.csv').source_id)); pd.DataFrame(dict(source_id=I)).to_csv(O + 'cand_ids.csv', index=False)
+subprocess.run([sys.executable, '-W', 'ignore', 'programs/planets/src/cdn.py', O + 'cand_ids.csv', '1']); m = [i for i in I if not os.path.exists(f'data/planets/raw/{i}.parquet')]; print('datalink', len(m)); epochs.fetch(m)

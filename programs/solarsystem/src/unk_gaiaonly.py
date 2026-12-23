@@ -12,7 +12,7 @@ def run():
             if w is None: continue
             z=(s['y']-w)/L.ST; C=s['C']; d=z@np.linalg.solve(C,z); e=L.elems(s).iloc[0]; e0=L.elems(dict(y=w,t0=tr)).iloc[0]; o=dict(num=int(q.num),bin=q.bin,span=q.span,n=q.n,g=q.g,chi2=s['chi2'],dof=s['dof'],maha=d,da=e.a-e0.a,de=e.e-e0.e,di=e.i-e0.i,a=e0.a,drho=0.)
             for dt in (10,30,100,365):
-                p=np.array([Q.planets(tr+dt)[3]]); A,_=L.sky(np.array([s['y'],w]),tr,np.array([tr+dt]),p); o[f's{dt}']=float(np.linalg.norm(A[0,0]-A[0,1])*L.AS); c0,J,_=L.predict(s,np.array([tr+dt]),p); o[f'e{dt}']=float(np.sqrt(np.trace(J[0].T@J[0]@C))*L.AS)
+                p=np.array([Q.planets(tr+dt)[3]]); A,_=L.sky(np.array([s['y'],w]),tr,np.array([tr+dt]),p); o[f's{dt}']=float(np.linalg.norm(A[0,0]-A[0,1])*L.AS); c0,J,_=L.predict(s,np.array([tr+dt]),p); o[f'e{dt}']=float(np.sqrt(np.trace(J[0].T@C@J[0]))*L.AS)
             R.append(o); json.dump(R,open(D+'gaiaonly.json','w'))
         except Exception as ex: print(q.num,repr(ex)[:80],flush=True)
     print('done',len(R))

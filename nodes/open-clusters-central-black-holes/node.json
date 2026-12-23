@@ -1,0 +1,6 @@
+{
+  "parent_ids": ["2a1283d1-0b15-488a-84bf-0670285be93c"],
+  "title": "234 open star clusters show no central black holes: on average less than 2 percent of their mass is dark and central",
+  "summary": "Models of the Hyades, the nearest star cluster, fit best with two to three black holes making up about a tenth of its mass (Torniamenti et al. 2023). If that were common, stars near the centres of open clusters would move about 25 percent faster. Stacking 47,476 stars in 234 clusters with Gaia DR4 motions fitted from the raw epochs shows no such rise. Matched artificial clusters limit the average central dark mass to below 2 percent, or below 4 percent under the least favourable assumption. In the 117 smallest clusters, 10 percent is excluded. Part of the clusters could still hold black holes, and the Hyades themselves are not tested. Several analysis steps were repaired after the data had been opened; all are listed.",
+  "tag_ids": ["9ce0e8f0-3d9f-4676-ae9c-bf19519b7cdb"]
+}
