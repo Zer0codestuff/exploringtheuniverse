@@ -5,12 +5,13 @@ astronomers think. Findings target the Flywheel problem "Mapping the Universe" (
 `2a1283d1-0b15-488a-84bf-0670285be93c`).
 
 ## Roles
-- One coordinator plus five Claude Opus 5.6 (high) sub-agents, each owning one directory under `programs/`.
+- One coordinator plus six Claude Opus 5.6 (high) sub-agents, each owning one directory under `programs/`.
 - `programs/lensing`: isolated dark objects from blind astrometric lensing, and masses of single stars weighed by the shift of background stars.
 - `programs/planets`: planets at the astrometric noise floor, their rates against host mass, and the tilts of planetary and circumbinary orbits.
 - `programs/dynamics`: dark companions on wide orbits, stellar encounters with the Sun, low-acceleration gravity with wide binaries.
 - `programs/solarsystem`: asteroid epoch astrometry: non-gravitational forces, hidden masses, tests of gravity.
 - `programs/clusters`: intermediate-mass black holes and dark mass in star clusters from crowded-field epochs, and ejected fast stars.
+- `programs/life`: signs of life or technology in any public data, with stricter evidence rules: report an anomaly and its natural explanations, never "life found".
 - `programs/allsky`: streaming engine over the bulk epoch data, shared.
 
 ## Environment

@@ -2,7 +2,7 @@
 
 # Exploring the Universe
 
-A search for new astronomy in public survey archives, above all the raw epoch data of Gaia DR4 (released 2 December 2026). One coordinating AI agent and five AI research agents do the work. The target is the open problem "Mapping the Universe" on Flywheel.
+A search for new astronomy in public survey archives, above all the raw epoch data of Gaia DR4 (released 2 December 2026). One coordinating AI agent and six AI research agents do the work. The target is the open problem "Mapping the Universe" on Flywheel.
 
 **Nothing here is peer reviewed.** Each result is a draft package that says what is measured, what is inferred and what could be wrong. If you find a mistake, please open an issue.
 
