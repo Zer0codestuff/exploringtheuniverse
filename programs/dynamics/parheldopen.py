@@ -1,0 +1,15 @@
+"""Goal G, held-out test 1, opened ONCE after held.out says GOT. Same light test, same EM, same calibration as inside 200 pc. Predictions in LOG.md (20:0x)."""
+import sys, glob; sys.argv = ["x", "A"]; sys.path[:0] = ["programs/dynamics", "."]; import numpy as np, pandas as pd, parshare as S, parjoint as J, parfinal as F; from scipy.stats import chi2; D = "data/dynamics/par/"; g = np.random.default_rng(5)
+ms = lambda m: np.interp(m, [3.0, 3.6, 4.2, 4.8, 5.5, 6.5], [.62, .70, .76, .82, .95, 1.20]); cut = lambda d: (d.bp_rp < ms(d.MG) + .20) & (d.bp_rp > ms(d.MG) - .25)
+h = pd.concat([pd.read_parquet(f) for f in glob.glob(D + "held/h*.parquet")]); h["MG"] = h.phot_g_mean_mag + 5 * np.log10(h.parallax) - 10; h = h[h.MG.between(3, 6.5)]; h = h[cut(h)]; h["M1"] = S.F.mlr.mass(h.MG.values); NH = h.M1.between(.95, 1.25).sum()
+c = S.prep(pd.read_parquet(D + "held/cand_light.parquet")); c["MG"] = c.phot_g_mean_mag + 5 * np.log10(c.plx) - 10; c = c[cut(c)]; c["usable"] = S.usable(c); us = c.usable.mean(); c = c[c.usable].reset_index(drop=True); c["sA"] = c.A * np.hypot(.04, np.minimum(c.semi_major_axis_error.astype(float).fillna(c.a0 / c.significance) / c.a0, .5)); print("hosts %d, candidates %d, usable %.3f" % (NH, len(c), us)); U = S.fam(c); c["a"] = np.cbrt((c.M1 + c.m2) * c.Py**2); gr = np.digitize(c.Py, J.EP) - 1; c["pl"] = 0.
+for b in range(9): k = gr == b; c.loc[k, "pl"] = S.F.share(U[k], n=0)[2]
+p, f, H = J.em(U[:, :4], U[:, 4:], gr, (c.a > 1.2).astype(int).values + (c.a > 2.8).values, c.eccentricity.values); cal = pd.read_csv(D + "calib_A.csv"); c["p"] = p; c["w"] = p * (cal.true / cal.counted).values[gr] / us; c.to_parquet(D + "held/share.parquet"); print("white dwarfs: light alone %.0f, with eccentricity %.0f, corrected %.0f" % (c.pl.sum(), p.sum(), c.w.sum()))
+v = c[c.M1.between(.95, 1.25)]; u, N0 = F.parents("A"); A = np.array([.1, .35, .6, .85, 1.2, 1.7, 2.8, 4., 5.1]); hs = lambda d: (np.histogram(d.a, A, weights=d.w)[0], np.sqrt(np.histogram(d.a, A, weights=d.w**2)[0] + .3)); n1, e1 = hs(v); n0, e0 = hs(u); r1, r0 = n1 / NH, n0 / N0; s1, s0 = e1 / NH, e0 / N0; q = (r1 * r0 / (s1**2 + s0**2)).sum() / (r0**2 / (s1**2 + s0**2)).sum()
+for _ in range(20): V = s1**2 + q**2 * s0**2 + (.08 * r1)**2; q = (r1 * r0 / V).sum() / (r0**2 / V).sum()
+x2 = ((r1 - q * r0)**2 / V).sum(); print("separation bins", A, "\nper 10,000 hosts, new  ", (1e4 * r1).round(1), "\n                 inside", (1e4 * r0).round(1)); print("(b) common factor %.2f, chi2 %.1f for %d, p = %.3f" % (q, x2, len(A) - 2, chi2.sf(x2, len(A) - 2)))
+for lab, d in (("new", v), ("inside 200 pc", u)):
+    rr = []
+    for t in range(4000): i = g.integers(0, len(d), len(d)); a, w = d.a.values[i], d.w.values[i]; rr.append(w[(a > 1.2) & (a < 2.8)].sum() / np.log10(2.8 / 1.2) / max(w[(a > .2) & (a < .6)].sum(), .5) * np.log10(3))
+    print("(a) density at 1.2 to 2.8 over 0.2 to 0.6 AU, %s: %.1f, one-sided 95%% limit %.1f" % (lab, np.median(rr), np.percentile(rr, 5)))
+e = c.eccentricity; print("(c) light alone: p > 0.8: %d, e < 0.15 in %.2f; p < 0.3: %.2f" % ((c.pl > .8).sum(), (e[c.pl > .8] < .15).mean(), (e[c.pl < .3] < .15).mean()))

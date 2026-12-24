@@ -1,0 +1,10 @@
+{
+  "parent_ids": [
+    "2a1283d1-0b15-488a-84bf-0670285be93c"
+  ],
+  "title": "White dwarf partners are mostly at 1 to 5 AU while the other star lives, and mostly closer in after it dies",
+  "summary": "Every close pair of white dwarfs was once a white dwarf with a living star. Gaia DR4 shows both stages. Around 113,534 Sun-like stars (0.95 to 1.25 solar masses) within 200 parsecs, white dwarf partners are 13 times more common at 1.2 to 2.8 AU than at 0.2 to 0.6 AU, for equal steps in the logarithm of the distance. Among pairs of white dwarfs the order is reversed: they are almost three times rarer at 0.85 to 2.8 AU than at 0.2 to 0.6 AU. The first result was predicted for 140,790 more distant stars before they were downloaded, and confirmed (11 times, at least 9.4 with 95% confidence). So most orbits probably shrank when the second star died. If Sun-like stars stand for the stars that died, at least 80 to 87% of the close pairs were wider before (lower limits 62 to 75%), and the average orbit shrank by a factor of about 4 to 10. This rests on that assumption: with stars of 1.35 to 1.9 solar masses, which have 2.6 times more partners than expected, the lower limit disappears. No single one of three standard recipes for the last mass transfer explains all pairs from 0.1 to 7 AU (chance less than 1 in 10,000). Inside 2.8 AU alone the evidence is weaker (chance 0.2 to 4% with all errors).",
+  "tag_ids": [
+    "9ce0e8f0-3d9f-4676-ae9c-bf19519b7cdb"
+  ]
+}

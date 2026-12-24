@@ -1,0 +1,24 @@
+"""Fourth star at 40 to 300 mas, second test: a point with 7% of the light pulls the measured centre by delta(D), not proportional to D = rho cos(theta - PA) once D is comparable with the image width, so the positions scatter with the scan angle. delta from fits of ONE star to the blend in the star's own windows (measured Gaia line spread, no noise).
+The orbit is fitted again to w - delta. The fourth star stands still or moves at the circular speed of its distance (total 2.7 solar masses). -> out/hwcentre.txt"""
+import sys; src = open('programs/planets/src/hwfourth.py').read(); exec(src[:src.index('def fmap')]); sys.path.insert(0, 'nodes/heavy-white-dwarf-beside-red-dwarf')
+import re; h = open('programs/planets/src/hwacc.py').read(); i0 = h.index("b = pd.read_parquet(B_)"); import light as Li; H_ = h[h.index('def X('):h.index("f = min((fit(")].replace('L.design', 'Li.design'); from scipy.optimize import least_squares; exec(H_)
+b = pd.read_parquet('data/planets/hwd/epochs.parquet'); o = np.load('data/planets/hwd/orbit.npz'); j = float(o['j']); f = fit(b, 1., j, 0, (float(o['P']), float(o['e']), float(o['ph']))); b = b[abs(f['res']) < 6 * 1.4826 * np.median(abs(f['res']))].reset_index(drop=True); f = fit(b, 1., j, 0, (f['P'], f['e'], f['ph'])); out = open('programs/planets/out/hwcentre2.txt', 'w')
+def say(*a): print(*a, flush=True); print(*a, file=out, flush=True)
+d = load(S); k = GOOD[d['K']]; d = {a: q[k] for a, q in d.items()}; A = d['A'].copy(); x0 = d['x0'].copy(); x, K, th, v = d['x'], d['K'], d['th'], d['v']; N = len(A)
+def centre(y):
+    c = np.zeros(N); a = np.ones(N); W = A[:, None] ** 2 / v
+    for _ in range(12): u = x - x0[:, None] - c[:, None]; X_ = np.stack([val(K, u) * a[:, None], der(K, u) * a[:, None], np.ones_like(u) * .01], -1); p = np.linalg.solve(np.einsum('nij,nik,ni->njk', X_, X_, W) + 1e-9 * np.eye(3), np.einsum('nij,ni,ni->nj', X_, W, y)[..., None])[..., 0]; c -= np.clip(p[:, 1] / p[:, 0], -20, 20); a *= p[:, 0]
+    return c
+base = centre(val(K, x - x0[:, None])); tid = d['tid']; ut, gi = np.unique(tid, return_inverse=True); tt = np.bincount(gi, d['t']) / np.bincount(gi); ix = np.array([abs(tt - z).argmin() for z in b.t]); say('transits', len(b), 'largest time difference to the windows (days)', (abs(tt[ix] - b.t.values).max() * 365.25).round(3), 'chi2 without fourth star %.1f' % f['chi'], 'jitter %.3f' % j)
+one = lambda D: centre(.93 * val(K, x - x0[:, None]) + .07 * val(K, x - x0[:, None] - D[:, None])) - base
+z = [np.median(one(np.full(N, float(D)))) for D in (20, 40, 60, 80, 100, 130, 160, 200, 300)]; say('pull of the centre (mas) for D = 20, 40, 60, 80, 100, 130, 160, 200, 300 mas, f = 0.07:', np.round(z, 2), 'proportional would be', np.round(.07 * np.array([20, 40, 60, 80, 100, 130, 160, 200, 300]), 2))
+DG = np.arange(-420., 421., 10.); TAB = np.array([one(np.full(N, D)) for D in DG]); TB_ = np.array([np.bincount(gi, r) / np.bincount(gi) for r in TAB]); T2 = TB_[:, ix]      # per transit of the orbit fit
+def delta(D): u = np.clip((D - DG[0]) / 10., 0, len(DG) - 1.001); i = u.astype(int); r = u - i; n = np.arange(len(D)); return T2[i, n] * (1 - r) + T2[i + 1, n] * r
+def gain(R0, P0, w0): p = P0 + w0 * b.t.values; q = fit(b, 1., j, 0, (f['P'], f['e'], f['ph']), y=b.w.values - delta(R0 * np.cos(b.th.values - p))); return q['chi'] - f['chi'], q
+say('rise of chi2 with a fourth star of f = 0.07: lowest over 24 position angles, standing still | moving at + or - the circular speed (median over angles)')
+for R0 in ():
+    a = R0 / 6.062; om = 2 * np.pi / np.sqrt(a ** 3 / 2.7); G_ = {s: [gain(R0, np.radians(P0), s * om)[0] for P0 in range(0, 360, 15)] for s in (0, 1, -1)}; say('%4d mas %5.1f au: %8.1f | %8.1f %8.1f   (medians %.0f %.0f %.0f)' % (R0, a, min(G_[0]), min(G_[1]), min(G_[-1]), *[np.median(G_[s]) for s in (0, 1, -1)]))
+# the hot star on the inner orbit itself: small bend of the pull at 11 to 35 mas
+A_, B_2, F_, G_2 = f['q'][5:9]; x_, y_ = Li.xy(b.t.values, f['P'], f['e'], f['ph']); s_, c_ = np.sin(b.th.values), np.cos(b.th.values); al = x_ * (A_ * c_ + B_2 * s_) + y_ * (F_ * c_ + G_2 * s_)
+a2 = (A_ ** 2 + B_2 ** 2 + F_ ** 2 + G_2 ** 2) / 2; v2 = A_ * G_2 - B_2 * F_; ap = np.sqrt(a2 + np.sqrt(a2 ** 2 - v2 ** 2)); K_ = -3.79 * 6.062 / ap; D = K_ * al
+q = fit(b, 1., j, 0, (f['P'], f['e'], f['ph']), y=b.w.values - (delta(D) - .07 * D)); q2 = fit(b, 1., j, 0, (f['P'], f['e'], f['ph']), y=b.w.values + (delta(D) - .07 * D)); say('hot star at the place of the hidden star of the orbit: chi2 changes by %.1f (opposite sign %.1f), size of the effect rms %.3f mas, new wobble %.2f against %.2f mas' % (q['chi'] - f['chi'], q2['chi'] - f['chi'], (delta(D) - .07 * D).std(), *[(lambda A, B, F, G: np.sqrt((A*A+B*B+F*F+G*G)/2 + np.sqrt(((A*A+B*B+F*F+G*G)/2)**2 - (A*G-B*F)**2)))(*z['q'][5:9]) for z in (q, f)]))

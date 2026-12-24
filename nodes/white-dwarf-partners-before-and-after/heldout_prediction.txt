@@ -1,0 +1,12 @@
+Held-out test of the parents (hosts at 3.6 to 5 mas). Copied from LOG.md before opening, 2026-12-23 20:16:04 CET.
+The text was written into LOG.md before the download started (first file of the shell: orb.parquet, 2026-12-23 20:03:29). No hash was taken at that time; the hash below fixes text and opening script before any light test or separation count of the new stars.
+Reading of the text in the script: (a) and (b) use light and eccentricity with the calibration of the inner 200 pc; (c) uses light alone, because the other count already contains the eccentricity. One opening, no second test on this shell.
+
+HELD-OUT TEST 1, FROZEN NOW (nothing of it downloaded): the same count for hosts at 3.6 to 5 mas (200 to 278 pc; new stars). Same code, same light test A retrained on the same quiet stars, same calibration factors. Predictions: (a) density per factor 10 at
+1.2 to 2.8 AU is at least 4 times that at 0.2 to 0.6 AU (one-sided 95%); measured inside 200 pc: about 12 times; (b) shares per host in the bins 0.1, 0.35, 0.6, 0.85, 1.2, 1.7, 2.8, 4, 5.1 AU agree with those inside 200 pc in shape, chi2 p > 0.01, with a free
+common factor; (c) dark companions of p > 0.8 have e < 0.15 in more than 45%, the rest in less than 15%. If (a) fails, the parents-and-children result is withdrawn.
+
+e91c3e506ecb65c3c0da6f276755b629fcc33c4601833e4f8bd23a6fcd4c5776  programs/dynamics/parheldopen.py
+fe19a4f26a4b9369ab6177a08ce81802c40b65bb60fa4560c0ca9e779df1d8f2  programs/dynamics/parshare.py
+e16e583430f57233f9f642dfe46a70a999ec4b70f100b30b33a238282eb60dbc  programs/dynamics/parjoint.py
+58ebeaa710dc5ac70653d519f0e4e108db2c086ab9337608a029379e4fe4cf71  data/dynamics/par/calib_A.csv

@@ -1,0 +1,10 @@
+"""Goal I, question 3: space density of LIGHT and HEAVY companions of red dwarfs, 1/Vmax with the significance limit of 12 (wobble ~ 1/d, noise by G), parallax > 2.5 mas, P 200 to 3000 d"""
+import numpy as np, pandas as pd; S = pd.read_parquet('data/planets/hv/rdsel.parquet'); S = S[~S.wdhost.astype(bool) & S.period.between(200, 3000)]; rng = np.random.default_rng(1)
+G0 = np.array([5, 13, 14, 15, 16, 17, 18, 19, 20.]); n0 = np.array([.05, .05, .07, .11, .19, .32, .55, 1.0, 2.0])     # along-scan error of a transit, mas (relative numbers matter)
+sg = lambda G: np.exp(np.interp(G, G0, np.log(n0))); d0 = 1000 / S.parallax; dg = np.geomspace(5, 400, 300); D = np.empty(len(S))
+for i, (d, s, G) in enumerate(zip(d0, S.significance, S.phot_g_mean_mag)): q = s * d / dg * sg(G) / sg(G + 5 * np.log10(dg / d)); D[i] = dg[q > 12].max() if (q > 12).any() else d
+h = 300.; V = np.array([np.trapezoid(4 * np.pi * r ** 2 * (h / r) * (1 - np.exp(-r / h)), r) for r in (np.linspace(.1, x, 200) for x in np.maximum(D, d0))]); S['w'] = 1 / V; S['D'] = D; RD = .07                                                   # scale height 300 pc; red dwarfs per cubic pc 0.1 to 0.65 Msun
+print('V/Vmax', pd.Series((d0 / np.maximum(D, d0)) ** 3).groupby(S.grp.values, observed=True).mean().round(2).to_dict())
+for n, k in (('0.50-0.70', S.M2.between(.5, .7)), ('0.70-0.85', S.M2.between(.7, .85)), ('0.85-0.95', S.M2.between(.85, .95)), ('0.95-1.17', S.M2.between(.95, 1.17)), ('1.17-1.40', S.M2.between(1.17, 1.4)), ('> 1.40', S.M2 > 1.4), ('> 0.95', S.M2 > .95)):
+    w = S.w[k].values; b = [w[rng.integers(0, len(w), len(w))].sum() for _ in range(2000)]; print(n, 'n', len(w), 'density per 1e6 pc3 %.2f (%.2f to %.2f)' % (w.sum() * 1e6, *np.percentile(b, [2.5, 97.5]) * np.array(1e6)), 'per red dwarf %.1e' % (w.sum() / RD), 'median Dmax', np.median(S.D[k]).round())
+a, b = S.w[S.M2.between(.5, .7)].sum(), S.w[S.M2 > .95].sum(); print('heavy/light', b / a); W = pd.read_csv('data/planets/hv/wdmf.csv').m; print('single white dwarfs', (W > .95).sum() / W.between(.5, .7).sum())

@@ -1,0 +1,16 @@
+"""Goal H: classes of the frozen rule (log 16:17 and 16:28). -> out/hvs_judge.csv"""
+import sys, os; sys.path[:0] = ['.', 'programs/planets/src']; import numpy as np, pandas as pd; import hvlim as H; from multiprocessing import Pool; from gdr4 import tap; O = 'programs/planets/out/'
+L = pd.read_csv(O + 'win_hx.csv').set_index('source_id'); R = pd.read_csv(O + 'hvs_targets.csv'); D4 = pd.read_csv(O + 'win_hd.csv').set_index('source_id'); I = L.index.tolist(); a = pd.concat([tap.tap(f"select source_id,mh_gspphot,ag_gspphot,distance_gspphot,teff_gspphot,logg_gspphot from gaiadr4.ap_xp where source_id in ({','.join(map(str, I[i:i + 130]))})") for i in range(0, len(I), 130)]).drop_duplicates('source_id').set_index('source_id'); L = L.join(a)
+good = abs(L.distance_gspphot * L.parallax / 1000 - 1) < .15; L['fe'] = L.mh_gspphot.where(good | (L.M1 < .3), 0.).fillna(0).clip(-1.6, .5); L['AG'] = L.ag_gspphot.where(good, 0.).fillna(0).clip(0, 1.5); L['MGt'] = L.G + 5 * np.log10(L.parallax / 100) - L.AG
+def one(a):
+    s, k, F, eF = a; r = L.loc[s]; A = r.A if k == 'own' else D4.A[s]; M1 = r.M1; u = max(F, 0) + 1.645 * eF; o = [];
+    for fe in (r.fe - .3, r.fe, r.fe + .3): l1, m1, l2, m2 = H.least(A, M1, r.MGt, fe); o.append((l1, l2, H.least3(A, M1, r.MGt, fe), H.compact(A, M1, r.MGt, u, fe), H.hidden(u, r.MGt, fe)))
+    o = np.array(o, float); n = lambda x: np.nanmin(x) if np.isfinite(x).any() else np.nan; return dict(source_id=s, orbit=k, F1=n(o[:, 0]), F2=n(o[:, 1]), F3=n(o[:, 2]), Mc=o[:, 3].min(), rdmax=o[:, 4].max(), M2dark=H.m2f(A, M1, 0.))
+if __name__ == '__main__':
+    R = R[R.F.notna()] if 'err' in R else R; J = [(r.source_id, r.orbit, r.F, r.eF) for r in R.itertuples()]
+    with Pool(2) as p: Q = pd.DataFrame(p.map(one, J, chunksize=8))
+    R = R.merge(Q, on=['source_id', 'orbit']).merge(L[['src', 'srcs', 'seen', 'G', 'M1', 'M2_pub', 'eM2', 'period', 'eccentricity', 'parallax', 'open', 'MGt', 'fe', 'pA', 'pB']], left_on='source_id', right_index=True); R['need'] = np.fmin(R.F2, R.F3); R['nsig'] = R.F / R.eF
+    u = np.maximum(R.F, 0) + 1.645 * R.eF; sh = (R.nsig > 3) & (R.F > R.Fmax); dk = (R.nsig < 3) & np.where(R.need.notna(), R.F + 1.645 * R.eF < R.need, R.eF < .03); R['cls'] = np.where(sh, 'SHINES', np.where(dk, 'DARK', 'OPEN')); p = R.pivot(index='source_id', columns='orbit', values='cls'); R['verdict'] = R.cls
+    if 'DR4' in p: bad = p.index[(p.own != p.DR4) & p.DR4.notna()]; R.loc[R.open & R.source_id.isin(bad), 'verdict'] = 'OPEN'
+    R.loc[R.open & ~R.source_id.isin(p.index[p.DR4.notna()] if 'DR4' in p else []), 'verdict'] = 'OPEN'; R.to_csv(O + 'hvs_judge.csv', index=False); own = R[R.orbit == 'own'].set_index('source_id'); b = [.85, 1.0, 1.2, 1.38, 2.6, 60]; print(pd.crosstab([pd.cut(own.M2dark, b), own.seen], own.verdict).to_string()); print(pd.crosstab([own.src, pd.cut(own.M2dark, b)], own.verdict).to_string()); pd.set_option('display.width', 250)
+    c = ['src', 'seen', 'G', 'M1', 'M2dark', 'eM2', 'eccentricity', 'sep', 'nt', 'F', 'eF', 'nsig', 'Fmax', 'F1', 'F2', 'F3', 'rdmax', 'Mc', 'pA', 'pB', 'open', 'verdict']; print(own[(own.verdict != 'OPEN') | own.src.isin(['BH', 'GAMS']) | (own.M1 < .75)].sort_values(['verdict', 'M2dark'])[c].round(3).to_string())

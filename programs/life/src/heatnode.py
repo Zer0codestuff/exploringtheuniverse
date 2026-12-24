@@ -1,0 +1,4 @@
+"""Export of the waste heat node: stars.parquet and lib/model.npz."""
+import numpy as np,pandas as pd,rvsio as R
+N="nodes/waste-heat-matched-to-missing-light/";d=pd.read_parquet(R.D+"heat_all.parquet");d=d[d.okw3|d.okw4];o=pd.DataFrame(dict(source_id=d.source_id,b=d.b.astype("f4").round(2),dist=d.dist.astype("f4").round(1),teff=d.teff.astype("f4").round(0),mh=d.mh.astype("f4").round(4),missing=d.rs.astype("f4").round(3),xw3=d.xw3.where(d.okw3).astype("f4").round(2),xw4=d.xw4.where(d.okw4).astype("f4").round(2),R=d.Rh.astype("f4").round(5),T=d["T"].astype("f4").round(0)))
+s=(o.xw3>=5)|(o.xw4>=5);o.loc[~s,["R","T"]]=np.nan;o.reset_index(drop=True).to_parquet(N+"stars.parquet",compression="zstd");m=np.load(R.D+"heat_model.npz");np.savez(N+"lib/model.npz",w3=m["w3"],w4=m["w4"]);print(len(o),s.sum())

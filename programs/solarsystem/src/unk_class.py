@@ -12,13 +12,15 @@ def dens(a,e,i): j=[np.digitize(x,b)-1 for x,b in ((a,ea),(e,ee),(i,ei))]; ok=(a
 def track(sid,rng):
     g=F.load([sid]); sal=U.salof(g); lo,hi,dl=np.log(.01),np.log(6.),.022; a0,a1=-dl,dl; mg=g.g_mag.mean(); best=None
     for it in range(7):
-        r=np.exp(np.linspace(lo,hi,61)); q=np.linspace(a0,a1,61); d,t0,dof=U.fit(g,rho=r,rd=q,sal=sal,sac=.6); d=d[np.isfinite(d.chi2)]; mn=d.chi2.min(); w=d[(d.chi2-mn)<30]; 
-        if ((d.chi2-mn)<9).sum()>500: break
-        hl,hr=(hi-lo)/60,(a1-a0)/60; x=np.log(w.rho); lo,hi=x.min()-1.5*hl,x.max()+1.5*hl; a0,a1=w.rd.min()-1.5*hr,w.rd.max()+1.5*hr
+        r=np.exp(np.linspace(lo,hi,71)); q=np.linspace(a0,a1,71); d,t0,dof=U.fit(g,rho=r,rd=q,sal=sal,sac=.6); d=d[np.isfinite(d.chi2)]; mn=d.chi2.min(); b=d[(d.e<1)&(d.a>.5)&(d.a<8)&(d.q>.1)]; mb=b.chi2.min() if len(b) else mn; w=b[(b.chi2-mb)<30] if len(b) else d[(d.chi2-mn)<30]; mn=mb; n9=((b.chi2-mb)<9).sum()
+       
+        if n9>900: break
+        hl,hr=(hi-lo)/70,(a1-a0)/70; x=np.log(w.rho); lo,hi=x.min()-1.5*hl,x.max()+1.5*hl; a0,a1=w.rd.min()-1.5*hr,w.rd.max()+1.5*hr
     s=max(1.,mn/max(dof,1)); d=d[(d.e<1)&(d.a>0)].copy(); G=g.sort_values('epoch')[['x_gaia','y_gaia','z_gaia']].mean().values-U.EPH.planets(np.array([t0]))[0][0].T.ravel()[:3]; R=np.linalg.norm(G); al=np.arccos(np.clip((d.r**2+d.rho**2-R*R)/(2*d.r*d.rho),-1,1)); d['H']=(mg if np.isfinite(mg) else 20.4)-5*np.log10(d.r*d.rho)-ph(al)
     lw=-(d.chi2-mn)/2/s+np.log(dens(d.a.values,d.e.values,d.i.values)+1e-300)+5*np.log(d.rho)+SL*np.log(10)*d.H; w=np.exp(lw-lw.max()); w/=w.sum(); j=rng.choice(len(d),200,p=w); z=d.iloc[j][['a','e','i','q','H','rho']].copy(); z['cls']=cls(z.a.values,z.e.values); z['source_id']=sid; return z,mn/max(dof,1),1/(w**2).sum()
 if __name__=='__main__':
-    c=pd.read_csv(D+'census.csv').set_index('source_id'); com={-4164632357,-4161343285,-4172281477,-4171251926}; ids=[x for x in c.index[c.cls.str.startswith('real')] if x not in com]; rng=np.random.default_rng(1); P=[];Q=[]
-    for x in ids: z,ch,ne=track(x,rng); P.append(z); Q.append(dict(source_id=x,known=bool(c.A[x]|c.B[x]),ntr=c.ntr[x],span=c.span_d[x],G=c.G[x],chi=ch,neff=ne,**{n:(z.cls==i).mean() for i,n in enumerate(CL)},H16=z.H.quantile(.16),H50=z.H.median(),H84=z.H.quantile(.84),a=z.a.median(),inc=z.i.median()))
-    r=pd.DataFrame(Q); r.to_csv(D+'class.csv',index=False); pd.concat(P).to_parquet(D+'class_smp.parquet'); print(r[~r.known].round(2).to_string(index=False))
-    x=pd.concat([pd.read_csv(D+'idA_type5.csv').assign(cl='A'),pd.read_csv(D+'idB_type5.csv').assign(cl='B')]); print(x.columns.tolist())
+    c=pd.read_csv(D+'census.csv').set_index('source_id'); com={-4164632357,-4161343285,-4172281477,-4171251926}; ids=[x for x in c.index[c.cls.str.startswith('real')] if x not in com]; ids.sort(key=lambda x:(bool(c.A[x]|c.B[x]),c.ntr[x])); part=int(sys.argv[2]); import os; os.makedirs(D+'class',exist_ok=True)
+    for x in ids[part::2]:
+        f=D+f'class/{-x}_{SL}.parquet'
+        if os.path.exists(f): continue
+        z,ch,ne=track(x,np.random.default_rng(-x)); z['chi'],z['neff']=ch,ne; z.to_parquet(f); print(x,c.ntr[x],round(ch,2),round(ne),z.cls.value_counts(normalize=True).round(2).to_dict(),z.H.quantile([.16,.5,.84]).round(2).tolist(),flush=True)

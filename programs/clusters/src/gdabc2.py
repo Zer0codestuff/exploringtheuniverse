@@ -1,0 +1,9 @@
+"""Round 9b: summary of the model streams after the same fit as the data"""
+import json, glob, sys, numpy as np, pandas as pd
+d = sys.argv[1]; R = pd.DataFrame([json.loads(l) for f in glob.glob("data/clusters/r10/abc_%s_[0-9].jsonl" % d) for l in open(f)]); ok = R.thin_V.notna(); o = R[ok].copy()
+for k in ("thin_V", "thin_across0", "wide_V", "wide_across", "thin_width"): o[k + "_m"] = [x[0] for x in o[k]]; o[k + "_hi"] = [x[4] for x in o[k]]
+o = o[(o.thin_across0_hi < 4) & (o.thin_V_hi < 6)]; g = o.groupby(["fs"]); print("streams with too few stars (torn apart):", R[~ok].groupby("fs").size().to_dict(), "of", R.groupby("fs").size().to_dict()); print(g[["thin_V_m", "thin_across0_m", "wide_V_m", "wide_across_m", "thin_width_m"]].median().round(2).to_string())
+U, V, sU, sV = .87, 2.70, .20, .24
+for fs, x in o.groupby("fs"): lu = np.exp(-.5 * ((x.thin_across0_m - U) / np.hypot(sU, .15))**2); print("clumps %.2f: n %d | across <= 1.25: %.2f | line of sight >= 2.2: %.2f | both: %.2f | mean likelihood of the measured across %.2f" % (fs, len(x), (x.thin_across0_m <= 1.25).mean(), (x.thin_V_m >= 2.2).mean(), ((x.thin_across0_m <= 1.25) & (x.thin_V_m >= 2.2)).mean(), lu.mean()))
+h = o[(o.thin_V_m > 2.0)]; print("streams with line of sight above 2.0: n %d, across median %.2f, share with across <= 1.25: %.2f, ratio >= 3.1: %.2f" % (len(h), h.thin_across0_m.median(), (h.thin_across0_m <= 1.25).mean(), (h.thin_V_m / h.thin_across0_m >= 3.1).mean())); h = o[o.fs > 0]; print("all clump streams: ratio line of sight / across, percentiles 5 16 50 84 95:", np.percentile(h.thin_V_m / h.thin_across0_m, [5, 16, 50, 84, 95]).round(2))
+h = o[(o.wide_V_m.between(3.5, 6.5))]; print("wide part between 3.5 and 6.5 in line of sight: n %d, across median %.2f (%.2f to %.2f)" % (len(h), h.wide_across_m.median(), h.wide_across_m.min(), h.wide_across_m.max()))

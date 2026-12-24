@@ -1,0 +1,16 @@
+"""Goal I: sample R of the log (19:5x): hosts 0.10 to 0.65 Msun, companion if dark 0.45 to 3 -> data/planets/hv/rdsel.parquet. Host mass from M_Ks (Mann et al. 2019), else DR4"""
+import sys, time; sys.path[:0] = ['.', 'programs/planets/src']; import numpy as np, pandas as pd; from gdr4 import tap; from bdfore import dark; D = 'data/planets/hv/'
+CO = [-.642, -.208, -8.43e-4, 7.87e-3, 1.42e-4, -2.13e-4]; mann = lambda K: 10 ** sum(c * (K - 7.5) ** i for i, c in enumerate(CO))
+def get(ids, sql, key, n=400):
+    R = []
+    for i in range(0, len(ids), n):
+        for t in range(6):
+            try: R.append(tap.tap(sql + f" where {key}.source_id in ({','.join(map(str, ids[i:i + n]))})")); break
+            except Exception as e: print(str(e)[-120:], flush=True); time.sleep(8)
+    return pd.concat(R).drop_duplicates('source_id').set_index('source_id')
+a = pd.read_parquet(D + 'rd.parquet'); a['sa'] = a.semi_major_axis_error / a.semi_major_axis; a['alt'] = (a.solution_type == 'OrbitalAlternative') * 2 + (a.tab == 'supp') * 1; a = a.sort_values(['source_id', 'alt', 'sa']).drop_duplicates('source_id').set_index('source_id')
+a['A'] = a.semi_major_axis / a.parallax / (a.period / 365.25) ** (2 / 3); a['eA'] = np.sqrt(a.sa ** 2 + (a.parallax_error / a.parallax) ** 2 + (2 / 3 * a.period_error / a.period) ** 2); k = ((a.m1 < .75) | a.m1.isna()) & (a.parallax > 2.5) & (a.significance > 12) & (a.eA < .1) & (dark(a.A, a.m1.fillna(.4)) > .38); a = a[k]; print('preselected', len(a), 'no DR4 mass', a.m1.isna().sum(), flush=True); I = a.index.tolist()
+a = a.join(get(I, 'select g.source_id, g.phot_g_mean_mag, g.phot_bp_mean_mag, g.phot_rp_mean_mag, g.l, g.b, g.radial_velocity, g.radial_velocity_error, g.phot_variable_flag from gaiadr4.gaia_source as g', 'g', 1000)); a['MG'] = a.phot_g_mean_mag + 5 * np.log10(a.parallax / 100); a = a[a.MG > 6.9]; I = a.index.tolist(); print('M_G > 6.9:', len(a), flush=True)
+a = a.join(get(I, 'select n.source_id, t.ks_m, t.ks_msigcom, t.j_m, t.h_m, t.ph_qual, n.angular_distance from gaiadr3.tmass_psc_xsc_best_neighbour as n join gaiadr3.tmass_psc_xsc_join as x on x.clean_tmass_psc_xsc_oid=n.clean_tmass_psc_xsc_oid join gaiadr1.tmass_original_valid as t on t.designation=x.original_psc_source_id', 'n')); a = a.join(get(I, 'select x.source_id, x.mh_gspphot, x.azero_gspphot, x.ag_gspphot, x.distance_gspphot from gaiadr4.ap_xp as x', 'x', 1000))
+a['MK'] = a.ks_m + 5 * np.log10(a.parallax / 100); ok = a.MK.between(4.0, 10.5) & (a.ks_msigcom < .12); a['M1K'] = mann(a.MK.where(ok)); a['M1'] = a.M1K.fillna(a.m1); a['M2'] = dark(a.A, a.M1); a['M2dr4'] = dark(a.A, a.m1); a['sep'] = a.parallax * ((a.M1 + a.M2) * (a.period / 365.25) ** 2) ** (1 / 3); a = a[a.M1.between(.1, .65) & (a.MG > 7.3) & a.M2.between(.45, 3)]; a['grp'] = pd.cut(a.M2, [.45, .5, .7, .85, 1.45, 3], labels=['LOW', 'LIGHT', 'GAP', 'HEAVY', 'MASSIVE']); a.to_parquet(D + 'rdsel.parquet'); print(a.grp.value_counts().to_dict(), 'Mann mass', a.M1K.notna().mean().round(3)); print(a.groupby('grp', observed=True).eccentricity.describe().round(2).to_string()); print((a.M1K / a.m1).describe().round(3).to_dict())
+b = pd.read_csv('nodes/light-test-dark-companions-dr4/gams_light.csv.gz').source_id; a['gams'] = a.index.isin(b); print(a.groupby('grp', observed=True).gams.sum().to_dict()); a.to_parquet(D + 'rdsel.parquet'); print('RDSEL DONE')

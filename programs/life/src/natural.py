@@ -11,3 +11,5 @@ W = LINES[:, 0].astype(float)
 def nearest(w):
     w = np.atleast_1d(w); i = np.abs(w[:, None] - W[None]).argmin(1)
     return LINES[i, 1], w - W[i]
+# the list as frozen at 15:02 (Ca II, Paschen, N I, Fe II, [Fe II], O I, He I, C I, Mg I); the rest of AIR was added after a look at the peaks
+FROZEN = np.array(sorted([vac(a) for k in ("CaII", "Pa", "NI", "FeII", "fFeII", "HeI") for a in AIR[k]] + [float(vac(847.37))]))

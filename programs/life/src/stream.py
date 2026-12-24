@@ -127,6 +127,8 @@ def main():
             z = [np.concatenate([a[q] for a in specs]) for q in range(5)]
             np.savez_compressed(f"{O}spec/{x.b}.npz", id=z[0], f=z[1], e=z[2], n=z[3], why=z[4].astype(np.int8))
         buf = None
+        if not pks:                                                              # a small file without any peak: empty table with the usual columns
+            pks = [pd.read_parquet(next(O + "peak/" + p for p in sorted(os.listdir(O + "peak")) if p.endswith(".parquet"))).iloc[:0]]
         pd.concat(pks).to_parquet(f"{O}peak/{x.b}.parquet", compression="zstd")
         names.append(x.b); nd += 1; pa.default_memory_pool().release_unused(); ctypes.CDLL('libc.so.6').malloc_trim(0)
         pd.concat(stars).to_parquet(f"{O}star/{x.b}.tmp", compression="zstd"); os.rename(f"{O}star/{x.b}.tmp", f"{O}star/{x.b}.parquet")

@@ -1,0 +1,10 @@
+"""Goal I, question 2: Gaia BP/RP spectra (bulk) of heavy hosts, of 60 light hosts (30 with glow) and of 8 single red dwarfs like each heavy host -> data/planets/hv/xp.parquet"""
+import sys; sys.path[:0] = ['.', 'programs/planets/src', 'programs/dynamics']; import numpy as np, pandas as pd, bulkrows as B, pyarrow.parquet as pq, fsspec, io, requests; from concurrent.futures import ThreadPoolExecutor; D = 'data/planets/hv/'; P = 'Spectroscopy/XpContinuousMeanSpectrum/'
+C = 'source_id solution_id bp_basis_function_id bp_degrees_of_freedom bp_n_parameters bp_n_measurements bp_n_rejected_measurements bp_standard_deviation bp_chi_squared bp_coefficients bp_coefficient_errors bp_coefficient_correlations bp_n_relevant_bases bp_relative_shrinking rp_basis_function_id rp_degrees_of_freedom rp_n_parameters rp_n_measurements rp_n_rejected_measurements rp_standard_deviation rp_chi_squared rp_coefficients rp_coefficient_errors rp_coefficient_correlations rp_n_relevant_bases rp_relative_shrinking'.split()
+x = B.index(P); a = pd.read_parquet(D + 'glow.parquet').set_index('source_id'); o = pd.read_parquet(D + 'glow_heavy_wd.parquet').set_index('source_id'); l = pd.read_parquet(D + 'glow_light.parquet').set_index('source_id'); l['x'] = l.q - l.up; dm = 5 * np.log10(a.parallax / 100); F = np.column_stack([(a.phot_rp_mean_mag + dm) / .15, (a.phot_rp_mean_mag - a.k_m) / .08, a.phot_g_mean_mag / .5]); t = np.where((a.kind == 'train') & np.isfinite(F).all(1))[0]; L = [(s, 'heavy', s) for s in o.index] + [(s, 'light_glow', s) for s in l.index[l.x > .1][:30]] + [(s, 'light_dark', s) for s in l.index[l.x < -.3][:30]]
+for s in o.index:
+    f = F[a.index.get_loc(s)]
+    if np.isfinite(f).all(): L += [(a.index[j], 'single', s) for j in t[np.argsort(((F[t] - f) ** 2).sum(1))[:8]]]
+L = pd.DataFrame(L, columns=['source_id', 'what', 'of']); ids = L.source_id.unique(); fs = fsspec.filesystem('http', block_size=2 ** 18)
+if __name__ == '__main__':
+    r = B.rows(P, ids, C, 2); r.to_parquet(D + 'xp.parquet'); L.to_csv(D + 'xplist.csv', index=False); print(len(ids), len(r), 'XPGET DONE')

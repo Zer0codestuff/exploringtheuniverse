@@ -1,0 +1,49 @@
+source_id,bin,why
+4689070750646585472,79,natural: Fe II 849.24 and [Fe II] 861.93 at +150 km/s with more lines; emission-line star in the Small Magellanic Cloud
+5960689242796606080,592,"natural: Fe II 849.24 and [Fe II] 861.93, both at -46 km/s"
+3455528895916651648,633,"natural: [Fe II] 861.93 at +17 km/s, with a weak Fe II 849.24 at the same velocity"
+5853602028546852352,664,"natural: hydrogen (Paschen) emission, several lines at one velocity; the velocity Gaia used for this spectrum is wrong"
+5960689242796606080,85,"natural: Fe II 849.24 and [Fe II] 861.93, both at -46 km/s"
+5252614990078889216,481,"natural: hydrogen (Paschen) emission, several lines at one velocity; the velocity Gaia used for this spectrum is wrong"
+4256662033185974272,908,"natural: hydrogen (Paschen) emission, several lines at one velocity; the velocity Gaia used for this spectrum is wrong"
+4064833739880077952,645,"natural: hydrogen (Paschen) emission, several lines at one velocity; the velocity Gaia used for this spectrum is wrong"
+4043695079072981248,116,"natural: hydrogen (Paschen) emission, several lines at one velocity; the velocity Gaia used for this spectrum is wrong"
+4062759511236966016,49,"natural: Fe II 849.24 with hydrogen lines, all at +235 km/s"
+14724045539432832,651,"natural: interstellar band at 862.3 nm, shifted against the star, which moves at +99 km/s"
+4256500851683628544,418,"natural: hydrogen (Paschen) emission, several lines at one velocity; the velocity Gaia used for this spectrum is wrong"
+4265432837533964160,918,natural: Ca II emission (854.44 and 866.45) at +40 km/s in a very red star; the velocity Gaia used for this spectrum is wrong
+4685854571724688768,931,natural: hydrogen emission at +138 km/s; hot star in the Small Magellanic Cloud
+5940216130049700480,691,"natural: N I 863.16, Fe II 849.24 and N I 859.64, all at -45 km/s; hot star with a wind"
+5883165014323131136,461,"natural: hydrogen (Paschen) emission, several lines at one velocity; the velocity Gaia used for this spectrum is wrong"
+3392278355654972544,155,"natural: broad Ca II emission, three lines"
+5329768373829655680,625,"natural: hydrogen (Paschen) emission, several lines at one velocity; the velocity Gaia used for this spectrum is wrong"
+5932836242425038720,430,natural: cool star at -126 km/s; with this velocity instead of the one Gaia used for this spectrum the line falls to 3 sigma
+5712113509335370496,553,natural: hydrogen emission in the cores of the absorption lines
+2057800989949889664,383,"natural: broad Ca II emission, three lines; the velocity Gaia used for this spectrum is wrong"
+5312454085036257664,608,natural: weak line of hot stars; 55 of 1667 bright hot stars show a peak at this wavelength
+5970022412855704832,436,natural: Ca II emission (849.87 and 854.23) of a cool star at -42 km/s; with this velocity the line falls to 4 sigma
+5355506188702991360,295,"UNEXPLAINED: faint star, signal just above the limits of the visit test"
+5266564936456656128,851,"UNEXPLAINED: steady in 43 visits, centred on the star, not in similar stars, no fixed instrument feature found"
+5544531307152346240,236,natural: real velocity +18 km/s; with it the line falls to 2 sigma
+4257919187281044480,849,"natural: hydrogen (Paschen) emission, three lines at +130 km/s; the velocity Gaia used for this spectrum is wrong"
+2204409870400823936,157,"natural: bright O star (S/N 818), shoulder of a stellar feature near 850.2 nm that the star patterns do not contain"
+5872451029430560640,434,natural: cool star at -78 km/s; with this velocity instead of the one Gaia used for this spectrum the line falls to 3 sigma
+2035106004835235712,516,"natural: hydrogen (Paschen) emission, three lines at -43 km/s; the velocity Gaia used for this spectrum is wrong"
+4253369408239772672,124,"natural: hydrogen (Paschen) emission, several lines at one velocity; the velocity Gaia used for this spectrum is wrong"
+4254886837376452736,212,natural: Fe II 849.24 with [Fe II] and hydrogen lines at +80 km/s
+204494839056441728,641,"natural: hydrogen (Paschen) emission, several lines at one velocity; the velocity Gaia used for this spectrum is wrong"
+4169210687933217152,567,natural: hydrogen emission in the cores of the absorption lines
+5320859026798134528,607,"natural: weak line of hot stars at 861.2 nm, seen with 863.9 nm; the same as in 5312454085036257664"
+4060221258588100480,918,natural: Ca II 866.45 emission at +58 km/s in a red star; with the right velocity the line falls to 4 sigma
+2541012985729960960,465,"natural: hydrogen (Paschen) emission, several lines at one velocity; the velocity Gaia used for this spectrum is wrong"
+5882565883580025088,422,natural: cool star at +30 km/s; with this velocity instead of the one Gaia used for this spectrum the line falls to 2 sigma
+4755915388223392768,116,natural: carbon star in the Large Magellanic Cloud at +256 km/s; the velocity Gaia used for this spectrum is wrong
+2855664523217151744,312,natural: edge of the broad Ca II line; same residual in 113 similar stars
+4660258490772721792,59,"instrument: edge of the spectrum, moved into the search range by a wrong velocity"
+4103929422812303360,908,natural: Ca II 866.45 emission at +58 km/s in a red star; with the right velocity the line falls to 4 sigma
+5335139110208987904,105,"natural: carbon star, crowded with real structure that the star patterns do not reproduce fully"
+5853806370282496768,284,natural: cool star at -90 km/s; with this velocity instead of the one Gaia used for this spectrum the line falls to 2 sigma
+4119957622192577920,645,natural: [Fe II] 861.93 at +42 km/s; Gaia classifies the star as symbiotic
+2174238515431501568,286,natural: Ca II 854.44 at -7 km/s; the velocity Gaia used for this spectrum is wrong
+5327251969654166912,146,"natural: edge of the broad Ca II line, present in 70% of the most similar stars"
+6702551762570493568,908,"natural: N I line, present in 98% of the most similar stars"

@@ -1,0 +1,9 @@
+"""Round 9b: thin members (chosen by place and both motions) that are off in velocity: are they off across the stream as well, and does their velocity change between DESI programmes?"""
+import sys, numpy as np, pandas as pd; sys.argv = sys.argv[:1]; sys.path.insert(0, "programs/clusters/src"); import gdfit as F
+m = F.stars(); D = F.data(m); D["bin"] = np.zeros(len(m), int); S = F.run(D, 1, 12000); t = np.median(S, 0); x = D["x"]; P = np.stack([x * 0 + 1, x, x * x]); T = t[10:22].reshape(4, 3)
+pt, pc = F.lnL(t, dict(D, v=T[1] @ P, ev=D["ev"] * 0 + 1e4, u=T[3] @ P, eu=D["eu"] * 0 + 1e4), each=True); c = (1e4 * 2.50663)**2 / (2 * F.W["v"] * 2 * F.W["u"]); Z = (1 - pt - pc) + c * (pt + pc); pt = c * pt / Z; u = D["u"] - T[3] @ P; v = D["v"] - T[1] @ P; e = np.hypot(m.V_ERR.values, 1.36); w = pt > .7      # neither the velocity nor the motion across is used here
+print("thin by place and motion along only:", w.sum()); d = pd.read_parquet("data/clusters/r10/desi/dr1.parquet"); d["pp"] = d.SURVEY + "/" + d.PROGRAM
+for lab, k in (("quiet, |V| < 2 sigma", w & (np.abs(v / e) < 2)), ("off, |V| > 3 sigma", w & (np.abs(v / e) > 3))):
+    z = u[k] / D["eu"][k]; print("%-22s n %3d rms V %.1f, rms across %.2f, expected from errors %.2f and 0.9 km/s, median |across|/error %.2f, |across| > 3 sigma: %d" % (lab, k.sum(), np.sqrt(np.mean(v[k]**2)), np.sqrt(np.mean(u[k]**2)), np.sqrt(np.mean(D["eu"][k]**2 + .8)), np.median(np.abs(z)), (np.abs(z) > 3).sum()))
+for j in np.where(w & (np.abs(v / e) > 2.7))[0]:
+    r = d[d.REF_ID == m.SOURCE_ID.values[j]]; print("%d phi1 %5.1f V %+.1f +- %.1f across %+.1f +- %.1f pt(with all) %.2f G %.1f ruwe %.2f | DR1: %s" % (m.SOURCE_ID.values[j], m.phi1.values[j], v[j], e[j], u[j], D["eu"][j], F.lnL(t, D, each=True)[0][j], m.g.values[j], m.ruwe.values[j], "; ".join("%s %+.1f+-%.1f" % (a, b - m.V_LOS.values[j], c) for a, b, c in zip(r.pp, r.VRAD, r.VRAD_ERR))))
