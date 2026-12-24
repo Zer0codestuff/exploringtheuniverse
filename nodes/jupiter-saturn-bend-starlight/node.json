@@ -1,0 +1,8 @@
+{
+ "parent_ids": [
+  "2a1283d1-0b15-488a-84bf-0670285be93c"
+ ],
+ "title": "Jupiter bends starlight as Einstein says, to 0.3 percent, and Saturn to about 1 percent, from Gaia DR4",
+ "summary": "Gravity bends light that passes a planet by a few thousandths of an arcsecond. Gaia removes this effect from its published positions with general relativity. If the real bending were different, a known pattern would be left over around the planet. We looked for it in 2.3 million visits of stars within 1 degree of Jupiter and Saturn from 2014 to 2020. The bending is 0.9971 +- 0.0030 times the prediction for Jupiter and 0.9986 +- 0.0083 for Saturn, where the planet's scattered light limits the test. For Jupiter this is about five times more precise than the best earlier values we found; for Saturn we found none. The Sun tests the same rule far better; new is the test on planets. The bending falls with distance as 1/r to the power 1.0006 +- 0.0029 and is centred on the place where the planet was when the light passed. The analysis was blind. Fake planets at 16,000 other passages give zero within 0.1%. Gaia's own pointing solution, if it works as documented, would hide less than 1% of a deviation; a second agent confirmed this with separate code. The extra bending by Jupiter's flattened shape stays undecided: -0.2 +- 0.9 of the expected effect, mostly from the star of Gaia's own 2017 experiment. On the way we found that Saturn leaves a trail in the detector that shifts stars crossing the same columns after it.",
+ "tag_ids": []
+}

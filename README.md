@@ -63,6 +63,7 @@ A search for new astronomy in public survey archives, above all the raw epoch da
 | [The star stream GD-1 is calm at right angles to its path, and its speeds along the line of sight do not tell cold from warm dark matter](nodes/star-stream-gd1-calm-sideways/content.md) | yes |
 | [Triple stars are aligned when compact](nodes/triple-star-alignment/content.md) ([Flywheel](https://flywheel.paradigma.inc/node/edf492d1-f07c-42ad-942d-fb53648177b1)) | yes |
 | [A companion of about 15 Jupiter masses around both stars of an eclipsing binary](nodes/circumbinary-companion-tic-140659978/content.md) ([Flywheel](https://flywheel.paradigma.inc/node/cd2de53d-8c6d-4067-b4de-7a7d1cf8795b)) | yes |
+| [Jupiter bends starlight as Einstein says, to 0.3 percent, and Saturn to about 1 percent](nodes/jupiter-saturn-bend-starlight/content.md) | yes |
 | [Wide binaries show no MOND-like boost of gravity](nodes/wide-binaries-epoch-vetoed/content.md) ([Flywheel](https://flywheel.paradigma.inc/node/88595424-976c-4d02-98ee-9a54a1a61762)) | yes |
 | [Open clusters keep their star pairs, globular clusters lost them](nodes/open-clusters-keep-their-star-pairs/content.md) ([Flywheel](https://flywheel.paradigma.inc/node/a0d856f6-a494-4767-9b8c-053fbb29b794)) | yes |
 | [234 open star clusters show no central black holes](nodes/open-clusters-central-black-holes/content.md) ([Flywheel](https://flywheel.paradigma.inc/node/0794d126-3310-4a57-99a3-49515bd436ec)) | yes |
