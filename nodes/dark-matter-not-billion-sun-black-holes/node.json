@@ -1,0 +1,9 @@
+{
+  "parent_ids": [
+    "2a1283d1-0b15-488a-84bf-0670285be93c",
+    "aa78fbfe-e011-4834-a7a8-fd7734b2906f"
+  ],
+  "title": "At most 0.06% of the dark matter can be black holes of 1.3 billion suns: a limit from 480,000 quasars in Gaia's raw images",
+  "summary": "A black hole of a billion suns between us and a quasar would show the quasar twice, about 0.1 arcsec apart. Gaia DR4's raw images can split such pairs. Among 174,679 quasars with spectra and about 305,000 chosen by colour, nine pairs of 0.06 to 0.2 arcsec could be such lenses. If 1% of the dark matter were in objects of 1.3 billion suns, about 340 would be seen; 78% of artificial pairs put into the raw images are recovered. Counting all nine as lenses, objects of that mass make up at most 0.059% of the dark matter (95%), and at most 0.1% between 0.5 and 4.2 billion suns. Without the brightening of lensed quasars, which has to be modelled, the best limit is 0.14%; with the quasars with spectra alone it is 0.072%. We know of no stronger limit from double images between about 1 and 40 billion suns. Below that a radio search of 13,828 sources is as strong or stronger (0.06% if its last open candidate is not a lens). Arguments from the Milky Way's disc and halo reach a similar strength but depend on the history of galaxies; this one also covers objects between galaxies. The count was known before the test was planned.",
+  "tag_ids": []
+}

@@ -15,6 +15,7 @@ A search for new astronomy in public survey archives, above all the raw epoch da
 |---|---|
 | [A four-image gravitational lens hidden inside a single Gaia source: SDSS J1528+3637](nodes/gaia-dr4-hidden-quad-lens-j1528/content.md) ([Flywheel](https://flywheel.paradigma.inc/node/aa78fbfe-e011-4834-a7a8-fd7734b2906f)) | yes |
 | [Two quasars that Gaia's raw images split in two, checked with Hubble and radio telescopes](nodes/gaia-dr4-quasar-pairs-hubble-check/content.md) | yes |
+| [At most 0.06% of the dark matter can be black holes of 1.3 billion suns, from 480,000 quasars in Gaia's raw images](nodes/dark-matter-not-billion-sun-black-holes/content.md) | yes |
 | [A dark lens found blind from the motion of a background star](nodes/first-blind-astrometric-microlens/content.md) ([Flywheel](https://flywheel.paradigma.inc/node/bd0117ce-c7c5-4df0-8678-572e19394bf8)) | yes |
 | [Seven microlensing events and one candidate missing from the Gaia DR4 event list](nodes/position-led-microlensing-dr4/content.md) ([Flywheel](https://flywheel.paradigma.inc/node/6990a7bf-2053-49bc-8c4b-9f1453b618bc)) | yes |
 | [Five more missing microlensing events, three of them filed as young stars](nodes/second-pass-microlensing-dr4/content.md) ([Flywheel](https://flywheel.paradigma.inc/node/c161087b-03f8-4ad1-b326-5eeada52a609)) | yes |
