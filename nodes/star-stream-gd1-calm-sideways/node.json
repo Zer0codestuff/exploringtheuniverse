@@ -1,0 +1,10 @@
+{
+  "parent_ids": [
+    "2a1283d1-0b15-488a-84bf-0670285be93c"
+  ],
+  "title": "The star stream GD-1 is calm at right angles to its path, and its speeds along the line of sight do not tell cold from warm dark matter",
+  "summary": "Stars in the thin stream GD-1 were reported to be too warm along the line of sight (up to 4.8 km/s in its middle), read as a sign of dark matter clumps, and a wide group of speeds (7.7 km/s) as support for cold over warm dark matter. Gaia DR4 shows another direction: at right angles to its path the thin stream has only 0.87 km/s (below 1.21), the middle part below 0.84 to 2.1 depending on the fit. Along its path the spread is 2.7 km/s, which a depth of 45 pc would explain. The DESI speeds used have an extra error that was left out. With it and 6 percent of double stars or bad spectra, as in similar stars, 2.7 km/s along the line of sight becomes 1.2 (0.3 to 1.9), and a calm artificial stream also shows the wide group. Dark clumps are not excluded: calm streams also appear in models with clumps, and my own 5 percent test for the middle part fails at the highest clump share (7 percent). The wide group does not decide between cold and warm dark matter: with the published scatter between simulations, or with its size left free, neither is clearly preferred.",
+  "tag_ids": [
+    "9ce0e8f0-3d9f-4676-ae9c-bf19519b7cdb"
+  ]
+}
