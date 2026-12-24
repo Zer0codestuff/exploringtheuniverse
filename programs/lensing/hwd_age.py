@@ -1,0 +1,7 @@
+"""Audit: how firm is 'the heavy white dwarf is younger by 0.2 Gyr'? Wide star 0.84 suns, cooling 0.44; heavy one cooling 0.47 (68% 0.40 to 0.54) + 0.05 Gyr. Three published initial-final mass relations (values read in the papers) and real scatter."""
+import numpy as np; g = np.random.default_rng(1); n = 400000
+TT = np.array([[.8, 22.], [1., 11.], [1.5, 3.], [2., 1.35], [2.5, .75], [3., .46], [4., .20], [5., .115], [6., .078], [8., .043]]); life = lambda m: 10 ** np.interp(np.log10(m), np.log10(TT[:, 0]), np.log10(TT[:, 1]))      # same table as the node
+R = {"Cummings 2018 (used in the node)": lambda f: np.where(f < .717, (f - .489) / .08, np.where(f < .857, (f - .184) / .187, (f - .471) / .107)), "El-Badry 2018, table 1": lambda f: np.interp(f, [.5, .67, .81, .91, 1.37], [.95, 2.75, 3.54, 5.21, 8]), "Cunningham 2024, eqs. 2 to 4": lambda f: np.where(f < .774, (f - .40) / .10, np.where(f < .872, (f - .57) / .06, (f - .04) / .17))}
+for k, F in R.items():
+    print(k, "progenitor of 0.84: %.2f suns, lived %.2f Gyr" % (F(np.array(.84)), life(F(np.array(.84)))))
+    for s in (.04, .06): f = .84 + np.hypot(.02, s) * g.standard_normal(n); tw = .44 * np.exp(.1 * g.standard_normal(n)) + life(np.clip(F(f), .8, 8)) * np.exp(.15 * g.standard_normal(n)); th = (.47 + .07 * g.standard_normal(n)) * np.exp(.1 * g.standard_normal(n)) + .05; d = tw - th; print("   scatter %.2f suns: wide minus heavy %.2f Gyr (95%% %.2f to %.2f), heavy younger with %.2f" % (s, *np.percentile(d, [50, 2.5, 97.5]), (d > 0).mean()))

@@ -1,22 +1,37 @@
-"""Could an unmatched mover be a catalogued asteroid with a poor orbit (seen in one opposition only)? Every one-opposition orbit is carried (two bodies) to the date of each of the 58; count those near in place, motion and brightness whose plane and shape also lie on the family of orbits allowed by Gaia; control: the same with the node turned."""
+"""Are the linked bodies among the one-opposition objects of the MPC file, whose orbits may be too poor to compare today? For every one-opposition object the place on the date of its LAST observation (there its orbit is good whatever its quality) is compared with the body's own orbit on that date.
+All 216,000 orbits are integrated in full to that date (about an hour, cached). unk_oneopp.py MPCORB.DAT.gz objects.json   Control: PB161 orbit (joined_4161390590.json) against 2002 PB161."""
 import sys; sys.path[:0]=['programs/solarsystem/src','.']
-import numpy as np,pandas as pd,unk_orb as U,response as Q,unk_match as M; D='data/solarsystem/unk/'; JD=2455197.5; GM=2.9591220828411956e-4; ob=np.radians(84381.448/3600)
-m=pd.read_parquet(D+'mpcorb.parquet'); m=m[m.arc.astype(str).str.contains('day')&m.a.between(.7,6)&(m.e<.95)].reset_index(drop=True); m['days']=m.arc.str.extract(r'(\d+)')[0].astype(float); print(len(m),'one-opposition orbits; arc quantiles',m.days.quantile([.1,.5,.9]).tolist())
-def kep(x,t,dn=0.):
-    n=np.sqrt(GM/x.a.values**3); ep=x.ep.values-JD if x.ep.iloc[0]>2e6 else x.ep.values; A=np.radians(x.M.values)+n*(t-ep); e=x.e.values; X=A+e*np.sin(A)
-    for _ in range(12): X-=(X-e*np.sin(X)-A)/(1-e*np.cos(X))
-    a=x.a.values; r=a*(1-e*np.cos(X)); px,py=a*(np.cos(X)-e),a*np.sqrt(1-e*e)*np.sin(X); vx,vy=-np.sin(X)*n*a*a/r,np.sqrt(1-e*e)*np.cos(X)*n*a*a/r; w,N,i=np.radians(x.w.values),np.radians(x.node.values+dn),np.radians(x.i.values); cw,sw,cN,sN,ci,si=np.cos(w),np.sin(w),np.cos(N),np.sin(N),np.cos(i),np.sin(i); f=lambda p,q:np.c_[(cN*cw-sN*sw*ci)*p+(-cN*sw-sN*cw*ci)*q,(sN*cw+cN*sw*ci)*p+(-sN*sw+cN*cw*ci)*q,sw*si*p+cw*si*q]; g=lambda z:np.c_[z[:,0],np.cos(ob)*z[:,1]-np.sin(ob)*z[:,2],np.sin(ob)*z[:,1]+np.cos(ob)*z[:,2]]; return g(f(px,py)),g(f(vx,vy))
-def node(Y):
-    o=ob; x,v=Y[:,:3],Y[:,3:]; h=np.cross(x,v); h=np.c_[h[:,0],np.cos(o)*h[:,1]+np.sin(o)*h[:,2],-np.sin(o)*h[:,1]+np.cos(o)*h[:,2]]; return np.degrees(np.arctan2(h[:,0],-h[:,1]))%360
-c=pd.read_csv(D+'census.csv').set_index('source_id'); com={-4164632357,-4161343285,-4172281477,-4171251926}; ids=[s for s in c.index[c.cls.str.startswith('real')&~c.A&~c.B] if s not in com]; o=pd.read_parquet(D+'type5.parquet'); R=[]; print(len(ids),'movers')
-for s in ids:
-    g=o[o.source_id==s].dropna(subset=['ra']); d,t0,_=U.fit(g,rho=np.geomspace(.3,5,110),rd=np.linspace(-.016,.016,81),sal=U.salof(g),sac=.6); d=d[np.isfinite(d.chi2)]; d=d[(d.chi2-d.chi2.min()<16)&(d.e<.95)]; nd=node(d[[f'y{k}' for k in range(6)]].values); G0=g.g_mag.mean(); u0=np.array([np.interp(t0,g.epoch.sort_values(),g.sort_values('epoch')[k]) for k in ('ra','dec')]); a,b=np.radians(u0); u0=np.array([np.cos(b)*np.cos(a),np.cos(b)*np.sin(a),np.sin(b)]); P=Q.planets(t0); E_=(P[3]-P[0])*1.01
-    for dn in (0.,25.,-25.,50.,-50.,80.,-80.):
-        x,v=kep(m,t0,dn); q=x-E_; r=np.linalg.norm(q,axis=1); sep=np.degrees(np.arccos(np.clip(q@u0/r,-1,1))); hr=np.linalg.norm(x,axis=1); al=np.arccos(np.clip((r*r+hr*hr-E_@E_)/(2*r*hr),-1,1)); V=m.H.values+5*np.log10(r*hr)-2.5*np.log10(.85*np.exp(-3.33*np.tan(al/2)**.63)+.15*np.exp(-1.87*np.tan(al/2)**1.22)); w=np.where((sep<6)&(abs(V-G0)<1.3))[0]
-        if not len(w) or not len(d): continue
-        N=(m.node.values[w]+dn)%360; z=np.sqrt(((m.a.values[w][:,None]-d.a.values)/.03)**2+((m.e.values[w][:,None]-d.e.values)/.03)**2+((m.i.values[w][:,None]-d.i.values)/.5)**2+(((N[:,None]-nd+180)%360-180)/1.5)**2).min(1)
-        for k,j in enumerate(w): 
-            if z[k]<4: R.append((s,dn,m.name[j],sep[w[k]],z[k],V[w[k]]-G0,m.days[j],m.a[j],m.e[j],m.i[j]))
-R=pd.DataFrame(R,columns='source_id turn name sep z dV days a e i'.split()); R.to_csv(D+'oneopp.csv',index=False)
-for zc in (1,2,3,4): x=R[R.z<zc]; print('z <',zc,'true',(x.turn==0).sum(),'turned, mean of 6',(x.turn!=0).sum()/6)
-print(R[(R.turn==0)].sort_values('z').head(25).round(2).to_string())
+import numpy as np,pandas as pd,json,gzip,unk_link as L,unk_mpccheck as MC; from datetime import datetime as dt; D=L.D; Q=L.Q
+R=[]; head=True
+for l in gzip.open(sys.argv[1],'rt',errors='replace'):
+    if head: head=not l.startswith('-----'); continue
+    if len(l)<202 or l[123:126].strip()!='1': continue
+    try: R.append((l[166:194].strip(),l[8:13],l[20:25],l[26:35],l[37:46],l[48:57],l[59:68],l[70:79],l[92:103],l[127:136],(dt.strptime(l[194:202],'%Y%m%d')-dt(2010,1,1)).days+.5))
+    except Exception: pass
+m=pd.DataFrame(R,columns='name H ep M w node i e a arc last'.split()); 
+for c in ('H','M','w','node','i','e','a'): m[c]=pd.to_numeric(m[c],errors='coerce')
+import unk_known as K; m['ep']=m.ep.map({k:K.unpack(k) for k in m.ep.unique()}); m=m[(m.a>0)&(m.e<1)].reset_index(drop=True); print(len(m),'one-opposition orbits',flush=True)
+items=[(x['id'],x) for x in json.load(open(sys.argv[2]))]+[('PB161 (control)',json.load(open(D+'joined_4161390590.json')))]
+def kep(m):                                                                       # velocity by difference of the two-body state
+    h=.01; a=MC.state(m,m.ep.values-h); b=MC.state(m,m.ep.values+h); return np.c_[MC.state(m,m.ep.values),(b-a)/2/h]
+cache=D+'oneopp_places.parquet'                                                     # fully integrated place of every one-opposition object on its last date
+import os,time
+if not os.path.exists(cache):
+    out=[]; T0=time.time(); m=m.sort_values(['ep','last']).reset_index(drop=True)
+    import response as RS
+    def acc(t,X): P=Q.planets(t); o=np.zeros_like(X); [o.__iadd__(RS.GM[k]*(P[k]-X)/(((P[k]-X)**2).sum(1)**1.5)[:,None]) for k in range(len(RS.GM))]; return o
+    for ep,g in m.groupby('ep'):                                                    # Runge-Kutta, 3 d steps, Sun, planets, Moon; good to arcminutes or better for main belt orbits
+        P=Q.planets(ep)[0]; V=(Q.planets(ep+.5)[0]-Q.planets(ep-.5)[0]); Y=kep(g)+np.r_[P,V]; last=g['last'].values; R=np.full((len(g),3),np.nan)
+        for sg in (-1,1):
+            act=np.flatnonzero((last-ep)*sg>=0) if sg==1 else np.flatnonzero(last<ep); X,W=Y[act,:3].copy(),Y[act,3:].copy(); t=ep; h=3.*sg
+            while len(act):
+                A=acc(t,X); dt_=last[act]-t; fin=np.abs(dt_)<=1.5+1e-9
+                if fin.any(): d=dt_[fin][:,None]; R[act[fin]]=X[fin]+W[fin]*d+A[fin]*d*d/2; X,W,A,act=X[~fin],W[~fin],A[~fin],act[~fin]
+                if not len(act): break
+                k1x,k1v=W,A; k2x=W+h/2*k1v; k2v=acc(t+h/2,X+h/2*k1x); k3x=W+h/2*k2v; k3v=acc(t+h/2,X+h/2*k2x); k4x=W+h*k3v; k4v=acc(t+h,X+h*k3x); X=X+h/6*(k1x+2*k2x+2*k3x+k4x); W=W+h/6*(k1v+2*k2v+2*k3v+k4v); t+=h
+                if int(abs(t-ep)/3)%200==0: print(ep,t,len(act),'%.0f s'%(time.time()-T0),flush=True)
+        x=R-np.array([Q.planets(z)[3] for z in last]); r=np.linalg.norm(x,axis=1); x/=r[:,None]; out.append(g.assign(x=x[:,0],y=x[:,1],z=x[:,2],rho=r))
+    pd.concat(out).to_parquet(cache)
+m=pd.read_parquet(cache); print(len(m),'places'); ut=np.unique(m['last'].values); E3=np.array([Q.planets(t)[3] for t in ut]); ix=np.searchsorted(ut,m['last'].values); u=m[['x','y','z']].values
+for n,q in items:
+    s=dict(y=np.array(q['y']),t0=q['t0'],C=np.array(q['C'])); c,J,r=L.predict(s,ut,E3); sep=np.degrees(np.linalg.norm(u-c[ix],axis=1)); k=np.argsort(sep)[:4]; print(n,[(round(float(sep[j]),3),m.name[j],m.H[j],m.arc[j].strip(),'rho %.2f body %.2f'%(m.rho[j],r[ix[j]]),'i %.1f a %.2f'%(m.i[j],m.a[j])) for j in k],flush=True)

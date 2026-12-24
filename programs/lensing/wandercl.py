@@ -1,0 +1,12 @@
+"""Goal K, part 3: can the light bending by a globular cluster be seen in the motions of the stars behind it? Masses, distances and half-mass radii: Baumgardt catalogue (people.smp.uq.edu.au/HolgerBaumgardt/globular/parameter.html), Plummer sphere.
+47 Tuc and NGC 362: Small Magellanic Cloud stars are picked by their motion. Others: generous, EVERY star of the list outside 1 arcmin counts as background."""
+import glob, numpy as np, pandas as pd
+C = {"47tuc": (8.53e5, 4.52, (5.25, -2.53), 6.44, 62.4, (.7, -1.25), 6.02379, -72.08131), "ngc362": (2.52e5, 8.83, (6.69, -2.54), 3.36, 62.4, (.75, -1.25), 15.80942, -70.84878), "m22": (4.76e5, 3.30, (9.85, -5.61), 5.29, 8.2, None, 279.0998, -23.9047), "m4": (8.7e4, 1.85, (-12.5, -19.0), 3.69, 8.2, None, 245.8968, -26.5258)}
+for n, (M, D, mc, rh, DS, mb, ra, de) in C.items():
+    d = pd.concat([pd.read_parquet(f) for f in glob.glob(f"data/lensing/wander/cl_{n}_*.parquet")]).drop_duplicates("source_id"); d = d[d.pmra.notna()]; x = ((d.ra - ra + 180) % 360 - 180) * np.cos(np.radians(d.dec)) * 3.6e6; y = (d.dec - de) * 3.6e6; z = (x + 1j * y).values; b = abs(z); e = np.hypot(d.pmra_error, d.pmdec_error).values / 2 ** .5
+    if mb: k = np.hypot(d.pmra - mb[0], d.pmdec - mb[1]).values < np.maximum(.8, 3 * e); k &= (d.parallax.values < 4 * d.parallax_error.values) & (np.hypot(d.pmra - mc[0], d.pmdec - mc[1]).values > 1 + 3 * e) & (e < .6); u = mb[0] - mc[0] + 1j * (mb[1] - mc[1]); sg = .15
+    else: k = b > 6e4; u = -(mc[0] + 1j * mc[1]) - 1 - 4j; sg = 2.5
+    k &= b < 1.8e6; z, b, e = z[k], b[k], e[k]; a = rh / 1.305 / D / 1e3 * 206264806; E = 8.144 * M * (1 / D - 1 / DS); m = b ** 3 / (b * b + a * a) ** 1.5; s = E * m * abs(u) / b ** 2; w = 1 / (sg ** 2 + e ** 2)
+    print(f"{n}: {len(b)} background stars inside 30 arcmin ({(b < 3e5).sum()} inside 5), nearest {b.min() / 1e3:.0f} arcsec; Einstein radius of a point of this mass {E ** .5 / 1e3:.2f} arcsec; static shift up to {(E * m / b).max():.1f} mas; change of motion up to {1000 * s.max():.2f} micro-arcsec/yr; S/N {np.sqrt((s ** 2 * w).sum()):.4f}")
+    # best case ever: N stars at the best radius with the internal scatter of the background only
+    bb = np.geomspace(1e3, 6e5, 300); sm = (E * bb ** 3 / (bb * bb + a * a) ** 1.5 * abs(u) / bb ** 2).max(); print(f"      stars needed at the best radius for 5 sigma, internal scatter {sg} mas/yr, no measuring error: {(5 * sg / sm) ** 2:.1e}")

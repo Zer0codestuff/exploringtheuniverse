@@ -1,0 +1,4 @@
+"""Round 10: how often does a model stream look like C-19 in the three numbers that were measured? True spreads of each model stream (pred_c19.csv)."""
+import pandas as pd; r = pd.read_csv("data/clusters/r11/pred_c19.csv"); r = r[r.sight.notna()]; r["A"] = r.sight >= 5.7; r["B"] = r.across <= 3.1; r["C"] = r.cVa <= -.5
+r["warm and calm"] = r.A & r.B; r["and tied"] = r.A & r.B & r.C; r["wide"] = r.A & r.B & r.C & (r.width >= .5); g = r.groupby("case"); t = g[["A", "B", "C", "warm and calm", "and tied", "wide"]].sum().astype(int); t.insert(0, "n", g.size()); t["sight"] = g.sight.agg(lambda x: "%.1f to %.1f" % (x.min(), x.max())); t["across"] = g.across.agg(lambda x: "%.1f to %.1f" % (x.min(), x.max())); print(t.rename(columns=dict(A="sight>=5.7", B="across<=3.1", C="tie<=-0.5")).to_string())
+print(r[r["warm and calm"]][["case", "seed", "n", "sight", "along", "across", "free", "width", "cVa"]].round(2).to_string(index=False))

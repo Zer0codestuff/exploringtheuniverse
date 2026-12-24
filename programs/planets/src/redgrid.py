@@ -1,0 +1,6 @@
+"""white dwarf grids with r and i added -> data/planets/red/grid.joblib"""
+import sys; sys.path.insert(0, 'nodes/heavy-white-dwarf-beside-red-dwarf'); import light as L, inspect, joblib, io, tarfile, zipfile
+z = tarfile.open(fileobj=io.BytesIO(L.web('https://www.astro.umontreal.ca/~bergeron/CoolingModels/Tables/AllTables.tar.gz').content)); n = [m for m in z.getmembers() if 'Table_Mass_0.6' in m.name][0]; print('\n'.join(l[:420] for l in z.extractfile(n).read().decode().split('\n')[:4]))
+W = 'https://evolgroup.fcaglp.unlp.edu.ar/public/oldpage/TRACKS/'; q = zipfile.ZipFile(io.BytesIO(L.web(W + 'relativistic.zip').content)); f = [x for x in q.namelist() if not x.endswith('/')]; print(f[:3]); print('\n'.join(l[:420] for l in q.read(f[0]).decode(errors='ignore').split('\n')[:4]))
+L.C.update(r=26, i=27); s = inspect.getsource(L.laplata); assert 'K = dict(u=8, g=9,' in s; ns = dict(vars(L)); exec(s.replace('K = dict(u=8, g=9,', 'K = dict(u=8, g=9, r=10, i=11,'), ns); G = L.grids(); P = ns['laplata'](G[0])['ONe']; joblib.dump((G[0], P), 'data/planets/red/grid.joblib')
+for m, g in ((.6, G[0]), (1.0, G[0]), (1.2, P)): print(m, {b: [round(float(g[b]((m, t))), 2) for t in (3.8, 4.0, 4.2)] for b in g})

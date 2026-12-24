@@ -1,0 +1,19 @@
+"""Goal K, before the freeze: size of the sample (no masses), leakage between the windows, power of the light test on quiet red dwarfs with made-up companions."""
+import cut_md as C, numpy as np, pandas as pd, joblib; from cut_md import *
+g = np.random.default_rng(8); d = C.hosts(); b = d[d.base].copy(); b["S"] = s38(b); print("hosts", len(d), "| after cuts", len(b), "| S38 >", {t: int((b.S > t).sum()) for t in (10, 15, 20, 30)}, "| by period, S38 > 15", np.histogram(b.Py[b.S > 15], [.3, 1, 2, 3, 5.5])[0]); b = b[b.S > S0]; print("host mass 5/50/95%", b.m1.quantile([.05, .5, .95]).round(2).tolist(), "distance", (1000 / b.parallax).quantile([.05, .5, .95]).round(0).tolist())
+z = b.sample(100000, replace=True, random_state=2); W = {}
+for sm, off in ((.03, 0), (.05, -.05), (.08, 0)):
+    R = {}
+    for k in ("normal", "cut"): m2, s = observe(z, wdmass(len(z), g, k), g, sm, off); ok = s > S0; R[k] = {p: [round(((m2 > lo) & (m2 < hi) & ok & z.Py.between(*p)).sum() / (ok & z.Py.between(*p)).sum(), 3) for lo, hi in (CUT, NOR)] for p in BINS}
+    print(f"host mass scatter {sm}, offset {off}: [cut, normal] window", {k: np.array(list(v.values())).round(4).tolist() for k, v in R.items()})
+q = pd.read_parquet(D + "md_quiet.parquet"); q["azero_gspphot"] = 0.; m, e = F.clean(q); k = np.isfinite(m[:, :6]).all(1) & (e[:, 2] < .06); q = q[k].sample(frac=1, random_state=1).reset_index(drop=True); n = int(.75 * len(q)); Z = F.Zero(q[:n]); joblib.dump(Z, D + "zero_md.joblib"); t = q[n:].reset_index(drop=True); m, e = F.clean(t); r = Z.res(m, t.parallax.values, t); print("quiet red dwarfs", len(q), "| intrinsic scatter J H K W1 W2", np.sqrt(np.diag(Z.C)).round(3), "| held out medians", np.nanmedian(r, 0).round(4), "scatter", (1.4826 * np.nanmedian(np.abs(r - np.nanmedian(r, 0)), 0)).round(3)); t.to_parquet(D + "md_quiet_test.parquet")
+# made-up companions: single quiet stars like the hosts, plus nothing, or a close pair of red dwarfs that gives the same pull as a dark body in the window
+t["MK"] = m[:, 5] + 5 * np.log10(t.parallax) - 10; t["m1"] = mann(t.MK); t = t[t.m1.between(.3, .62)].reset_index(drop=True); PA, PB = F.PA, F.PB; T = {}
+def pairs(M, lo, hi):      # pairs whose pull, with their light, looks like a dark companion of lo to hi
+    l = (10**(-.4 * F.absmag(PA)[:, 0]) + 10**(-.4 * F.absmag(PB)[:, 0])) / 10**(-.4 * np.interp(M, F.MS, F.TS[:, 0])); a = F.Apull(M, PA + PB, l); return np.flatnonzero((a > A(lo, M)) & (a < A(hi, M)) & (PA < M + .02))
+for nm, (lo, hi) in (("cut", CUT), ("normal", NOR)):
+    j = [pairs(M, lo, hi) for M in t.m1]; ok = np.array([len(x) > 0 for x in j]); x = t[ok].reset_index(drop=True); c = np.array([g.choice(v) for v in j if len(v)]); dark = F.absmag(PA[c]); M1 = x.m1.values; y = F.add_light(x, [PA[c], PB[c]], x.parallax.values); l = (10**(-.4 * F.absmag(PA[c])[:, 0]) + 10**(-.4 * F.absmag(PB[c])[:, 0])) / 10**(-.4 * (x.phot_g_mean_mag + 5 * np.log10(x.parallax) - 10)); ap = F.Apull(M1, PA[c] + PB[c], l.values); print(nm, "window: hosts for which a pair can make the pull", ok.mean().round(3), "| typical pair", PA[c].mean().round(2), PB[c].mean().round(2), "| light added in G, K [mag]", (2.5 * np.log10(1 + l)).median().round(3), (x.k_m - y.k_m).median().round(3))
+    mk = F.clean(y)[0][:, 5] + 5 * np.log10(y.parallax) - 10; h = mann(mk); md = wdmass(len(x), g, nm); T[nm] = (F.family(x, Z, A(md, M1) * (1 + .05 * g.normal(size=len(x))), .06 * A(md, M1), x.parallax.values, M1), F.family(y, Z, ap * (1 + .05 * g.normal(size=len(x))), .06 * np.abs(ap), x.parallax.values, np.asarray(h)))
+    for f in (0, .1, .3, .5, .8, 1):
+        nn = 600; i, k_ = g.integers(0, len(x), int(nn * f)), g.integers(0, len(x), nn - int(nn * f)); mix = np.r_[T[nm][0][i], T[nm][1][k_]]; s, bb, p = F.share(mix, n=0); print(f"   true dark share {f}: found {s[0]:.3f} | stars with p > 0.5: {(p > .5).mean():.3f}")
+joblib.dump(T, D + "md_inj.joblib")

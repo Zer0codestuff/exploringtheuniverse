@@ -4,7 +4,7 @@ import numpy as np,pandas as pd,json,unk_link as L,unk_ztf as Z; D=L.D
 CT={'V':-.15,'G':0.,'w':0.,'r':.05,'R':.15,'i':.2,'g':-.45,'o':.1,'c':-.2,'z':.2,'':-.15,'B':-.95,'y':.2}     # G minus band, adopted for V-R 0.45
 if __name__=='__main__':
     T=L.table(); H={}
-    for n in 'ABCDEFG':
+    for n in [x['id'] for x in json.load(open(D+'objects.json'))]:
         s=Z.load(n); R=[]; h0=Z.Hmag(s); 
         for x in s['acc']:
             k,st=x.split(':'); z=T[(T.trk==k)&(T.st==st)]; import unk_deep as U; r=min((z.iloc[h] for h in range(len(z))),key=lambda r:U.near(s,r)); g=L.itfobs(int(r.tid)); g=g[g.mag.notna()]

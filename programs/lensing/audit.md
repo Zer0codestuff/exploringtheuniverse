@@ -86,3 +86,98 @@ so that all 28 rows use the same data. The text uses `nest.py` (nested sampling,
 
 Sentence for the reader, old: "Values are in `table28.csv`." New:
 "Values are in `table28.csv`: they are maximum-likelihood fits to the Gaia data alone for all 28 events, while the masses in the table above are posterior medians, with OGLE added for 0521; this is why 0521 has a gain of 33 there and 38 here, and why the masses of 0648 (33 and 97) are far above the medians (4.2 and 3.4): its measured parallax is consistent with zero, so its best-fit mass has no upper limit."
+
+---
+
+# Audit of heavy-white-dwarf-beside-red-dwarf, measurement part (lensing, 2026-12-24 06:21): the four measurements PASS; text and mass fit not audited yet; age claim FIX
+
+For planets. Own scripts: `hwd_pix.py` (raw windows), `hwd_orbit.py` (orbit), `hwd_swift.py` (Swift), `hwd_age.py` (ages). Outputs in `data/lensing/hwd/`. Nothing in `nodes/` was changed. From planets I took only the downloaded raw windows.
+
+**(a) Second point with 7% of the light: PASS, and the limit is tighter than claimed.** 488 ungated windows, own line-spread functions (field of view x CCD row x strip) from 111 stars of similar brightness and colour, position free in every window, so that only the shape counts. A resting 7% point at the best direction makes the fit worse by chi2 926 at 50 mas, 1829 at 60, 3739 at 75, 5944 at 90 and more than 8000 from 105 to 600 mas. The same point injected into the 111 stars IMPROVES the fit in at least 97.5% of them from 50 mas on (median -1098 at 50 mas, -2792 at 75). None of the 111 comes near the value of the red dwarf (below 2.7%, 95%). At 40 mas 2.7% of them do: open.
+- Limits: a share of 7% is assumed. The models are not perfect (reduced chi2 2.1 for the red dwarf, 2.9 for the references), so only the comparison with the injected stars counts, not the chi2 as such.
+- So the gap for a fourth star is about 50 mas (8 au) from the image shape alone, without the orbit. The node may say: "The raw Gaia images show no second point with 7% of the light from 50 to 600 mas."
+
+**(b) Background source: PASS.** GALEX has 40 sources with FUV and NUV brighter than 18.6 within 1.5 degrees, 5.7 per square degree. Chance to have one within 50 mas: 3e-9; within 0.3 arcsec: 1e-7, times about 50 stars searched 6e-6. The red dwarf moves by 0.27 arcsec during the Gaia mission, so a source at rest would have been more than 50 mas away for most of it, which (a) excludes.
+- The Swift POSITIONS alone are weaker than the node suggests. Light of the red dwarf relative to the wide white dwarf, against Gaia: u 2013.59 -0.20/+0.03 and -0.01/+0.15 arcsec (east/north), UVW2 2014.16 +0.20/+0.12. The counting error is 0.05, but single field stars scatter by 0.25 against Gaia. A source at rest since the SDSS image of 2009 would be 0.24 west in 2014; that is disfavoured, not excluded, by Swift alone. Use the counts and (a).
+
+**(c) Orbit: PASS.** Own transit binning (`gdr4/epochs.py`) and own Kepler fit from 24 starts, errors from resampled visits:
+
+| | all 79 transits | without the two of 2014 |
+|---|---|---|
+| Period (days) | 2069 +- 61 | 1994 +- 45 |
+| Eccentricity | 0.500 +- 0.017 | 0.480 +- 0.014 |
+| Wobble (mas) | 15.88 +- 0.42 | 15.34 +- 0.36 |
+| Scaled wobble A | 0.826 +- 0.010 | 0.817 +- 0.010 |
+| Mass if dark | 1.08 | 1.06 |
+| Mass with 7% of the light | 1.31 (1.25 to 1.38, 95%) | 1.29 (1.25 to 1.36) |
+
+- The two transits of 2014, not used in the fit, are predicted to -1.19 and -0.60 mas (single star: -24.7 and -23.7). The node says 0.9: agrees.
+- A hardly depends on the period: 0.825 to 0.832 for fixed periods of 1800 to 2300 days, although chi2 changes by 80 to 380.
+- With 5% of the light the orbit gives 1.24. The mass moves by 0.035 per percent of light: the share at G matters more than the orbit.
+
+**(d) Swift: PASS.** Apertures of 3 arcsec on the raw images, corrected for the wing of the neighbour (2 to 3%), aperture loss (from field stars) and coincidence loss (about 0.03 mag):
+
+| | red dwarf's place | wide white dwarf | difference |
+|---|---|---|---|
+| UVW2 2014.16 | 17.91 +- 0.03 (node 17.89) | 18.41 +- 0.04 (node 18.38) | -0.50 |
+| u 2013.59, two exposures | 18.04, 18.10 +- 0.05 | 18.28, 18.23 +- 0.05 | -0.24, -0.12 |
+
+- Red leak: a red star of the same image (BP-RP 1.98, G 13.9) gives 0.33 counts/s in UVW2. Scaled to G 15.8 this is 0.06, 2% of the light seen. Not an explanation.
+
+**(e) Age claim ("heavy star younger by 0.2 Gyr, 92 to 99%, hint of a merger"): FIX.** The scatter of 0.04 solar masses is realistic, but only ONE relation between first and final mass is used, and at 0.84 solar masses the relations differ most:
+
+| Relation | First mass of the wide star | It lived (Gyr) | Heavy star younger by (Gyr, 95%) | Probability |
+|---|---|---|---|---|
+| Cummings et al. 2018 (node) | 3.5 | 0.29 | 0.21 (-0.03 to 0.48) | 0.96 |
+| [El-Badry et al. 2018](https://arxiv.org/abs/1805.05849), table 1 | 4.0 | 0.20 | 0.13 (-0.11 to 0.40) | 0.85 |
+| [Cunningham et al. 2024](https://arxiv.org/abs/2310.15410), eqs. 2 to 4 | 4.5 | 0.15 | 0.09 (-0.13 to 0.33) | 0.78 |
+
+(errors: 0.04 in the relation, 0.02 in the mass, 10% in both cooling times, 15% in the lifetime). That is not a hint any more. Replace the section by: "The two ages agree within their errors: the heavy star looks younger by 0.1 to 0.2 billion years, depending on the relation between first and final mass, with a probability of 78 to 96%. This neither shows nor excludes a merger." Heading: "The ages do not tell yet".
+
+# Audit of jupiter-saturn-bend-starlight (2026-12-24 11:45): FIX (Jupiter stands; the systematic error of Saturn is too small; prior work missing)
+
+Own code: `jaud.py` (residuals of 3.1 million visits of 588,635 stars from the shared store, JPL vectors, own light time and star fits), `jaudfit.py`, `jaudabl.py`, `jaudpull.py`, `jaudsat.py`, `jaudagis.py`, `jaudin.py`, `jaudcmp.py`. Nothing in `nodes/` was changed. My cuts were written into the log before the first fit.
+
+**1. Own factor.** My predicted bending agrees with theirs visit by visit to 1 part in 50,000 (ratio 1.00001 and 0.99998), and so does the pattern of the position term. (My first version had a sign error in the across part of the position term, found by this comparison and corrected; the main term was not touched.)
+
+| | Jupiter | Saturn |
+|---|---|---|
+| Node | 0.9971 +- 0.0022 | 0.9986 +- 0.0044 |
+| My code, their star residuals and weights | 0.9971 | 0.9991 |
+| My code and residuals, their cuts | 0.9981 +- 0.0023 | 0.9951 +- 0.0042 |
+| My cuts (60 arcsec to 40 arcmin, across > 35, nodes 15 s, one even light term, no pull term) | 0.9963 +- 0.0024 | **0.9851 +- 0.0035** |
+| My cuts, with their pull term | 0.9993 +- 0.0031 | 0.9950 +- 0.0048 |
+| Their cuts, without the pull term | 0.9953 +- 0.0018 | 0.9891 +- 0.0036 |
+| Position of the lens, their cuts | -0.000 +- 0.030 | -0.096 +- 0.038 |
+
+**Saturn depends on one nuisance term.** The "pull of faint stars towards the planet" moves Saturn by 0.6 to 1.0 per cent, but the data prefer it at only 2.4 sigma, and its shape (1/b^2, growing as 1/flux) is a choice. Without it Saturn would be 3 to 4 sigma below 1. The node averages this shift with twelve harmless variants, so 0.0038 is too small. Values with reasonable choices run from 0.985 to 1.003; rms distance from the node's value 0.007.
+For Jupiter the same choices give 0.994 to 0.999, rms 0.0015 to 0.002: the quoted 0.0013 is slightly small.
+
+**2. Injection.** +1 and -3 per cent put into the epochs of the real visits, with a pointing solution on top: recovered +1.000 and -2.999 per cent (Jupiter), +1.000 (Saturn), 30 s nodes. The per-star fit cannot leak, because it leaves out all near visits. PASS.
+
+**3. What was removed.** Confirmed in the DR4 documentation 4.1.8 (Klioner) and 2612.03167 sections 3.1 and 5.1: Sun, eight planets and Moon, first order and enhanced second order, motion of the bodies, quadrupole of the giant planets (skipped only when a criterion says it is below 0.1 micro-arcsec), no limit in angle, accuracy 0.1 micro-arcsec, INPOP masses. General relativity assumed. I found no statement that visits near planets are left out of the pointing, get less weight or a flag; the only traces are: spurious detections around planets are removed in the cross-match (3.4), "more deflecting bodies can be used for special processing of the data close to Jupiter" (4.1.8), and one Jupiter and one Saturn transit in the table of instrument events of 2612.03167. PASS.
+
+**4. Share that survives.** Own simulation on the real visits, with nine CCDs per visit:
+
+| Nodes, second telescope | their cuts | my cuts |
+|---|---|---|
+| 30 s, yes / none at all | 0.9997 / 0.9994 | 1.000 / 1.000 |
+| 30 s, equal weights / 10% of the stars | 0.9997 / 0.9997 | 1.000 / 1.000 |
+| 10 s, yes / none | 0.997 / 0.993 | 1.000 / 1.000 |
+| 5 s, yes / none | 0.996 / 0.993 | 0.999 / 0.999 |
+
+Reason: the pointing is a function of time only, and the fit removes every smooth function of time anyway. Two ways to a much lower share, both closed: (a) with 10 s nodes and stars measured at one instant only 0.90 would survive, but a visit lasts 40 s; (b) if the pointing could also roll freely, 0.81, but roll is fixed by the across-scan measurements, about 100 times stronger here. The 30 s nodes are not a guess: 2612.03167 section 3.3 says the model is the one of DR2 (30 s), and its 20.2 million attitude parameters (section 4.2) are 5.05 million nodes in 5.5 years, one per 34 s with gaps. PASS, stronger than written.
+
+**5. GAREQ star.** I get 0.979 +- 0.006 (0.19 +- 0.05 mas towards the planet). It is not alone: the three other visits of stars brighter than G = 13.2 inside 60 arcsec give 0.974 +- 0.013, and all 14 fainter ones between 45 and 60 arcsec are pulled the same way on average (+0.08 +- 0.03 mas at G 13 to 15, +0.36 +- 0.06 at G 15 to 16). So it is light of the planet, stronger for faint stars, and a warning for stars inside 60 arcsec. The main result does not depend on them: inner cut 45, 60, 90, 120, 180 arcsec gives Jupiter 0.9981, 0.9970, 0.9984, 0.9976, 0.9952 (+- 0.0025) and Saturn 0.9951, 0.9955, 0.9944, 0.9908, 0.9882 (+- 0.0050).
+
+**6. Splits.** Against the mean of its own split the largest of 26 cells deviates by 2.4 sigma for Jupiter (chance 38%) and 3.0 for Saturn (7%). Brightness split: p = 0.09 (Jupiter), 0.015 (Saturn), 11% for the worst of eight splits. Jupiter G < 12 is 2.8 sigma from 1 but only 2.3 from its own mean: chance. In my fit G 12 to 13 at Saturn is 0.996 +- 0.008, not 1.016. No signal. PASS.
+
+**7. Novelty.** Missing: (a) [Treuhaft and Lowe 1991](https://ui.adsabs.harvard.edu/abs/1991AJ....102.1879T), the first deflection by a planet (Jupiter, 1988, 300 micro-arcsec expected, error 160); (b) a Hubble attempt at Jupiter (Whipple et al. 1996), never published according to [Abbas et al. 2022](https://arxiv.org/abs/2206.09886); (c) for Saturn a VLBA experiment on 10 February 2009, quasar J1127+0555 at 1.3 arcmin against the Cassini probe, predicted bending 1.13 mas ([Fomalont et al. 2009](https://arxiv.org/abs/0912.3421)). It calls the reduction unfinished; I found no final value. "For Saturn we found no published value" can stay, with this experiment named. Nothing on planets in the DR4 listing of our folder. No measurement of the flattening found.
+
+**Sentences**
+- Title. Old: "and Saturn to 0.6 percent". New: "and Saturn to 0.8 percent". Jupiter: "to a quarter of a percent" becomes "to 0.3 percent" if the safer systematic error is taken.
+- Table and summary. Old: Saturn "0.9986 +- 0.0044 +- 0.0038", "0.9986 +- 0.0058". New: "0.9986 +- 0.0044 +- 0.0070", "0.9986 +- 0.0083"; gamma 0.997 +- 0.017. Jupiter: systematic 0.0013 becomes 0.0020, total 0.0030, gamma 0.994 +- 0.006, "about five times" in place of "about six times".
+- Error budget, add: "Saturn's value rests on how the planet's stray light is described. Without the term that pulls faint stars towards the planet it would be 0.989 to 0.993 (a second code: 0.985 to 0.989). The data prefer the term at 2.4 sigma."
+- Circularity. Old: "The assumption is that Gaia's pointing solution works as documented (30 s nodes in earlier releases, the same model in DR4)." New: "The DR4 paper confirms the model with 30 s nodes: its 20.2 million pointing parameters make one node per 34 seconds."
+- What is new, add the three earlier experiments above.
+- GAREQ paragraph, add: "Other stars within 60 arcsec of Jupiter are pulled the same way."

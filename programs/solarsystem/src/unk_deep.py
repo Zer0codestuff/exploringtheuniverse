@@ -1,10 +1,15 @@
 """Longer arcs for linked objects: wide error ellipses, a candidate counts only if the improved orbit then finds another tracklet inside a narrow ellipse. unk_deep.py SHIFT GROUP.. ; GROUP = GaiaID[,GaiaID][+trk:st+trk:st..]"""
 import sys; sys.path[:0]=['programs/solarsystem/src','.']
-import numpy as np,pandas as pd,json,copy,unk_link as L; D=L.D
+import os,numpy as np,pandas as pd,json,copy,unk_link as L; D=L.D
 def near(s,r):
     t=np.array([r.t0]); o=np.array([L.Q.planets(r.t0)[3]])+L.Q.topo([r.st],t); c,J,_=L.predict(s,t,o); u=L.uv(np.array([r.ra0]),np.array([r.dec0])); return float(np.linalg.norm(u-c))
 def base(grp,T0):
-    q=grp.split('+'); ids=[int(x) for x in q[0].split(',')]; S=L.Set().gaia(ids[:1]); y,t0=L.start(ids[:1]); used={ids[0]}; s=L.solve(S,y,t0)
+    q=grp.split('+'); ids=[int(x) for x in q[0].split(',')]; S=L.Set().gaia(ids[:1]); wf=[D+f'wide_0_{-i}.json' for i in ids if os.path.exists(D+f'wide_0_{-i}.json')]
+    if wf:                                                                     # start from the orbit of the wide net
+        w=json.load(open(wf[0])); y,t0=np.array(w['y']),w['t0']; used=set(ids); [S.gaia([i]) for i in ids[1:]]; f0=dict(y=y,t0=t0,C=np.array(w['C']))
+        for x in q[1:]: r=pick(f0,T0,x); S.ground(int(r.tid)); used.add(r.tid)
+        return ids,S,L.solve(S,y,t0,it=25),used
+    y,t0=L.start(ids[:1]); used={ids[0]}; s=L.solve(S,y,t0)
     for i in ids[1:]: S.gaia([i]); used.add(i); s=L.solve(S,s['y'],t0)
     for x in q[1:]:
         k,st=x.split(':'); z=T0[(T0.trk==k)&(T0.st==st)]; r=min((z.iloc[h] for h in range(len(z))),key=lambda r:near(s,r)); S.ground(int(r.tid)); used.add(r.tid); s=L.solve(S,s['y'],t0)

@@ -1,0 +1,9 @@
+"""Why did the LIGHT control of the red hosts test stay below ln L 10? Simulated controls: every LIGHT star gets a white dwarf (or none), same code, no HEAVY star is touched. After the fact."""
+import sys; sys.argv = ['x', 'control']; s = open('programs/planets/src/redtest.py').read(); s = s[:s.index("if st == 'control'")].replace("redtest_{st}", "redwhy_{st}"); exec(s); rg = np.random.default_rng(5)
+def gtrue(r, age): m = round(np.clip(round((r.m2 + .08 * rg.normal()) / .02) * .02, .4, 1.36), 2); a, w = GM[m]; D_ = 5 * np.log10(100 / r.parallax) + .1; W = flux(np.array([np.interp(age, a, w[:, j], right=40) for j in range(3)]) + D_); rh, ih = max(flux(r.rmag) - W[1], .05 * flux(r.rmag)), max(flux(r.imag) - W[2], .05 * flux(r.imag)); mr, mi = -2.5 * np.log10([rh, ih]); return -2.5 * np.log10(flux(mr + loc(mr - mi, r.sv)) + W[0])
+def noise(r): s_0, w, t = P0[r.sv]; return rg.choice(t) + .2 * rg.normal() if rg.random() < .8 * w and len(t) else rg.normal() * np.hypot(s_0, r.e)
+def stat(l): q = [prof(r, 1) for r in l]; d = np.log([float(p0(r.gmag - r.rmag - loc(r.ri, r.sv), r.e, r.sv)) for r in l]).sum(); v = np.array([np.log([over(x, t) for x in q]).sum() for t in TT]); return v.max() - d, TT[v.argmax()]
+N = int(60); R0 = list(L.itertuples())
+for nm, T0, fr in (('all white dwarfs, T0 11.5', 11.5, 1), ('all white dwarfs, T0 8', 8, 1), ('70% white dwarfs, T0 8', 8, .7), ('none', 8, 0)):
+    z = np.array([stat([r._replace(gmag=(gtrue(r, rg.uniform(0, T0)) if rg.random() < fr else r.rmag + loc(r.ri, r.sv)) + noise(r)) for r in R0]) for _ in range(N)]); say('%-28s ln L median %.1f (90%% range %.1f to %.1f); above 10 in %.2f; at least 9.5 in %.2f; at most 9.5 in %.2f; T0 median %.1f' % (nm, *np.percentile(z[:, 0], [50, 5, 95]), (z[:, 0] > 10).mean(), (z[:, 0] >= 9.5).mean(), (z[:, 0] <= 9.5).mean(), np.median(z[:, 1])))
+print('DONE')

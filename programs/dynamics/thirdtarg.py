@@ -16,14 +16,15 @@ if __name__=='__main__' and sys.argv[1]=='1':
     e=np.quantile(g.plx,np.linspace(0,1,21));e[0]=0;e[-1]=1e3;i=np.digitize(x.plx,e);print('ordinary pairs available per distance step',np.bincount(i,minlength=21)[1:].tolist());x=pd.concat([x[i==j].sample(min(2000,(i==j).sum()),random_state=1) for j in range(1,21)])
     t=pd.concat([m,x],ignore_index=True).sample(frac=1,random_state=2).reset_index(drop=True);t['P']=t.period/365.25;t=t[t.pmra.notna()].reset_index(drop=True);t.to_parquet(D+'targ1.parquet');c=cones(t,0);c.to_parquet(D+'cones1.parquet');print(t.grp.value_counts().to_dict(),'cones',len(c))
 if __name__=='__main__' and sys.argv[1]=='2':
-    b=pd.concat([x for x in (pd.read_parquet(f) for f in glob.glob(D+'bright/*.parquet')) if len(x)],ignore_index=True);b['hot']=b.hot.astype(bool);b['MG']=b.phot_g_mean_mag+5*np.log10(b.parallax/100);print('rows',len(b),'hot',b.hot.sum())
+    b=pd.concat([x for x in (pd.read_parquet(f) for f in glob.glob(D+'bright/*.parquet')) if len(x)]+[x.assign(hot=False) for x in (pd.read_parquet(f) for f in glob.glob(D+'fgk/*.parquet')) if len(x)],ignore_index=True);b['hot']=b.hot.astype(bool);b=b.assign(**{c:b[c].astype(float) for c in b.columns if c not in('source_id','hot')},source_id=b.source_id.astype('int64'));b['MG']=b.phot_g_mean_mag+5*np.log10(b.parallax/100);print('rows',len(b),'hot',b.hot.sum())
     t=pd.read_parquet(D+'targ1.parquet');import thirdcount as C;H,L,S=C.split(t);h=t[H]
     # main sequence strip from the ordinary hosts themselves is not needed: hosts of the dark companions define it (colour against M_G of the light group)
-    s=b[~b.hot&~b.source_id.isin(pd.read_parquet(D+'orbits.parquet',columns=['source_id']).source_id)].copy();ms=np.interp(s.bp_rp,[.3,.6,.8,1.,1.5,2.,2.5,3.],[2.2,3.9,5.1,6.1,7.6,8.8,9.9,11.2]);s=s[abs(s.MG-ms)<.9]
+    b=b[np.isfinite(b.MG)&b.bp_rp.notna()&b.b.notna()];s=b[~b.hot&~b.source_id.isin(pd.read_parquet(D+'orbits.parquet',columns=['source_id']).source_id)].copy();ms=np.interp(s.bp_rp,[.3,.6,.8,1.,1.5,2.,2.5,3.],[2.2,3.9,5.1,6.1,7.6,8.8,9.9,11.2]);s=s[abs(s.MG-ms)<.9]
     from scipy.spatial import cKDTree
-    X=lambda d,mg:np.c_[np.log10(d.plx if 'plx' in d else d.parallax)/.04,mg/.3,d.b.abs()/12]
-    hm=h.phot_g_mean_mag+5*np.log10(h.plx/100);j=cKDTree(X(s,s.MG)).query(X(h.assign(b=h.b.fillna(30)),hm),60)[1];s=s.iloc[np.unique(j)].copy();s['grp']='sing'
+    X=lambda d,mg:np.c_[np.log10(d.parallax)/.04,mg/.3,d.b.abs()/12].astype(float)
+    h=h.assign(b=h.b.fillna(30));hm=h.phot_g_mean_mag+5*np.log10(h.parallax/100);q0=X(h,hm);q0=q0[np.isfinite(q0).all(1)];print('heavy used for matching',len(q0),'of',len(h),'single stars to choose from',len(s));s=s[np.isfinite(X(s,s.MG)).all(1)];j=cKDTree(X(s,s.MG)).query(q0,60)[1];s=s.iloc[np.unique(j)].copy();s['grp']='sing'
     q=b[b.hot&b.MG.between(-3.2,1.)&(b.bp_rp<.25)&(b.parallax>1.4)].copy();q['grp']='hot'
     # F, G, K stars at the distances of the hot stars, for the birth rate
     f=b[~b.hot&(b.phot_g_mean_mag<15)].copy();mm=np.interp(f.bp_rp,[.3,.6,.8,1.,1.5],[2.2,3.9,5.1,6.1,7.6]);f=f[f.bp_rp.between(.55,1.2)&(abs(f.MG-mm)<.9)];e=np.quantile(q.parallax,np.linspace(0,1,11));i=np.digitize(f.parallax,e);f=pd.concat([f[i==k].sample(min(2000,(i==k).sum()),random_state=1) for k in range(1,11)]);f['grp']='fgk'
-    u=pd.concat([s,q,f],ignore_index=True);u['plx']=u.parallax;u['ep']=u.parallax_error;u=u.sample(frac=1,random_state=4).reset_index(drop=True);u.to_parquet(D+'targ2.parquet');c=cones(u,0);c.to_parquet(D+'cones2.parquet');print(u.grp.value_counts().to_dict(),'cones',len(c))
+    o=pd.read_parquet(D+'orbits.parquet');o=o[(o.A>.6)&(o.parallax>.66)&(o.significance>5.2)&(o.period<2050)&~o.source_id.isin(t.source_id)].copy();o['grp']='fresh';print('fresh orbits with A > 0.6 outside GAMS',len(o))
+    u=pd.concat([s,q,f,o],ignore_index=True);u['plx']=u.parallax;u['ep']=u.parallax_error;u=u.sample(frac=1,random_state=4).reset_index(drop=True);u.to_parquet(D+'targ2.parquet');c=cones(u,0);c.to_parquet(D+'cones2.parquet');print(u.grp.value_counts().to_dict(),'cones',len(c))

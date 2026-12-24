@@ -1,0 +1,23 @@
+"""Data files, figure of the node unknown-asteroids-seen-by-gaia."""
+import sys; sys.path[:0]=['programs/solarsystem/src','.']
+import numpy as np,pandas as pd,json,re,unk_link as L,unk_deep as U,unk_ztf as Z; D=L.D; Q=L.Q; N='nodes/unknown-asteroids-seen-by-gaia/'; O=N+'data/'
+from datetime import datetime,timedelta; day=lambda t:(datetime(2010,1,1)+timedelta(days=float(t))).strftime('%Y-%m-%d'); KN={'B':'2010 MQ75','Q':'2026 RW35'}
+ob=json.load(open(D+'objects.json')); T=L.table(); R=[]; St=[]
+for x in ob:
+    s=dict(y=np.array(x['y']),t0=x['t0'],C=np.array(x['C'])); trk=x['grp'].split('+')[1:]; St.append(dict(body=x['id'],named=KN.get(x['id'],''),gaia=[int(v) for v in x['grp'].split('+')[0].split(',')],tracklets=trk,t0=x['t0'],y=x['y'],C=x['C']))
+    for z in trk: r=U.pick(s,T,z); g=L.itfobs(int(r.tid)); [R.append(dict(body=x['id'],tracklet=z.split(':')[0],site=z.split(':')[1],t=round(q.t,7),ra=round(q.ra,6),dec=round(q.dec,6),mag=q.mag,band=q.band)) for q in g.itertuples()]
+json.dump(St,open(O+'states.json','w'),indent=0); pd.DataFrame(R).to_csv(O+'tracklets.csv',index=False)
+o=pd.read_csv(D+'node_orbits.csv'); o.insert(1,'named',o.body.map(KN).fillna('')); o.round(6).to_csv(O+'orbits.csv',index=False); e=pd.read_csv(D+'node_ephemeris_2027.csv'); e[~e.body.isin(list(KN))].to_csv(O+'ephemeris_2027.csv',index=False)
+pd.read_csv(D+'loo.csv').round(3).to_csv(O+'leave_one_out.csv',index=False)
+c=pd.read_csv(D+'class.csv'); p=pd.read_csv(D+'pop_tracks.csv').set_index('source_id'); own={v:s['body'] for s in St for v in s['gaia']}; NOTE={-4161390590:'2002 PB161 (lost, found again)',-4162401559:'2018 VX3 (lost, found again)',-4163320937:'2018 VX3 (lost, found again)',-4157684062:'near-Earth asteroid of node unknown-near-earth-asteroid-2019',-4164870404:'no name, seen in TESS',-4163972963:'no name, probable in DECam'}
+def stat(r):
+    if r.known: return r['name']
+    if r.source_id in own: b=own[r.source_id]; return f'body {b}'+(f' = {KN[b]}' if b in KN else '')
+    return NOTE.get(r.source_id,'no name, not linked')
+c['status']=c.apply(stat,axis=1); c['date']=c.t0.map(day); k=c[['source_id','date','ra','dec','G','ntr','span_d','rate_ash','NEO','MC','HUN','MB','H50','status','known']].copy(); k['named_2025_or_later']=k.source_id.map(p.year>=2025).fillna(False)&k.known; k['weight_mb_H18']=k.source_id.map(p.mb18).fillna(0.); al=pd.read_csv(D+'alerts.csv').set_index('source_id').alerts; k['gaia_alerts']=k.source_id.map(al).fillna(''); k['counts_as_unknown']=~k.known&~k.source_id.isin([-4161390590,-4162401559,-4163320937])&~k.source_id.map(lambda v:own.get(v) in KN); k.round(4).to_csv(O+'tracks.csv',index=False)
+u=k[k.counts_as_unknown]; print('tracks',len(k),'unmatched',(~k.known).sum(),'counted',len(u),'sum MB H<18 %.0f'%u.weight_mb_H18.sum(),'control %.0f'%k[k.named_2025_or_later].weight_mb_H18.sum(),'n',k.named_2025_or_later.sum()); print(u.status.str.replace(r'body .','body',regex=True).value_counts()); print('G',u.G.describe().round(2).to_dict(),'south of -30',(u.dec<-30).sum())
+rt=pd.DataFrame(dict(dec=['below -60','-60 to -45','-45 to -30','-30 to -15','-15 to 0','0 to 30','above 30'],unmatched_per_1e5_known_transits=[818.5,213.9,57.1,4.1,.7,1.4,13.9])); rt.to_csv(O+'rates.csv',index=False)
+import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt; plt.rcParams.update({'font.size':10,'axes.spines.top':False,'axes.spines.right':False})
+f,ax=plt.subplots(1,2,figsize=(11,4.4)); a=ax[0]; a.bar(range(7),rt.iloc[:,1],color='#2a6fb5'); a.set_yscale('log'); a.set_ylim(.4,2500); a.set_xticks(range(7),rt.dec,rotation=35,ha='right'); [a.text(i,v*1.15,f'{v:.0f}' if v>5 else f'{v:g}',ha='center') for i,v in enumerate(rt.iloc[:,1])]; a.set_ylabel('transits of unknown bodies per\n100,000 transits of known asteroids'); a.set_xlabel('declination (degrees)'); a.set_title('Where Gaia met asteroids nobody had listed',loc='left',fontsize=11)
+a=ax[1]; m=pd.read_parquet(D+'mpcorb.parquet',columns=['a','e','H']); m=m[(m.H<18)&m.a.between(1.7,3.7)&(m.e<.6)]; a.hexbin(m.a,m.e,gridsize=90,bins='log',cmap='Greys',mincnt=1,linewidths=0); w=o[~o.body.isin(list(KN))]; a.plot(w.a,w.e,'o',c='#d1495b',ms=7,mec='white'); [a.annotate(r.body,(r.a,r.e),xytext=(5,4),textcoords='offset points',fontsize=8,color='#8c1d2f') for r in w.itertuples()]; x=np.linspace(1.7,3.7,200); a.plot(x,1-1.666/x,c='#2a6fb5',lw=1); a.text(2.72,.525,'closest point to the Sun\n= orbit of Mars (1.67 au)',color='#2a6fb5',fontsize=8); a.set_ylim(0,.6); a.set_xlim(1.7,3.7); a.set_xlabel('semi-major axis (au)'); a.set_ylabel('eccentricity'); a.set_title('The 19 bodies (red) among the known asteroids (grey)',loc='left',fontsize=11)
+f.tight_layout(); f.savefig(N+'figure1.png',dpi=150)

@@ -241,3 +241,191 @@ Idea (Zackrisson et al. 2018, 8,441 stars, f > 0.7): a structure that covers a f
 - `bin/cleanverify waste-heat-matched-to-missing-light` PASSED (02:14); afterwards only the look of the left figure panel was changed and `verify.py --figure` passed again.
 - Search 3 lanes 0, 1, 2 and `epget.py` run again since 01:52. Deleted regenerable tables (`cov.parquet`, `plx.parquet`, development tables). `data/life` is 17 GB, above the 15 GB of the brief (`out/star` 9.9 GB is still needed for the emission-line stars).
 - Next: search 6 (time symmetry of transits), emission-line star node, search 3 evaluation.
+
+## 2026-12-24 05:50 to 06:10
+- **Waste heat node:** dust test done (section 6 of `verify.py`). The one match 4404112795931977984 (103 pc, L134 field) is dimmed by its own dust: the Edenhofer 3D map gives A_V 0.06 +- 0.02 in front of it (about 0.9 needed), none of 45 stars within 3 degrees and nearer than 110 pc is reddened, the 22 micrometre source is a point 0.02 arcsec from the star. SIMBAD is still down. Cleanverify passed 02:34.
+- **Laser node:** calcium emission table `calcium_velocities.csv`. My earlier count "1,124 stars with wrong published velocity" was FALSE. Right: 373 stars with clear calcium emission whose velocity differs by more than 50 km/s from the velocity Gaia used to shift the spectrum (331 above 200, 237 above 600); Gaia itself marks 368 of the 373 as not valid, only 5 are in `gaia_source`. No separate node. Cleanverify passed with this section (run 1224-023448).
+- **Nitrogen node: the mass claim is withdrawn** (audit by dynamics was right, `gravcheck.py`, `gravlam.py`). The Gaia gravity test gives "54%" for CN-strong stars, 56% for faint stars without strong CN, 55% for ordinary stars dimmed on paper. LAMOST: 205 stars 0.45 mag or more too faint have gravity +0.01 +- 0.01 (normal mass +0.22). The earlier +0.18 for the CN stars came from comparison stars that included evolved ones; against main sequence stars it is +0.05 +- 0.04 (10 stars). Node now claims: the limit on covered stars, the CN class (credit to the earlier project), no mass. The slug still says `low-mass`; better slug: `faint-nitrogen-rich-dwarfs`.
+- Deleted `out/star` (9.9 GB).
+
+## 2026-12-24 Search 6: is a transit the same forwards and backwards in time? (frozen about 06:10, before the held half was opened)
+- **Why:** any round body with a round or even a flattened disc gives f(+t) = f(-t) for a circular orbit, without a model of the star. A silhouette without left-right symmetry (triangle, sail, louvre, swarm with a front and a back) does not.
+- **Data:** Kepler DR25 long cadence PDCSAP from the public S3 bucket (`tsget.py`), all KOIs not called false positive, model S/N > 30, duration > 1 h: about 1,500 planets at 1,249 stars. Dev half: even kepid. Held half: odd kepid. TESS only if the Kepler result needs a second instrument.
+- **Statistic (`tsym.py`):** per transit polynomial (order 1 to 3, chosen on null transits only) outside |x| > 0.6, x = time / duration, window |x| < 2; each transit centred by itself when its timing error is below 0.02 durations; fit of S(|x|) + sign(x) A(|x|)/2 on nodes of 0.05 to 0.8; the part of A that a shift of the centre can make is removed; four shapes (tilt, tail, edge, half); T2 = Hotelling statistic of the four against 200 null transits.
+- **Null:** the symmetric model injected into the same light curve at other phases (same sampling, same noise, same code).
+- **Trap found on the dev half:** the Kepler cosmic ray cleaner lowers the last cadence before a deep ingress (44% flagged against 2%; Kepler-5) and never the one after egress. This makes every deep hot Jupiter asymmetric by 1 to 2% of the depth next to the contacts. Flagged cadences are dropped; where their excess is above 5 points, 0.5 < |x| < 0.5 + 1.5 cadences is not used on either side.
+- **Candidate rule:** p below 1/(10 x number of planets), after calibration of p on left-out null transits; same sign and at least 2 sigma along its own direction in even and odd transits. Then natural classes: spots crossed (star variable, amplitude above 0.3%), hot fast rotators (T > 6,500 K), dust tails (P < 1 day), timing variations, second planets, blends. What is left is looked at by hand.
+- **Controls:** KIC 12557548 p = 1e-55 (tail), HAT-P-11 1e-27 (spots), Kepler-63 1e-17 (spots), KOI-13 3e-5 (gravity darkening). Kepler-5, -6, -8, -41 are symmetric after the repair (0.3% of the depth).
+
+## 2026-12-24 Search 7: the edge of Earth's transit zone (frozen about 06:15, before any latitude was computed)
+- Stars at ecliptic latitude |b| < 0.264 degrees can see Earth cross the Sun. Question: do unresolved lines occur more often there than just outside?
+- Position from `source_id` (HEALPix level 12, 0.9 arcmin; good enough). Zone Z: |b| < 0.264. Controls: strips of the same width centred at 0.8 to 9.8 degrees on both sides, steps of 0.6 (32 false zones).
+- Counts, each divided by the number of noise peaks with S 4.5 to 5.5 (dips and lines) in the same strip, which follows the number of spectra: (1) bright lines of the published table, sgn > 0, no natural class; (2) all lines S >= 6.5
+  in the combined spectra more than 0.12 nm from listed lines in the frame of the star and of the Sun, unresolved (S0 or S1 the largest width); (3) single visits S3 >= 6, same mask, not marked `cont`, per visit.
+- Null 1: scatter of the 32 false zones around a straight line in |b|. Null 2: the same for dips. Claim only for p < 1e-4 after 3 trials, and the excess must sit inside 0.264 degrees and not at 0.264 to 0.6.
+- **Result with the data at hand (06:18):** `etz.py`. Bright lines without a class: 0 in the zone. All bright lines 35 (36.4 expected). Unresolved lines in combined spectra 48 against 34.0 (z +1.4; dips +1.5). Single visits: 1502 peaks against 1280 (z +3.6), but two stars with moving calcium lines give 157 of them. Counted as stars with at least one peak: 1152 against 1088 (z +1.9, the 32 false zones scatter as expected, chi2/dof 0.95).
+- **Second part, frozen 06:20:** the statistic is the number of stars with at least one peak (`star3`), on the files of search 3 not yet read then (list of the read ones: `data/life/etz_files1.txt`; run `etz.py 2`). Claim only if z > 4 in the new files alone.
+
+## 2026-12-24 06:35 Search 3, first evaluation (8,933 of 30,735 files, 10.3 M stars, 387 M visits; `ep3.py`)
+- Frozen rule: 1,202 stars with lines, 790 with dips. Two traps: (1) one broken visit with far too small errors spoils the mean spectrum, then all other visits "show" a line (example 5615714892522773760); cut: mean spectrum between 0.5 and 1.6 at the line. (2) calcium lines at the velocity of the star: the mask of 0.12 nm covers only 42 km/s; cut: 0.65 nm around the calcium lines.
+- After both cuts 27 lines and 33 dips: no excess of lines. At least 13 of the 27 are calcium of giants with velocities of 200 to 410 km/s, others are pulsating stars or binaries. **No candidate so far.** Final evaluation when the lanes have finished (about 20 hours).
+
+## 2026-12-24 06:35 Search 6, first 374 planets of the dev half
+- p calibrated on left-out nulls: right at 0.1, too small by 5 at 1e-3 and flat at 0.4% below (planets with few transits). So p < 1e-4 only selects, and each case needs a second look.
+- 16 of 374 below 1e-4. By eye: KOI-648 and KOI-820 are heartbeat stars (binaries on eccentric orbits, 35 h "transits" with a bump), KOI-7360 the same kind or a variable star (44 h), KOI-1271 and Kepler-419 have large timing variations, KOI-437 and KOI-1784 are V-shaped (probably binaries with spots), HAT-P-11, Kepler-210 have spots, Kepler-1520 the dust tail. Nothing without a natural class.
+
+## 2026-12-24 06:37 Audit answers
+- Laser node: detector split added (`lib/visits.py`, `detectors`): 13.4 +- 2.1 and 16.1 +- 2.3% in the two telescopes; rows 19.5 +- 3.1, 13.7 +- 2.8, 15.2 +- 3.1, 8.2 +- 3.8%. A fault of one detector is excluded. Credit to the cross-check is in the text.
+- Line tables (NIST): at rest 867.28 nm only S I 867.26/867.30 (stronger partners missing) and Fe II 867.278 (upper level 13.6 eV). In the frame of the Sun 867.66 nm: La I 867.680, Hf I 867.625. GALAH DR4: Teff 4666, log g 2.36, [Fe/H] -0.63, [Ba/Fe] -0.07, [Nd/Fe] +0.20: not a peculiar star. No report of such a line found (web, arXiv, text of 2612.06096).
+- `faint-nitrogen-stars-low-mass` is renamed to `faint-nitrogen-rich-dwarfs`, two credit sentences added. (Older entries of this log use the old name.)
+
+## 2026-12-24 Search 7, full version, FROZEN before the new zone, the flashes and the infrared were looked at
+**Zone.** A star at distance d can have answered to a transit only if it saw one 2d years ago (light there and back). In the frame of the Sun the direction we see now is the right direction for that moment, whatever the motion of the star. But the plane of Earth's orbit turns by 0.47 arcsec per year: 0.26 degrees in about 2,000 years. So the zone of a star at 300 parsecs is not today's ecliptic.
+- **Z1 (main zone):** latitude against the ecliptic of the year 2017.5 - 2d (long-term model of Vondrak et al. 2011, `erfa.ltpecl`), for stars with parallax/error > 5 whose distance error moves the plane by less than 0.05 degrees (error of d below 58.7 pc).
+- **Z2 (second zone):** latitude against the ecliptic of 2017.5, all stars.
+- **Half width:** asin(R_sun / r), r = distance Earth to Sun when Earth is at the longitude of the star (0.262 to 0.271 degrees): the centre of Earth touches the disc of the Sun. The motion of the Sun around the barycentre does not enter (only the vector Sun to Earth counts); the wobble of Earth around the Earth-Moon barycentre is 0.002 degrees and is ignored.
+**Bands.** Control stars: 0.8 to 10.3 degrees on both sides. False zones: 100, the same width, centres shifted by +-(0.8 + 0.19 k), k = 0 to 49. Rim: from the edge to 0.8 degrees.
+**Matching.** The expected number in the zone is N(stars) times a rate from the control stars, fitted as a product of factors for G (1 mag bins), BP-RP (0.7, 1.0, 1.4), number of visits (4 groups), |galactic latitude| (5, 15, 30 degrees), galactic longitude (quadrants) and hemisphere of ecliptic latitude. The number of visits stands for the scan geometry.
+**Channels** (always stars with at least one event, so that no single star counts twice):
+1. unresolved bright lines in combined spectra, S >= 6.5, mask as in the first pass (null: dark lines). For Z2 this was seen in the first pass (48 peaks against 34.0).
+2. unresolved bright lines in single visits, S3 >= 6 (null: dark), only search 3 files not read in the first pass; so it waits for the lanes.
+3. flashes: one visit brighter than the median by 6 robust sigma and 0.02 mag, while the nearest other visit, not more than 0.3 days away, is within 2 sigma; all stars with G < 16.1, light curves of `data/allsky/lc` (null: the same for fades).
+4. infrared: heat sources of search 5 (5 sigma in W3 or W4, clean flags) in the 489,148 dwarfs.
+**Statistic:** z = (observed - expected) / sqrt(expected x phi), phi = scatter of the 100 false zones (at least 1). Eight numbers (2 zones x 4 channels). Claim only if the one-sided p x 8 is below 1e-4 (z > 4.2), no false zone reaches it, the null channel is quiet, and the excess ends at the edge: the rate in the rim must agree with the control. A scanning law or asteroid effect goes over the edge.
+
+## 2026-12-24 06:52 Proposal C (one fair test of all cool planets): power calculation, DROPPED
+- `jwget.py` (54 published transmission tables, 16 planets below 500 K), `jwxs.py` (cross sections from HITRAN), `jwpow.py` (expected significance with the published errors; free per table: offset, slope, curvature, water pattern of starspots). The measured depths were not looked at.
+- Ozone: at most 0.6 sigma for any planet even with 10 ppm of ozone, and about 0.9 sigma for all 11 rocky planets together. Only K2-18 b and LTT 3780 c have data on the 9.6 micron band. The pair ozone plus methane, the only strong sign of life in this list, cannot be tested.
+- Rocky planets with today's Earth air: 3.2 sigma at best (TRAPPIST-1 e, b, L 98-59 d), all from carbon dioxide. With 1% carbon dioxide and 0.1% methane: 5 sigma at best (TRAPPIST-1 e), white noise only. Real spectra of these planets are ruled by starspots well above the white noise.
+- Sub-Neptunes: methane and carbon dioxide at 10 to 70 sigma, but both are expected there without life, and are published planet by planet.
+- What exists: uniform MIRI survey of 10 planets (arXiv 2609.05264, with K2-18 b, TOI-732 c, TOI-270 d), uniform eclipse reanalyses (2604.15421, 2507.02052), K2-18 b and TOI-1231 b in one model (2607.00973), many reanalyses of K2-18 b. The only claims of a sign of life in this set concern K2-18 b.
+- So a new uniform fit would repeat known gases and could not test the interesting pair. It adds nothing: dropped.
+
+## 2026-12-24 07:05 Search 7, forecast (control stars only; the zone was not opened)
+- Catalogue `etzcat.py`: 47.6 M stars within 12.5 degrees of the ecliptic. Light curves `etzflash.py`: 18.2 M stars with G < 16.1. Events `etzev.py`. Counts and rates `etz2.py build | forecast | run`. Visits in the matching = `phot_g_n_obs`/9, groups split at 42, 55, 68.
+- Stars inside: channel 1 (spectra) Z1 195,201, Z2 994,921; channel 3 (light curves) 126,301 and 385,508; channel 4 (infrared) 1,790 and 1,771. In Z1 within 100 parsecs: 1,351 stars, 1,266 with a spectrum.
+- Expected by chance and excess needed for the claim (z > 4.2): channel 1 7.0 and 11 more (Z1), 25.2 and 21 more (Z2); channel 3 15,105 and 516 more (Z1), 54,969 and 4,043 more (Z2, the false zones scatter 4 times more than Poisson); channel 4 4.2 and 9 more.
+- So a claim needs that 1 star in 17,600 of the zone (Z1) sends a steady line, 1 in 47,000 (Z2), 1 in 240 a visible flash, 1 in 200 heat. Laser seen from the median star with a 10 m mirror: 27 kW inside 25 parsecs, 0.3 MW at 50 to 100, 1.1 MW at 100 to 200, 5.8 MW at 200 to 500.
+- Honest judgement: channels 3 and 4 are weak. The flash rule accepts 12% of all stars (variable stars), so only a large effect would show. Channel 1 is the strong one.
+
+## 2026-12-24 07:05 Search 7, result of channels 1, 3 and 4 (`etz2.py run`): NULL
+| channel | zone | stars | observed | expected | z | rim z |
+|---|---|---|---|---|---|---|
+| bright lines (dark lines) | Z1 | 195,201 | 8 (22) | 7.0 (29.8) | +0.4 (-1.4) | -1.3 (+1.4) |
+| bright lines (dark lines) | Z2 | 994,921 | 32 (108) | 25.2 (102.2) | +1.3 (+0.5) | +1.6 (+0.4) |
+| flashes (fades) | Z1 | 126,301 | 15,066 (21,632) | 15,105 (21,908) | -0.3 (-1.4) | -0.5 (+0.3) |
+| flashes (fades) | Z2 | 385,508 | 55,044 (67,876) | 54,969 (68,960) | +0.1 (-0.7) | -0.9 (-1.5) |
+| infrared | Z1 | 1,790 | 3 | 4.2 | -0.6 | -1.9 |
+| infrared | Z2 | 1,771 | 1 | 4.2 | -1.5 | -0.9 |
+The largest of 100 false zones reaches 1.5 to 2.9. Nothing in the zone, nothing at its edge. Channel 2 (single visits, new files) stays closed until search 3 has read them. Then the node.
+
+## 2026-12-24 07:05 Dusty star 4404112795931977984: it dims irregularly (new, not in the node or in the audit)
+- ZTF (321 g, 399 r points, 2018 to 2025): fades of 0.15 to 0.35 mag that last days to weeks (deepest 2020-12-21 and 2021-06-18 to 07-04). Slope dg/dr = 1.37 over all pairs, the value of interstellar dust (starspots about 1.1 to 1.2). Gaia: 12.92 to 13.08 mag.
+- NEOWISE 2014 to 2024: W1 and W2 constant to about 0.03 mag. WISE 12 micrometres the same in February and August 2010. IRAS 25 micrometres in 1983 357 mJy, AKARI 18 micrometres 146 mJy.
+- `ipd_gof_harmonic_amplitude` 0.51 (normal below 0.1?) with RUWE 1.06: to be checked with the residual image. Scripts so far in `data/life/dusty/` and `dusty_get.py`.
+
+## 2026-12-24 07:20 Dusty star, second round (all in `data/life/dusty/`; main scripts to be moved to the node)
+- **LAMOST** (2013, 2016): lithium 0.05 +- 0.04 A above 40 stars of 4150 to 4250 K measured the same way, H alpha 0.71 against 0.80 +- 0.10 A, [O I] the same as the others. An ordinary old K7 star to the spectrograph.
+- **ASAS-SN** (Sky Patrol V3, star 86013530, 2014 to 2026, V and g): irregular fades all the time, 5 to 95% = -0.09 to +0.13 mag, deepest +0.27 (V, May 2015) and +0.38 (g, June 2021, also in ZTF). No period between 1 and 2000 days.
+- **DASCH** plates 1899 to 1989 (311 points): B about 14.6 to 15.0 in every decade: no large change in 120 years.
+- **Infrared in time:** IRAS 25 um 1983 357 mJy, AKARI 18 um 2006 146, WISE 12 and 22 um 2010 37 and 290. One temperature (115 to 140 K) fits to 15 to 20%, 22 and 25 um lie above it, 18 um below. Dust light 4 to 5e-14 W/m2, about 13 to 15% of the light of a dereddened K7 star.
+- **Gaia residual image:** after subtraction of 8 similar stars two lobes at about 0.12 arcsec on both sides of the star along position angle about 120 degrees, 5 times stronger than any pattern left in the controls: the star is elongated. RUWE is only 1.06 and the light centre does not move. Null with about 1,500 stars is running (`discimg.py`).
+- TESS: star falls 2 rows off the detector in sector 51, no data.
+- Waste heat node: audit points done (limits 1 in 11,000 / 38,000 / 67,000, LAMOST test in verify.py section 7), clean run started 07:15.
+
+## 2026-12-24 07:27
+- Clean runs PASSED: laser (06:38), nitrogen (06:52), waste heat with the audit changes (07:15). All three reported as SLUG READY.
+- Image null (`discimg.py`, `discstat.py`): 1,220 stars of the same brightness within 14 degrees; width along the long axis 12.6 mas^2, only two larger (16.1 and 14.0, RUWE 1.18 and 1.20). Light bent along position angle 120 to 155 degrees.
+- dg/dr = 1.37 +- 0.04 (208 nights, resampled by night). DASCH: star and 8 field stars of B 15.1: no change above about 0.4 mag since 1899.
+- Search 6 finished for both halves (793 + 700 planets): p < 1e-4 in 18 + 9; all are heartbeat or contact binaries, timing variations, spots or incomplete edges by eye. Injections (`tsinj.py`) nearly done: a wedge or half disc is seen for k > 0.08 in 30 to 64% of cases, summed chance 57 and 71 planets of the first 1,143.
+- Node to write next: `k-dwarf-hidden-by-its-own-dust`.
+
+## 2026-12-24 07:31 Dusty star: age
+- Lithium model EAGLES (Jeffries 2023) at 4200 K: 417 +- 61 mA at 20 Myr, 304 +- 73 at 30, 209 +- 71 at 40, 143 +- 62 at 50, 53 +- 42 at 80. Measured 50 +- 40: 20 Myr excluded (5 sigma), 30 Myr 3 sigma, above about 40 Myr at 95%.
+- Rotation: ASAS-SN, ZTF, V, g, r: highest peak 16 days (0.01 mag), but the same peaks come from red noise with the measured structure function (season mean 65% of simulations, coherent 3%). NO rotation period.
+- Not in ROSAT, XMM slew, 4XMM (no pointing?), GALEX.
+- Motion U, V, W = -9.4, -19.6, -2.4 km/s: 2.0 from Tuc-Hor, 2.4 from IC 2602 (both 45 Myr) but 130 to 170 pc from their centres. 0.09% of field stars at 80 to 130 pc come that close.
+- **Three stars within 30 pc move with it to 1.6 km/s in 3D (0.1 expected), all variable:** 4348365460463591296 (0.14 km/s, 29.6 pc), 4401036289378803712 (1.2, 11.8 pc), 1154778236148798464 (1.55, 22.4 pc). `data/life/dusty/comov.py` on `heat_all.parquet`. Next: full search for a group, their lithium and rotation = age of the dusty star.
+
+## 2026-12-24 10:54 Dusty star: the co-moving group does NOT hold (correction of the entry above)
+- Right null: count the same thing around other stars. Of 483 field stars whose motion lies within 6 km/s of this one, 30% have 3 or more neighbours within 30 pc and 1.6 km/s (mean 3.7). The "0.1 expected" came from stars 45 to 100 pc away and was wrong. The three co-moving K dwarfs are no evidence. (`comov2.py`)
+- One of them (1154778236148798464, 4650 K) has no lithium (older than about 100 Myr), another (4348365460463591296) turns in about 12.3 days (as in Praesepe, 700 Myr).
+- M dwarfs within 30 pc and 1.5 km/s in the sky plane: 13 of 20 lie 0.35 mag or more above the field sequence (4.2 expected). But their median height is 0.48 mag, like the Pleiades (0.64) or Praesepe (0.61, metal rich), not like the 46 to 50 Myr old clusters IC 2602 and IC 2391 (1.28, 1.21). So: no 45 Myr group around the star. (`young.py`, `clus.py`)
+- The age rests on lithium (above about 40 Myr), the normal H alpha and the place on the main sequence. No upper limit.
+
+## 2026-12-24 11:18 Dusty star: node finished, SLUG READY `k-dwarf-hidden-by-its-own-dust`
+- Clean run passed 11:16 (`data/life/log/cv_k.log`). ZTF light curves in verify.py come from the bulk Parquet of data release 23 on Amazon (`ipac-irsa-ztf`, one file, one row group read in seconds); the IRSA light curve service did not answer within 10 minutes per star.
+- **Share of the light corrected:** 13% (11 to 15%), not 12 to 16%. The 16% came from a fit without the 60 micrometre point, which overshoots it by a factor 2. Direct integral through the measured points: 4.1e-14 W/m2 = 0.0138 suns; star 0.10 to 0.12 suns (Mamajek table at 4,200 K and at its K magnitude).
+- Ring: 100 to 140 K, black grains at 1.3 to 2.6 AU, dust at least 7 degrees above and below the plane, collision time 1.4, 3.9, 8.4 years at 1.5, 3, 5 AU, mass in micrometre grains 0.004 to 0.05 Moon.
+- IRAS 25 over WISE 22: 1.23 +- 0.14, 1.12 to 1.18 expected for constant dust. No change.
+- Raw windows (`discwin.py`, `win2.py`): widest of 61 similar stars (25.7 mas^2, scatter of the others 7.4), direction uncertain. Residual image: 12.6 mas^2 at position angle 155, 2 of 1,220 wider, both with RUWE near 1.2.
+- Gaia RVS lines: extra width 6 km/s best, 10 disfavoured by delta chi2 10.5, 20 by 134: two close equal stars excluded at about 3 sigma.
+- Archives: nothing in ALMA, Spitzer, Herschel, HST, ESO raw, Keck NIRC2. SIMBAD still down (11:06).
+- Gaia archive TAP answers again (11:06).
+
+## 2026-12-24 11:18 Proposal B (technetium and promethium) started
+- Why: every isotope of promethium decays within 18 years (half-life of Pm-145), technetium within 4.2 million years. A dwarf star cannot make them; red giants of the asymptotic branch make technetium. Whitmire & Wright 1980 proposed to look for dumped nuclear waste, best in A5 to F2 stars with thin convection zones. No survey of dwarfs found in the literature. Przybylski's star: claimed (Cowley 2004, Fivet 2007), doubted (Andrievsky 2023, arXiv:2304.13623: lines blended).
+- Lines (NIST handbook): Tc I 4238.19, 4262.27, 4297.06 (resonance, A 0.38 to 0.42), 4031.63, 4095.67, 3984.97, 4853.59; Pm II 3892.15, 3910.26, 3919.10, 3936.48, 3957.74, 3998.96, 4075.84, 4086.10, 4297.78, 4417.96, 4453.95, 4529.21, 5546.08, 5576.02. Pm I 4734 to 5146 for cool stars.
+- Data: ESO archive, 262,752 public HARPS spectra with S/N > 60 (`pmlist.py`, table `data/life/pm/harps.parquet`); two best spectra of 2,939 stars with S/N > 100 plus 400 spectra of sunlight as null (`pmget.py`, streamed, 0.8 s each, log `pmget.log`, done about 12:35).
+- `epget.py` and lane 2 of search 3 are paused (SIGSTOP) while `pmget.py` runs. Resume: `pkill -CONT -f "epstream.py|epget.py"`.
+
+## 2026-12-24 11:24 Dusty star: did it catch its dust from a cloud? (question of the coordinator; rules written BEFORE the dust maps and the list of discs were opened)
+The idea came after the fact: the star has v(LSR) near that of the clouds L183/L134, 2 to 3 degrees away. So chance is counted with controls.
+1. **Cloud distance:** step in reddening of Gaia stars against distance in the fields of L183, L134 and of the star itself; density of the 3D dust map (Edenhofer 2024) along these lines. "Near" means: cloud distance and star distance agree within the errors and the gas within 5 pc of the star is denser than the average of the map at that distance.
+2. **Velocity:** v(LSR) of the star against CO/NH3/HI of the clouds.
+3. **Chance:** K dwarfs of 60 to 150 pc with a Gaia velocity, all sky: fraction with (a) at least as much dust within 5 pc (largest density in the map), (b) |v(LSR) of the star - v(LSR) of the gas| no larger. (b) with the 21 cm spectrum of HI4PI at the position of each star if it can be read, else with the fixed cloud velocity for stars in the same region.
+4. **Budget:** Bondi-Hoyle capture, settling radius, time, against the grinding time of 1 to 8 years.
+5. (11:35, before the test was opened: the Gaia archive is too slow, so the controls are the dwarfs of search 5 with the same rule for distance and latitude but any brightness.) **Population test, frozen:** stars = discs of the table in arXiv:2607.06684 inside the map (69 to 1,250 pc), this star NOT included. X = mean dust density of the map in a ball of 10 pc around the star. Controls: 200 real Gaia stars each, distance within 5%, galactic latitude within 3 degrees (same sign), G within 1 mag, any longitude. Statistic: mean over the discs of the rank of X among the controls (0 to 1), one-sided p from the uniform law (sd 1/sqrt(12 n)). Opened once. p < 0.01 = yes; p > 0.1 = no. Second list, only as support: single dwarfs with strong heat of search 5 without other class.
+
+## 2026-12-24 11:29 Search 6: decision: log entry, NO node. The limit reported earlier was too good
+- The 27 planets with p < 1e-4, each with a class: timing variations or errors of the catalogue centre (Kepler-9 b, KOI-1271, -134, Kepler-419 b, -396 c, -1716 b, -51 d, -539 b), eclipsing and heartbeat binaries (KOI-648, -820, -3761, -5156, -7360, -7061), dust tail (Kepler-1520 b), spots (Kepler-3 b, -63 b, -210 c, -1627 b, -1524 b, KOI-437, -1784, -883, -7415), gravity darkening (Kepler-13 b), only 3 to 7 passages (Kepler-90 h, -1514 b).
+- Kepler-1514 b (7 passages, S/N 1,244, quiet star, p = 3e-6) was the only one without a class. A perfectly round planet put at the same 7 times gives p < 1.5e-7 in half of the trials: the 30 minute sampling of a steep edge, not a shape (`data/life/tmp_1514.py`). So p is not valid for planets with few, very precise passages.
+- **Correction:** the injections counted "seen" cases in which the fit of `tsym.measure` broke down (all points at the edges clipped, numbers of 1e5 ppm; KOI-883 with a half disc). With the exact shapes and the null covariance (`tsshape.py`) only 31 planets can tell a wedge from a disc at 3 sigma, and 20 a half disc: free centring and 30 minute exposures hide most of the signal. Limit: fewer than about 10% (95%) of such planets are wedges, not 4%.
+- That limit is too weak for a node. A better test needs short cadence data of the 100 deepest transits. Low priority.
+
+## 2026-12-24 11:29 Dusty star: a mistake in the node, found while checking the cloud idea
+- The text says that the grains "grind down and are blown away". Mie calculation (`data/life/dusty/beta.py`): the light of a star of 0.11 suns pushes silicate grains with at most 0.14 of its gravity, dirty ice 0.38, pure carbon 0.64. Only pure carbon grains near 0.1 micrometres can leave (limit 0.5). So the dust can grind but it stays, until light drag takes it: 3,000 to 18,000 years from 2 AU, longer for 1 micrometre grains. A constant heat over 27 years is NOT a puzzle. The puzzle that remains is the age: the dust must be younger than some 10,000 to 100,000 years around a star older than 40 million.
+- Gas at the place of the star: Edenhofer map along the line of sight: about 3 H atoms per cm3 at 103 pc, peak 8 per cm3 at 111 pc (smeared by about 10 pc). 21 cm line towards the star (HI4PI tool, `clhi.py`): 6.4e20 per cm2, peak at v(LSR) = 0.0 km/s, not +2.4. Star: +3.6 +- 0.6, so it moves away from us faster than the gas, INTO the sheet from the near side.
+- SFD map within 2.5 arcmin of the star is smooth to 2% (E(B-V) 0.134 +- 0.002): no small dense clump at the star.
+- Star against LSR across the sky: -4.4 (l), +3.9 (b) km/s. If the cloud rests there, the relative speed is 6 to 7 km/s, not 2.
+
+## 2026-12-24 11:33 Proposal B: method and rules, FROZEN before any result at a technetium or promethium line was computed
+- `pmget.py` puts every HARPS spectrum on one grid (0.8 km/s, rest frame). `pmfit.py`: for each spectrum and line, the 60 most similar spectra of OTHER stars (compared in 4150 to 5280 angstrom without all target lines) predict 5 angstrom around the line; the line itself (+-0.10 angstrom) is left out of the fit; what is left there is the width EW. Test on 40 stars with europium and samarium: scatter 0.3 to 0.6 milliangstrom per line.
+- Lines (`pmlines.py`): 15 of Pm II with calculated strengths (Fivet 2007), 7 of Tc I (NIST). Weights: expected strength / variance, variance = squared robust scatter over 40 common velocity shifts of the whole list (24 to 150 km/s) in the same star plus squared scatter of that line over all stars.
+- Statistic T per element = weighted sum / its error; z = T / (robust width of T over all stars). Null: the same with the shifted lists, and the negative side.
+- Candidate: z > 6, at least 3 lines (technetium 2) above 2 sigma alone, no line that contradicts by more than 3 sigma, seen in the second spectrum too when there is one; not a giant below 4,000 K for technetium (natural there). Then: rare earth abundances of the star, blends, binaries, by eye.
+- Controls: europium and samarium with the same code (stars known to be rich in them must come out); red giants with technetium.
+- dev half = even star numbers; look at held half once.
+
+## 2026-12-24 11:38 Dusty star and the cloud L134/L183: results of the six tests
+1. **Place:** L183 121 pc, L134 105 pc, front edge 105 +- 8 pc (A&A 611, A9). Edenhofer map (`clmap.py`, mean cube in `data/life/eden_mean.npy`, 1.6 GB, can be deleted): peak at 111 pc on the line to the star; mean within 5 pc of the star 5 H per cm3. Only 1.5% of 33,471 K dwarfs at 80 to 150 pc have more (0.2 to 4% when the distances are off by 5 pc).
+2. **Speed:** v(LSR) star +3.6 +- 0.6, core of L183 +2.41 (arXiv:0906.3632), hydrogen towards the star 0.0. Across the sky the star moves at 5.9 km/s against the LSR; the cloud is not measured. For cloud drifts of 2, 3, 4.5 km/s per axis the chance to agree within 2 km/s is 1, 4, 4%.
+3. **Chance of the speed:** 12 of 150 random K dwarfs (4,000 to 4,600 K, 85 to 120 pc, |b| > 20) are within 3.6 km/s of the peak of their own hydrogen (`clchance.py`).
+4. **Budget (1% dust, sound speed 1 km/s, 0.004 to 0.05 Moon):** 3 atoms per cm3: 5,400 to 68,000 years at 1.2 km/s, 74,000 to 920,000 at 3.6, 0.5 to 6 million at 7. Light drag removes the grains from 2 AU in 4,000 to 50,000 years. So only a nearly co-moving cloud works. The coordinator's number (1000 H2 per cm3) needs a dense clump, and the infrared map excludes more than about 40 per cm3 on 0.2 pc at the star.
+5. **Population test, opened once at 11:36:** 19 discs of arXiv:2607.06684, mean rank 0.492 (expected 0.5 +- 0.066), p = 0.55. **NO link between extreme dust discs and clouds.** High ranks: HD 145263, HD 166191 (10 to 15 million years, still near their birth clouds), HD 23514 (Pleiades), BD+20 307. The second list (own heat matches) was not used: cirrus itself makes false heat sources, so the test would be biased.
+6. **Literature:** Scicluna 2014 (arXiv:1405.6051) proposes new discs from clouds for stars of 5 to 10 million years or more; Kalas 2002: dust lit up by a star inside a cloud, far out and cold, not our case. No paper on this star found under IRAS F15452-0120, TIC or 2MASS name. SIMBAD still down.
+- Node changed: new section on the cloud, blow-out claim corrected (light drag instead), summary shortened from 1,240 to 729 characters, verify.py section 6.
+
+## 2026-12-24 11:46 Proposal B: two others were there days before (found before any own result was seen)
+- Guillochon, arXiv:2612.32630 (19 Dec 2026): technetium as a beacon, limits for 222 selected stars, no detection. Promethium not searched.
+- Public repository troymessinger/technosignature-search, "track N" (AI-run, not peer reviewed): Tc, Pm, Th, U in 4,591 HARPS stars against 30 twins; no candidate; 5 sigma limits 15.5 (Tc) and 12.4 milliangstrom (Pm, two lines). 10 milliangstrom lines are recovered in 6% (Tc) and 0.5% (Pm) of the stars.
+- What is new here: the 60 star prediction leaves only 0.3 to 0.4 milliangstrom of scatter per line, and 15 Pm lines with calculated strengths are added up. That is 20 to 40 times deeper. Worth finishing as "the same question, 20 times deeper", with credit to both in the first paragraph.
+- Clean run passed 11:46 (`cv_k2.log`). SLUG READY sent. `eden_mean.npy` deleted (make again with `clmap.py`).
+
+## 2026-12-24 11:48 Coordinator: dusty star goes to the auditor (planets). Orders for proposal B and after
+- B: (1) limits as physical amounts: grams of Tc/Pm in the mixed outer layer, tonnes per year for the half-lives, against world nuclear waste, as a function of stellar type; rank stars by this. (2) Positive controls from the same code: Tc in S/AGB stars, Przybylski's star and other peculiar stars. (3) Every candidate line in ALL lines with the right ratios, temperature scaling, not following metals or neighbours (Ru, Mo, Nd, Sm). One opening. (4) Candidates are anomalies with natural explanations.
+- Then three proposals for the next goal, one about life itself (not technology), where a yes or no would change minds.
+
+## 2026-12-24 12:00 Proposal B: controls passed, main run started (rules of 11:33 unchanged)
+- **Positive control technetium** (`pmuves.py`, `pmuves2.py`; UVES spectra of red giants with a published verdict, Uttenthaler 2019): the 5 highest z of 41 usable stars (7.8, 7.8, 7.4, 5.6, 3.7: S Gru, R Hor, Plaut 3-1347, W Cet, L2 Pup) are all published as rich in technetium; no star without it is above 2.5. Rank test p = 5e-4. Missed: three carbon stars, R Hya, Plaut 3-626 (low S/N or bad velocity).
+- **Positive control in dwarfs** (europium, samarium as if unknown, 1,052 spectra): the code finds 18 Sco (HIP 79672, known for its small excess of heavy elements), HD 222368, HD 189567, and so on, with errors of 0.36 milliangstrom.
+- First spectra of all 2,939 stars and the sunlight set are read (3,700 files); `pmget.py` stopped, second spectra are fetched only for candidates. Lanes 1 and 2 of search 3 and epget are paused (SIGSTOP) while `pmfit.py dev` and `held` run (logs `pmfit_dev.log`, `pmfit_held.log`).
+- Width per abundance: `pmsyn.py` (PySME, LTE, own environment `data/life/venv`), table `data/life/pm/ew_grid.csv`. Sun: log eps(Pm) = 1 gives 22 mA at 4186.03, log eps(Tc) = 2 gives 35 mA at 4031.63.
+
+## 2026-12-24 12:01 Next goal: three proposals (to be sent with the result of proposal B)
+1. **LIFE: how often does the search for signs of life find life where there can be none?** The recipe that gave dimethyl sulfide in K2-18 b (3 sigma), applied unchanged to all published JWST transmission spectra of planets too hot for it (32 planets above 700 K, about 100 tables, NASA archive), plus injections. Answer: the true false alarm rate of "3 sigma" for DMS, DMDS, methane, ammonia and every other claimed molecule. No such control sample found in the literature (searched 12:05). Cheap: tables, HITRAN cross sections and code exist from proposal C.
+2. **LIFE: air on TRAPPIST-1 e, with planet b as the control.** Visits in which e and the airless b cross the star within hours (programme 9256): the ratio e/b removes the star's spots without a model. Checked at MAST 12:02: public are 4 visits of programme 1331, 6 of 6456 and 8 of 9256 (NIRSpec PRISM).
+3. **Technology: finish the search for laser flashes** in single Gaia visits (search 3, about 45% read) with the Earth transit zone channel: a limit for 35 million stars.
+
+## 2026-12-24 Coordinator: YES to proposal 1 (false alarms of the search for life, on hot planets). Orders
+1. Novelty: has anybody used hot planets as a null? 2. Copy the published recipe (Madhusudhan 2023, 2025: molecules, priors, clouds, offsets, evidence with and without the molecule, conversion to sigma). First control: K2-18 b must give the published strength for CH4, CO2, DMS. 3. Two versions: complete hot background, and the temperate recipe unchanged; second null: smooth model spectra with real noise, white and correlated. 4. Frozen list of molecules that cannot be there (DMS, DMDS, CH3Cl, C2H6, N2O, CH3OH, PH3, isoprene ...): sigma found against sigma expected. 5. Injections of the claimed amount. 6. Several reductions of one planet. 7. Freeze, open once; K2-18 b is only a control. 8. No team is accused. **Report after the K2-18 b control in five lines.**

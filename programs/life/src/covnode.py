@@ -1,7 +1,7 @@
 """Export the shipped files of the search 4 node: lib/model.npz, stars.parquet, candidates.csv. Run after covall.sh."""
 import numpy as np, pandas as pd, pickle, covspec as V, covcn as N, covgrav as G, linefind as L, rvsio as R
 from covfit import X,fit
-D="data/life/"; O="nodes/faint-nitrogen-stars-low-mass/"
+D="data/life/"; O="nodes/faint-nitrogen-rich-dwarfs/"
 a=pd.read_parquet(D+"cov_all.parquet"); c=pd.read_parquet(D+"covfinal.parquet"); mod=pickle.load(open(D+"cov_model_frozen.pkl","rb"))
 Q=L.basis(40); Q=Q if Q.shape[0]==R.NB else Q.T
 # CN index, as in covvet.py (reference: development stars of the frozen run)

@@ -1,0 +1,4 @@
+exec(open("programs/clusters/src/stphi2sum.py").read().split('print("warm')[0])
+d0 = 7.2 / np.hypot(.93, .81); print("C-19 slope difference in errors: %.1f" % d0)
+for lab, c in (("dz>=4.5", r.dz >= 4.5), ("dz>=6", r.dz >= 6), ("difference>=7.2", r.bd >= 7.2), ("dz>=4.5 and across<=1.8 and tie<=-.5", (r.dz >= 4.5) & r["pass"]), ("tie", r.tie <= -.5), ("across<=1.8", r.across <= 1.8), ("across<=3.2 (limit)", r.across <= 3.2)):
+    u = r[r.warm]; c = (c & r.sg if "dz" in lab or "diff" in lab else c)[r.warm]; g = u.assign(c=c).groupby(["kind", "stream"]).agg(n=("c", "size"), c=("c", "mean")).reset_index(); g = g[g.n >= 8]; print(lab, "|", "; ".join("%s: %.1f%% of samples, streams with half or more %d of %d" % (k, 100 * c[u.kind == k].mean(), (v.c >= .5).sum(), len(v)) for k, v in g.groupby("kind")))

@@ -2,11 +2,13 @@
 import sys; sys.path[:0]=['programs/solarsystem/src','.']
 import numpy as np,pandas as pd,unk_orb as U,unk_fit as F,response as Q,ephem as E; D=U.D; I=D+'itf/'; AS=U.AS; Z=np.zeros(3); _t=None
 def uv(r,d): r,d=np.radians(r),np.radians(d); return np.array([np.cos(d)*np.cos(r),np.cos(d)*np.sin(r),np.sin(d)]).T
+_tc={}
 def table(shift=0.):
     global _t
+    if shift in _tc: return _tc[shift]
     if _t is None:
         t=pd.read_parquet(I+'trk.parquet'); t=t[(t.t1-t.t0>.003)&(t.st!='258')]; t['tid']=t.index; x=pd.read_parquet(D+'vel_type5.parquet'); c=pd.read_csv(D+'census.csv').set_index('source_id'); x=x[x.source_id.map(c.cls).str.contains('mover|moving')]; a=x.groupby('source_id').first(); b=x.groupby('source_id').last(); g=pd.DataFrame(dict(trk=a.index.astype(str),st='258',n=0,t=(a.t+b.t).values/2,t0=a.t.values,t1=b.t.values,ra0=a.ra.values,dec0=a.dec.values,ra1=b.ra.values,dec1=b.dec.values,mag=c.G.reindex(a.index).values,tid=a.index)); _t=pd.concat([t,g],ignore_index=True)
-    t=_t.copy(); t['t0']+=shift; t['t1']+=shift; return t.sort_values('t0').reset_index(drop=True)
+    t=_t.copy(); t['t0']+=shift; t['t1']+=shift; _tc.clear(); _tc[shift]=t.sort_values('t0').reset_index(drop=True); return _tc[shift]
 _obs=None
 def itfobs(tid):
     global _obs

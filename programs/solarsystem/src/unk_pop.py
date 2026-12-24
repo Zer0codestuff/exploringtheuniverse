@@ -22,15 +22,15 @@ if __name__=='__main__':
         q=np.maximum(d.a*(1-d.e),.05).values; x=xq(d.a.values,d.e.values,d.H.values); qi=np.digitize(q,QE)-1; o=np.zeros(len(d))
         for i in TAB: k=qi==i; g=TAB[i][1]>4; o[k]=e2*np.interp(x[k],XC[g],TAB[i][0][0][g])+e3*np.interp(x[k],XC[g],TAB[i][0][1][g])
         return o
-    c=pd.read_csv(D+'class.csv').set_index('source_id'); z=pd.read_parquet(D+'class_smp.parquet').reset_index(drop=True); z['l2']=lam(z,1,0); z['l3']=lam(z,0,1); z=z[~z.source_id.isin([-4162401559,-4163320937])]; Z=np.load(D+'eps_post.npz'); E=Z['e']; pf=(Z['P']/Z['P'].sum()).ravel()
-    m=pd.read_parquet(D+'mpcorb.parquet').drop_duplicates('name'); m['q']=m.a*(1-m.e); m['new']=m.des.astype(str).str.match(r'^K(2[5-9]|[Q-T])') if 'des' in m else False
+    c=pd.read_csv(D+'class.csv').set_index('source_id'); z=pd.read_parquet(D+'class_smp.parquet').reset_index(drop=True); z['l2']=lam(z,1,0); z['l3']=lam(z,0,1); z=z[~z.source_id.isin([-4162401559,-4163320937,-4161390590,-4156977495,-4159022555,-4161653804])]; Z=np.load(D+'eps_post.npz'); E=Z['e']; pf=(Z['P']/Z['P'].sum()).ravel()
+    m=pd.read_parquet(D+'mpcorb.parquet').drop_duplicates('name'); m['q']=m.a*(1-m.e); yr=lambda v: pd.to_numeric(v.astype(str).str.extract(r'(\d{4}) [A-Z]{2}')[0],errors='coerce'); m['year']=yr(m.name); c['year']=yr(c.name); m['new']=m.year>=2024; m['new22']=m.year>=2025
     print('new designations in MPCORB',m.new.sum()); cut=lambda v:np.select([v.q<1.3,v.q<1.666,v.a<2,v.a<3.6],[0,1,2,3],4); m['cls']=cut(m); m['l2']=lam(m,1,0); m['l3']=lam(m,0,1); LAB={0:'NEO',1:'MC',2:'HUN',3:'MB'}; LMIN=float(sys.argv[1]) if len(sys.argv)>1 else .05; R=[]
-    for lab,ids in (('unmatched',c.index[~c.known]),('new names (control)',c.index[c.known&c.B])):
+    for lab,ids in (('unmatched',c.index[~c.known]),('names 2024+ (control)',c.index[c.known&(c.year>=2024)]),('names 2025+ (control)',c.index[c.known&(c.year>=2025)])):
         s=z[z.source_id.isin(ids)]; G={k:v for k,v in s.groupby('source_id')}; keys=list(G); print(lab,'tracks',len(keys))
         for cl in (0,1,2,3):
-            for h in (17.,17.5,18.,18.5,20.):
+            for h in (17.5,18.,18.5,20.):
                 N=[]; U=[]
-                for _ in range(1500):
+                for _ in range(800):
                     j=rng.choice(len(pf),p=pf); e2,e3=E[j//len(E)],E[j%len(E)]; w=rng.poisson(1,len(keys)); t=0; u=0
                     for a,k in zip(w,keys):
                         if a==0: continue
@@ -40,5 +40,6 @@ if __name__=='__main__':
                         if L<LMIN: continue
                         t+=a/max(e2*g.l2.values[r]+e3*g.l3.values[r],.01); u+=a
                     N.append(t); U.append(u)
-                kn=m[(m.cls==cl)&(m.H<h)&((.07*m.l2+.5*m.l3)>LMIN)]; R.append(dict(set=lab,cls=LAB[cl],H=h,tracks=np.mean(U),lo=np.quantile(N,.05),N=np.quantile(N,.5),mean=np.mean(N),hi=np.quantile(N,.95),known_all=len(kn),known_new=int(kn.new.sum())))
+                kn=m[(m.cls==cl)&(m.H<h)&((.07*m.l2+.5*m.l3)>LMIN)]; R.append(dict(set=lab,cls=LAB[cl],H=h,tracks=np.mean(U),lo=np.quantile(N,.05),N=np.quantile(N,.5),mean=np.mean(N),hi=np.quantile(N,.95),known_all=len(kn),known24=int(kn.new.sum()),known25=int(kn.new22.sum())))
+    L_=.07*z.l2+.5*z.l3; w=z.assign(L=L_,mb18=((z.cls==3)&(z.H<18)&(L_>LMIN))/np.maximum(L_,.01),mb175=((z.cls==3)&(z.H<17.5)&(L_>LMIN))/np.maximum(L_,.01),mb185=((z.cls==3)&(z.H<18.5)&(L_>LMIN))/np.maximum(L_,.01)); w=w.groupby('source_id').agg(H=('H','median'),chance=('L','median'),mb175=('mb175','mean'),mb18=('mb18','mean'),mb185=('mb185','mean')); w['known']=c.known.reindex(w.index); w['name']=c.name.reindex(w.index); w['year']=c.year.reindex(w.index); w.to_csv(D+'pop_tracks.csv'); print(w[~w.known.astype(bool)][['mb175','mb18','mb185']].sum())
     R=pd.DataFrame(R); R.to_csv(D+'pop.csv',index=False); print(R.round(1).to_string())

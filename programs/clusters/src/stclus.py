@@ -1,0 +1,14 @@
+"""Round 10: DR4 motion errors from faint stars in the outer parts of the clusters nearest to the stream fields: error factor f and true spread fitted together (the spread is the same for bright and faint stars, the errors are not)."""
+import sys, numpy as np, pandas as pd; sys.path.insert(0, "."); from gdr4 import tap; from scipy.optimize import minimize
+C = {"NGC 7492": (347.1112, -15.6115, 24.39, 1.2, 1., 8, "C-19"), "M 15": (322.4930, 12.1670, 10.71, 13.5, 6., 16, "C-19"), "M 2": (323.3626, -.8233, 11.69, 10.7, 4.5, 12, "C-19"), "NGC 288": (13.1885, -26.5826, 8.99, 3.3, 5., 14, "ATLAS"), "NGC 1261": (48.0675, -55.2162, 16.4, 5.5, 3., 9, "Phoenix, Aliqa"), "NGC 7099": (325.0922, -23.1799, 8.46, 5.5, 5., 14, "Indus, Jhelum"), "NGC 362": (15.8094, -70.8488, 8.83, 8.8, 5., 14, "Indus, Jhelum")}
+for n, (ra, de, D, s0, r1, r2, fld) in C.items():
+    try: d = tap.tap_async("select source_id,ra,dec,pmra,pmdec,pmra_error,pmdec_error,parallax,parallax_error,phot_g_mean_mag as g,bp_rp,ruwe,ipd_frac_multi_peak from gaiadr4.gaia_source where phot_g_mean_mag between 15 and 20 and pmra is not null and 1=contains(point(ra,dec),circle(%f,%f,%f))" % (ra, de, r2 / 60))
+    except Exception as e: print(n, "archive:", str(e)[:80]); continue
+    d["R"] = np.hypot((d.ra - ra) * np.cos(np.radians(de)), d.dec - de) * 60; d = d[(d.ruwe.fillna(9) < 1.4) & (d.ipd_frac_multi_peak < 10) & (d.R > r1) & (d.parallax.abs() < 4 * d.parallax_error + .15)]; c = np.array([d.pmra[d.R < 1.6 * r1].median(), d.pmdec[d.R < 1.6 * r1].median()])
+    for _ in range(8): w = np.hypot(d.pmra - c[0], d.pmdec - c[1]) < .3; c = np.array([d[k][w].median() for k in ("pmra", "pmdec")])
+    o = d[np.hypot(d.pmra - c[0], d.pmdec - c[1]) < 1.5]; x, y, e1, e2 = o.pmra.values, o.pmdec.values, o.pmra_error.values, o.pmdec_error.values
+    def nl(p, i):
+        f, s, w = np.exp(p[0]), np.exp(p[1]), 1 / (1 + np.exp(-p[2])); a = -.5 * ((x[i] - p[3])**2 / (v := (f * e1[i])**2 + s * s) + (y[i] - p[4])**2 / (z := (f * e2[i])**2 + s * s)) - .5 * np.log(v * z) - 1.8379; b = -.5 * ((x[i] - p[3])**2 / (v * 9) + (y[i] - p[4])**2 / (z * 9)) - .5 * np.log(81 * v * z) - 1.8379
+        return -np.logaddexp(np.log(w * .97) + a, np.logaddexp(np.log(w * .03) + b, np.log(1 - w) - np.log(np.pi * 2.25))).sum()
+    fit = lambda i: minimize(nl, [.07, np.log(.6 * s0 / 4.74 / D), 1., *c], args=(i,), method="Nelder-Mead", options=dict(maxiter=4000, maxfev=4000)).x
+    rng = np.random.default_rng(2); z = fit(np.arange(len(o))); b = np.array([fit(rng.integers(0, len(o), len(o))) for _ in range(20)]); w = 1 / (1 + np.exp(-z[2])); print("%-9s (%s) members %5.0f at %g to %g arcmin, median G %.1f | error factor %.3f +- %.3f | spread %.2f +- %.2f km/s (centre, published: %.1f)" % (n, fld, w * len(o), r1, r2, o.g.median(), np.exp(z[0]), np.exp(b[:, 0]).std(), np.exp(z[1]) * 4.74 * D, np.exp(b[:, 1]).std() * 4.74 * D, s0), flush=True)

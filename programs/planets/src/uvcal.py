@@ -1,0 +1,7 @@
+"""detection probability of GALEX for single white dwarfs with a known temperature: FUV predicted from G and TeffH, then MAST -> data/planets/uv/{cal,mastcal}.parquet"""
+import sys; sys.path.insert(0, 'nodes/heavy-white-dwarf-beside-red-dwarf'); import numpy as np, pandas as pd, joblib; D = 'data/planets/uv/'; G0, P = joblib.load('data/planets/hwd/grid.joblib')
+def rd(f): w = [l.rstrip('\n').split('\t') for l in open(D + f) if l.strip() and l[0] != '#']; o = pd.DataFrame(w[3:], columns=w[0]); i = o.GaiaEDR3.str.strip().astype('int64'); o = o.apply(pd.to_numeric, errors='coerce'); o['source_id'] = i; return o
+O = []
+for f, a, b in (('gffar.tsv', .5, .75), ('gfheavy.tsv', .95, 1.36)):
+    w = rd(f); w = w[w.MassH.between(a, b) & w.TeffH.between(6500, 57000)]; q = np.column_stack([w.MassH, np.log10(w.TeffH)]); g = P if a > .9 else G0; w['pF'] = w.Gmag + g['FUV'](q) - g['G'](q) + 1.7 * w.meanAV.fillna(0); w['pN'] = w.Gmag + g['NUV'](q) - g['G'](q) + 1.5 * w.meanAV.fillna(0); w = w[w.pF.between(17.5, 23.5)]; w['bin'] = (w.pF * 2).round(); w = w.groupby('bin', group_keys=False).apply(lambda z: z.sample(min(len(z), 42), random_state=4)); w['grp'] = f; O.append(w); print(f, len(w))
+S = pd.concat(O).drop_duplicates('source_id').rename(columns={'_RA.icrs': 'ra', '_DE.icrs': 'dec', 'pmRA': 'pmra', 'pmDE': 'pmdec'}); S.to_parquet(D + 'cal.parquet'); s = open('programs/planets/src/uvmast.py').read(); i = s.index('S = S.reset_index'); exec(s[:s.index('S = pd.read')].replace('mast.parquet', 'mastcal.parquet') + s[i:].replace('UVMAST', 'UVCAL'))
