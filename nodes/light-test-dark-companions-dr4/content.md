@@ -43,7 +43,7 @@ Brackets are 95% ranges. Version A uses Gaia's metallicity and extinction for ev
 
 So faint red dwarfs below about 0.25 solar masses slip through, and mixed samples come out about 0.13 too dark. Hosts lighter than 0.6 solar masses have a small offset in the zero point; that is why the ordinary white dwarfs reach 85 to 91% and not 95%.
 
-Star by star, 212 of the 260 with photometry at 1.2 to 2.5 solar masses are dark in both versions (probability above 0.8), and one is dark in neither: Gaia DR4 5907341213417649280.
+Star by star, 212 of the 260 with photometry at 1.2 to 2.5 solar masses are dark in both versions (probability above 0.8), and one is dark in neither: Gaia DR4 5907341213417649280. This star has a red dwarf of its own at 3.1 arcsec (G = 18.9), whose light may be mixed into the infrared, so the test cannot decide here.
 
 ## Velocities
 
@@ -95,6 +95,7 @@ Clear barium in a host at 0.95 to 1.2 solar masses would settle that case for a 
 
 - "Dark" includes two white dwarfs in a tight pair. The light test cannot see them.
 - An unrelated faint star within about 2 arcsec can add infrared light. This makes the dark shares lower limits.
+- Stars with a neighbour within about 6 arcsec often have no usable infrared photometry (41% of those with a bound neighbour at 3 to 6 arcsec, against 7% of the others). The list must not be used to count third stars.
 - Host masses come from GAMS. The pull does not depend on them, the companion masses do.
 - The own fits and velocities cover bright stars. Faint ones rest on DR4 orbits and the light test.
 - 293 of the 3,644 published stars have no usable infrared photometry.
