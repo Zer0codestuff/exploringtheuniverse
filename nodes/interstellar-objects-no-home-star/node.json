@@ -6,5 +6,6 @@
   "summary": "The past paths of 1I/'Oumuamua, 2I/Borisov and 3I/ATLAS were compared with 34.9 million Gaia DR4 stars with velocities over the last 15 million years. Each object passed within 1 pc of 23 to 35 stars, which is the number expected by chance: 30 control paths per object, with the same velocity but shifted 4 to 9 pc sideways, give 29 to 31. The slowest passes (9, 19 and 19 km/s) are close to the medians of the control paths (11, 14 and 21 km/s). A star that ejected the object should show a close and slow pass, and none does. Only about 10 to 15% of the stars along the paths have a measured velocity, so a home star may still be hidden among the faint ones.",
   "tag_ids": [
     "14f8c06f-90df-439e-901d-0a34393a8b2f"
-  ]
+  ],
+  "flywheel_node_id": "58b46f02-8cc8-468e-8a57-09fa81ad7f25"
 }

@@ -1,11 +1,11 @@
-# Infrared light and velocities confirm most of the hidden neutron star candidates of Gaia DR4, and show that eccentric dark companions start below neutron star masses
+# Infrared light and velocities confirm that most neutron star candidates of Gaia DR4 are dark, and show that eccentric dark companions start below neutron star masses
 
 Gaia sees stars wobble around companions that it cannot see. The [GAMS catalogue](https://arxiv.org/abs/2612.15890) (Shahaf et al. 2026) lists 3,644 such companions within 2 kpc and with periods below 2,000 days. Of these, 482 are above 0.9 solar masses and 280 lie between 1.2 and 2.5, where neutron stars are.
 GAMS also found that the orbits change at 0.9 solar masses: the median eccentricity jumps from 0.09 to 0.52. **That step is their discovery, not mine.** Their test for light uses Gaia's own colours, and they announce an infrared test for the future.
 
 The infrared matters because of one impostor: **a white dwarf with a red dwarf at its side**. Beside a star of 0.9 solar masses it can look like a dark body of up to 0.96. It changes Gaia's colour by only 0.01 to 0.08 mag, but adds 0.05 to 0.2 mag in the infrared.
 
-**Result 1. The neutron star range is dark.** Of the companions of 1.2 to 2.5 solar masses, 87% (80 to 92) or 96% are really dark, depending on the version of the test. A sample in which every companion is dark gives 95 to 97%. So about 240 to 270 of the 280 published ones stand.
+**Result 1. The neutron star range is dark.** Of the companions of 1.2 to 2.5 solar masses, 87% (80 to 92) or 96% are really dark, depending on the version of the test. A sample in which every companion is dark gives 95 to 97%. So about 240 to 270 of the 280 published ones are dark. That does not make them neutron stars: heavy white dwarfs and pairs of white dwarfs are dark too.
 
 **Result 2. Between 0.7 and 1.1 solar masses a quarter to a third are not dark.** Lists of heavy white dwarfs made from Gaia alone contain them.
 

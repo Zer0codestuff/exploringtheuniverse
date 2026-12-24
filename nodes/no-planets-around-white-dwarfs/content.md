@@ -1,4 +1,4 @@
-# Gaia's leading white dwarf planet candidates are not planets
+# Raw data support none of Gaia's leading white dwarf planet candidates
 
 Do giant planets survive the death of their star at a few au? Gaia DR4 seemed to offer the first answers. Its candidate catalogue lists 14 companions of white dwarfs [1], and rates four as more likely planets than not. We tested all 14 on the raw epoch astrometry and ran a search of our own.
 
@@ -18,7 +18,7 @@ Do giant planets survive the death of their star at a few au? Gaia DR4 seemed to
 **EGGR 199 (16.4 pc).** A star that approaches us appears to speed up across the sky. EGGR 199 moves 3.6 arcsec per year, and Gaia's solution assumed a velocity of zero (`rv_used_in_astrometry` = 0).
 
 - One extra parameter along the motion lowers chi2 from 127.1 to 64.2 for 84 transits. The catalogue orbit then adds 10.7 for seven parameters (p = 0.11).
-- The implied velocity is **-159 ± 20 km/s**, and both telescopes agree (-170 ± 27 and -154 ± 31). Across the motion the acceleration is -15 ± 9 µas/yr².
+- The implied velocity is **-159 ± 20 km/s**, and both telescopes agree (-170 ± 27 and -154 ± 31). The space velocity of Gl 699.1, another name of this star, in Fuchs & Jahreiss 1998 [5] implies -199 km/s, 2 sigma away. Their paper does not say how it was measured. Across the motion the acceleration is -15 ± 9 µas/yr².
 - With its 280 km/s sideways, the star moves at about 320 km/s relative to the Sun.
 
 **Stein 2051 B (5.5 pc).** A constant acceleration lowers chi2 from 116.2 to 37.8 (69 transits).
@@ -54,8 +54,8 @@ This is what engulfment predicts: a red giant clears its inner few au, and survi
 ## Limits
 
 - **Sample.** White dwarfs were chosen by position in the colour-magnitude diagram and brightness, not by RUWE or number of matched transits, which DR4 leaves empty for stars it has already solved as binaries. Such stars entered as often as others: 23 of 44 (52%) against 490 of 961 (51%) for G below 16 within 62 pc. The sample is incomplete, but not against stars with companions.
-- We cannot exclude a small planet hidden below our threshold in any of these stars. We show that the published signals have other explanations.
-- **EGGR 199 can be settled with one spectrum.** The lines should be shifted by about -135 km/s, the velocity above plus roughly 25 km/s of gravitational redshift. We found no published value.
+- We cannot exclude a small planet hidden below our threshold in any of these stars. We show that two of the four published signals and the acceleration of van Maanen 2 have other explanations; the orbits of van Maanen 2 and VVV J1411-5920 are not significant.
+- **EGGR 199 can be settled with one modern spectrum.** Our velocity plus roughly 25 km/s of gravitational redshift predicts a line shift of about -135 km/s; the 1998 space velocity implies -199, or about -174 if the redshift was already removed. Either value makes perspective the main part of the signal.
 - Occurrence limits assume masses spread evenly in the logarithm, 0.6 solar masses per star, and randomly oriented orbits.
 - Stars with strong non-planetary signals were left out of the injections (62 of 950).
 
@@ -63,4 +63,4 @@ This is what engulfment predicts: a red giant clears its inner few au, and survi
 
 `python verify.py` recomputes every number from `data/`. `--raw` compares EGGR 199 with a fresh download from the Gaia archive.
 
-[1] Gaia Collaboration, Sozzetti et al. 2026, arXiv:2612.15775, section 10.4. [2] Giovinazzi et al. 2026, arXiv:2611.41878. [3] Sanderson et al. 2022, as summarised in [1]. [4] Lindegren & Dravins 2021, arXiv:2105.09014.
+[1] Gaia Collaboration, Sozzetti et al. 2026, arXiv:2612.15775, section 10.4. [2] Giovinazzi et al. 2026, arXiv:2611.41878. [3] Sanderson et al. 2022, as summarised in [1]. [4] Lindegren & Dravins 2021, arXiv:2105.09014. [5] Fuchs & Jahreiss 1998, arXiv:astro-ph/9708209.

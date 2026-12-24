@@ -2,7 +2,7 @@
 
 Gaia sees a planet as a wobble in its host's light. Two brown dwarfs of nearly equal mass and brightness also wobble only slightly, because their common light centre barely moves. Such a twin pair looks exactly like a small dark companion, but it is about twice as bright as a single dwarf.
 
-Gaia's DR4 planet catalogue lists 93 candidates around hosts below 0.1 solar masses, 13 of them around brown dwarfs [1]. For 12 of those 13 it assumes a fixed host mass of 0.05 solar masses and gives a planet probability of at most 0.5. Its authors show that one, GJ 1001 BC (here LHS 102 BC), is a known twin. We applied the brightness test to all of them, searched the raw epochs of every ultracool dwarf (M7 and later) within 40 pc ourselves, and then looked for the second star directly in Gaia's raw images.
+Gaia's DR4 planet catalogue lists 93 candidates around hosts below 0.1 solar masses [1]. For 13 of them the catalogue mass is that of a brown dwarf (the paper counts 14). For 12 of those 13 it assumes a fixed host mass of 0.05 solar masses and gives a planet probability of at most 0.5. Its authors show that one, GJ 1001 BC (here LHS 102 BC), is a known twin, and say that the inner orbit of the known pair 2MASS J0700+3157 may be spurious. We applied the brightness test to all of them, searched the raw epochs of every ultracool dwarf (M7 and later) within 40 pc ourselves, and then looked for the second star directly in Gaia's raw images.
 
 ![Brightness test](figure1.png)
 

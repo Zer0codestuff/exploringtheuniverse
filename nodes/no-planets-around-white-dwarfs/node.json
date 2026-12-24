@@ -2,9 +2,12 @@
   "parent_ids": [
     "2a1283d1-0b15-488a-84bf-0670285be93c"
   ],
-  "title": "Gaia DR4's leading white dwarf planet candidates are not planets, and 888 nearby white dwarfs show none at 1 to 5 au",
-  "summary": "Gaia DR4 lists 14 companion candidates around white dwarfs, four with more than 50% catalogue probability of being planets. Raw epochs support none of the four. EGGR 199's signal is perspective: the star approaches at 159 +/- 20 km/s, a velocity for which we found no published value. Stein 2051 B is pulled by its known red dwarf companion, which is pulled back with the matching strength. van Maanen 2 shows neither the catalogued acceleration nor a significant orbit, and VVV J1411-5920's signal is not significant after the period search. Our own search of 950 white dwarfs finds no planet; fewer than 0.9% (95% confidence) have one of 1 to 13 Jupiter masses at 1 to 5 au.",
+  "title": "Raw Gaia DR4 data support none of the four leading white dwarf planet candidates, and 888 nearby white dwarfs show no planet at 1 to 5 au",
+  "summary": "Gaia DR4 lists 14 companion candidates around white dwarfs, four with more than 50% catalogue probability of being planets. Raw epochs support none of the four. EGGR 199's signal is perspective: the star approaches at 159 +/- 20 km/s; a space velocity published in 1998 implies about 199. Stein 2051 B is pulled by its known red dwarf companion, which is pulled back with the matching strength. van Maanen 2 shows neither the catalogued acceleration nor a significant orbit, and VVV J1411-5920's signal is not significant after the period search. Our own search of 950 white dwarfs finds no planet; fewer than 0.9% (95% confidence) have one of 1 to 13 Jupiter masses at 1 to 5 au.",
   "tag_ids": [
-    "7226d1ac-57cb-48ed-89e8-92a95eadcfc7", "f9a7c482-0373-4a88-be36-53ebe7414eab", "14f8c06f-90df-439e-901d-0a34393a8b2f"
-  ]
+    "7226d1ac-57cb-48ed-89e8-92a95eadcfc7",
+    "f9a7c482-0373-4a88-be36-53ebe7414eab",
+    "14f8c06f-90df-439e-901d-0a34393a8b2f"
+  ],
+  "flywheel_node_id": "667a03c8-32f3-45f7-8e34-ac876156ede8"
 }

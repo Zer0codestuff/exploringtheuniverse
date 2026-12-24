@@ -2,10 +2,11 @@
   "parent_ids": [
     "2a1283d1-0b15-488a-84bf-0670285be93c"
   ],
-  "title": "Halo stars have about as many brown dwarf companions as disc stars, despite a sixth of the metals",
-  "summary": "Giant planets are rare around metal-poor stars. We searched the raw Gaia DR4 epochs of 4514 halo stars and 9111 matched disc stars for companions of 5 to 80 Jupiter masses at 100 to 2500 days, and used Gaia's raw images and spectra to weigh the chance that each is a pair of similar stars; 57 of 85 in the halo are. Dark companions of 25 to 80 Jupiter masses are as common around halo stars as around thin-disc stars: ratio 1.04 (0.50 to 2.20 at 95%). As 10^(b [Fe/H]) that is b = -0.02 (-0.36 to 0.38), against 1.2 to 2 for giant planets, so most of them do not form by building a core from solids. At 5 to 25 Jupiter masses the ratio is 0.43 (0.13 to 1.24): undecided. Stars accreted with Gaia-Enceladus have stellar companions as often as native stars of the same metallicity, ratio 0.96 (0.45 to 1.84).",
+  "title": "Halo stars have about as many brown dwarf companions as disc stars, despite a sixth of the iron",
+  "summary": "Giant planets are rare around metal-poor stars. We searched the raw Gaia DR4 epochs of 4514 halo stars and 9111 matched disc stars for companions of 5 to 80 Jupiter masses at 100 to 2500 days, and used Gaia's raw images and spectra to weigh the chance that each is a pair of similar stars; 57 of 85 in the halo are. Dark companions of 25 to 80 Jupiter masses are as common around halo stars as around thin-disc stars: ratio 1.04 (0.50 to 2.20 at 95%). Against the thick disc it is 0.64 (0.33 to 1.19). As 10^(b [Fe/H]), thin disc against halo, that is b = -0.02 (-0.36 to 0.38), against 1.2 to 2 for giant planets, so most of them do not form by building a core from solids. At 5 to 25 Jupiter masses the ratio is 0.43 (0.13 to 1.24): undecided. Stars accreted with Gaia-Enceladus have stellar companions as often as native stars of the same metallicity, ratio 0.96 (0.45 to 1.84).",
   "tag_ids": [
     "f9a7c482-0373-4a88-be36-53ebe7414eab",
     "e767cf18-6982-4555-a153-832a1cf8a3a3"
-  ]
+  ],
+  "flywheel_node_id": "8b7788fe-7410-4536-8ced-145a8e91d6d4"
 }

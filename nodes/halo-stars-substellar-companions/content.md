@@ -1,4 +1,4 @@
-# Halo stars have about as many brown dwarf companions as disc stars, despite a sixth of the metals
+# Halo stars have about as many brown dwarf companions as disc stars, despite a sixth of the iron
 
 Giant planets are rare around stars poor in heavy elements. If heavy planets and brown dwarfs formed the same way, the old, metal-poor stars of the Milky Way's halo should almost lack them. We searched the raw Gaia DR4 epochs of 4514 halo stars and two disc samples of the same size for companions of 5 to 80 Jupiter masses, and used Gaia's raw images and spectra to weed out twin stars, which fake such companions.
 
@@ -19,7 +19,7 @@ Rates are in percent of stars, with 68% ranges, corrected with injected companio
 | 25 to 80 Jupiter masses: found, of these dark | 66, 21.9 | 66, 34.2 | 58, 19.0 |
 | Rate | 0.52 (0.40 to 0.66) | 0.81 (0.66 to 0.98) | 0.49 (0.37 to 0.64) |
 
-- **Brown dwarfs of 25 to 80 Jupiter masses do not care about metals.** Halo over thin disc is 1.04 (0.50 to 2.20 at 95%). Written as rate ~ 10^(b [Fe/H]), b = -0.02 (-0.36 to 0.38). Giant planets of Sun-like stars follow b = 1.2 to 2 [1, 2]; less than one part in 10,000 of our posterior reaches 1.2. This holds with each of our four ways to treat twins, whose 95% ranges span -0.60 to 0.38.
+- **Brown dwarfs of 25 to 80 Jupiter masses show no clear dependence on metals.** Halo over thick disc is 0.64 (0.33 to 1.19 at 95%), where a planet law of b = 1.2 would give 0.26. Halo over thin disc is 1.04 (0.50 to 2.20 at 95%). Written as rate ~ 10^(b [Fe/H]), b = -0.02 (-0.36 to 0.38). Giant planets of Sun-like stars follow b = 1.2 to 2 [1, 2]; less than one part in 10,000 of our posterior reaches 1.2. This holds with each of our four ways to treat twins, whose 95% ranges span -0.60 to 0.38.
 - **At 5 to 25 Jupiter masses the question stays open.** Halo over thin disc is 0.43 (0.13 to 1.24), b = 0.47 (-0.11 to 1.54). Two halo companions out of three in this box are probably twins, so few real ones are left. A planet-like b = 1.2 is not excluded (6% of the posterior lies above it), nor is no trend at all.
 - **We see no significant break between the two mass ranges.** The ratio of the two ratios is 0.41 (0.10 to 1.51), below 1 with 91% probability. The thick disc shows the same value (0.39), so nothing here is special to the halo.
 - **Two in three are impostors.** 57 of the 85 halo companions of 5 to 80 Jupiter masses are pairs of similar stars, and 138 of 238 in all samples. A DR3 study found about 70% [3].

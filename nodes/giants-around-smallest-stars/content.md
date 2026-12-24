@@ -1,8 +1,8 @@
-# Within M dwarfs, giant planets do not become rarer around the smallest stars
+# Within M dwarfs, planets of 0.3 to 3 Jupiter masses do not become rarer around the smallest stars
 
 Core accretion should struggle to build giant planets around the smallest stars. A standard population model forms them only above 0.5 solar masses unless migration is slowed [1]. Velocity surveys of 0.1 to 0.3 solar-mass stars gave only upper limits, 1.5% at 95% confidence for more than one Jupiter mass inside the snow line [2].
 
-Gaia DR4 allows a count. Gaia's own analysis gives a planet rate only for Sun-like stars [4]. We found no DR4 rate for M dwarfs through 2026-12-22.
+Gaia DR4 allows a count. Gaia's own analysis gives a planet rate only for Sun-like stars [4]. We found no completeness-corrected DR4 rate for M dwarfs through 2026-12-23. A study of Gaia's planet catalogue [6] reports a near absence of giant planets around stars below 0.6 solar masses. It names two possible reasons: the catalogue's selection, or a mass limit for planets that falls steeply with stellar mass. Our search does not use that selection.
 
 ![Planets and rates](figure1.png)
 
@@ -72,4 +72,4 @@ If confirmed, giants around the smallest stars need slower migration, unusually 
 
 `python verify.py` recomputes every rate from `data/` and repeats the window test for 30 signals, refits all 26 detected orbits with separate code, and fails if a refit lies more than 2 sigma from the table. `--raw` downloads the epochs of one star and the raw image windows of two (one single, one pair) and measures them again.
 
-[1] Burn et al. 2021, arXiv:2105.04596. [2] Pass et al. 2023, arXiv:2305.19357. [3] Chachan & Fortney 2026, arXiv:2611.40732. [4] Gaia Collaboration 2026, arXiv:2612.15775. [5] Marquart 2026, arXiv:2612.32202.
+[1] Burn et al. 2021, arXiv:2105.04596. [2] Pass et al. 2023, arXiv:2305.19357. [3] Chachan & Fortney 2026, arXiv:2611.40732. [4] Gaia Collaboration 2026, arXiv:2612.15775. [5] Marquart 2026, arXiv:2612.32202. [6] Chachan, Blunt & Fortney 2026, arXiv:2612.33023.

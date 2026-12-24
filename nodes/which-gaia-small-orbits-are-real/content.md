@@ -37,6 +37,8 @@ For each star we predict the velocity curve from the published orbit and measure
 | Gold, 330 to 400 d, significance < 10 | 35 | 0.25 | 0.59 | 50% (23 to 80) |
 | Gold, all other | 519 | 0.99 | 0.94 | 100% (98 to 100) |
 
+The shares assume that wrong orbits show no motion. They are upper limits where wrong orbits are pieces of longer ones (see Limits).
+
 By the frozen rule 40 of 53 classes are sound, 6 are unsafe and 7 stay open (`data/classes.csv`).
 
 **Long orbits are pieces of longer ones.** The forecast from the injections was a ratio of 0.2 to 0.55 at 1500 to 2000 days for significance below 20. We measure 0.32 to 0.35. Gaia observed for 5.5 years; an arc of a longer orbit is then fitted as a full orbit near the length of the data. Among the stars without the predicted motion, 42% of 726 drift slowly in velocity (p < 0.01). In the injections the true periods are typically 6000 to 10,000 days.
@@ -56,10 +58,11 @@ By the frozen rule 40 of 53 classes are sound, 6 are unsafe and 7 stay open (`da
 
 ## Table
 
-`data/orbits.csv.gz` lists 106,790 stars: ratio with error, verdict for each star with enough signal, and the probability to move as predicted. Stars without velocities get the probability from similar orbits (period, significance, eccentricity, type, mass, period error). In folds never used for training, groups with an expected ratio of 0.28, 0.59, 0.93 and 1.15 gave 0.25, 0.60, 0.91 and 1.13.
+`data/orbits.csv.gz` lists 106,790 stars: ratio with error, verdict for each star with enough signal, and the probability to move as predicted. Stars without velocities get the probability from similar orbits (period, significance, eccentricity, type, mass, period error). In folds never used for training, groups with an expected ratio of 0.28, 0.59, 0.93 and 1.15 gave 0.25, 0.60, 0.91 and 1.13. `lambda_error` already includes the scatter of each star; `error_scale` is the factor by which its variance was raised.
 
 ## Limits
 
+- **The share for 1500 to 2000 days is an upper limit.** Pieces of longer orbits move a little. If we let wrong orbits do so, 33% becomes 29% (26 to 32) and the fit improves by 31 in ln L. Without any assumption on the shape, 23% (20 to 27) of the stars show at least 0.6 of the predicted swing. The shares of the other classes in the table change by at most 2 points.
 - The one-year window was found after the look, by asking why the gold sample gave 0.7 at 13 to 40 M_J. It is one of about 17 period bins; the same dip appears outside the gold sample in the alternative solutions (strict 0.36, not strict 0.04) and is weaker in the standard ones (0.82).
 - The ratio 0.25 for weak one-year gold orbits leans on one bright star, Gaia 6093644142951457024 (ratio 1.3, both orbits exist). Without it the ratio is 0.12 and the share right 45% (19 to 76).
 - For the gold desert alone the test has 14 usable stars at 15 to 35 M_J, so the real share there is poorly known: 23% (1 to 84).

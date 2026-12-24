@@ -2,10 +2,11 @@
   "parent_ids": [
     "2a1283d1-0b15-488a-84bf-0670285be93c"
   ],
-  "title": "A quarter of Gaia's brown dwarf orbits lie at 4 to 5.5 years, where only a third of the stars move as predicted",
-  "summary": "Gaia DR4 lists 102,465 stars with an orbit that implies a companion of 13 to 80 Jupiter masses if it is dark. We tested them with Gaia's own velocities, which were not used for these orbits. Classes, cuts and forecast were fixed before the test. Orbits of 1500 to 2000 days with significance below 40, a quarter of the list, fail: only 33% (31 to 36) are right. Many of these stars drift slowly instead, as expected when a piece of a much longer orbit is taken for a full one. Many weak orbits below 100 days show no motion. The published gold sample is sound (at least 98% real at 13 to 80 Jupiter masses) except for weak orbits near one year; these are 15 of its 115 companions in the brown dwarf desert (15 to 35 Jupiter masses), and most of them are probably false. Where only Gaia's alternative pipeline found the one-year orbit, the stars do not move. A public table gives every orbit a probability to be right.",
+  "title": "A quarter of Gaia's brown dwarf orbits are weak ones of 4 to 5.5 years, where at most a third of the stars move as predicted",
+  "summary": "Gaia DR4 lists 102,465 stars with an orbit that implies a companion of 13 to 80 Jupiter masses if it is dark. We tested them with Gaia's own velocities, which were not used for these orbits. Classes, cuts and forecast were fixed before the test. Orbits of 1500 to 2000 days with significance below 40, a quarter of the list, fail: at most a third are right (33% if wrong orbits show no motion at all, 29% if they may move a little). Many of these stars drift slowly instead, as expected when a piece of a much longer orbit is taken for a full one. Many weak orbits below 100 days show no motion. The published gold sample is sound (at least 98% real at 13 to 80 Jupiter masses) except for weak orbits near one year; these are 15 of its 115 companions in the brown dwarf desert (15 to 35 Jupiter masses), and the best estimate is that about 11 of them are false (95% range 2 to 15). Where only Gaia's alternative pipeline found the one-year orbit, the stars do not move. A public table gives every orbit a probability to be right.",
   "tag_ids": [
     "e767cf18-6982-4555-a153-832a1cf8a3a3",
     "9ce0e8f0-3d9f-4676-ae9c-bf19519b7cdb"
-  ]
+  ],
+  "flywheel_node_id": "1b2fd9de-20c6-4e29-b18c-8491b04170d0"
 }
