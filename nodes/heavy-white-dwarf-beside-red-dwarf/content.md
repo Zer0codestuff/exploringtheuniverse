@@ -20,7 +20,7 @@ Gaia DR4 312030271703261440 is a red dwarf of 0.42 solar masses, 165 parsecs awa
 | Eccentricity | 0.50 +- 0.02 (DR4: 0.48) |
 | Distance between the two stars | 3.8 au on average, 1.9 au at the closest |
 | **Mass of the hidden star** | **1.28 solar masses if it is alone (95% range 1.25 to 1.32; 1.22 to 1.33 with all systematic tests)** |
-| Mass from its light only | 1.17 (95% range 1.05 to 1.27) |
+| Mass from its light only | 1.17 (95% range 1.02 to 1.30 with cautious errors) |
 | Its temperature | 24,000 K (22,000 to 29,000) |
 | Time since it formed | about 0.5 billion years |
 
@@ -30,7 +30,9 @@ Gaia DR4 312030271703261440 is a red dwarf of 0.42 solar masses, 165 parsecs awa
 
 **It shines.** A red dwarf gives almost no light at 200 nm. Swift's telescope separates the two places in the sky. The red dwarf's place has 17.89 +- 0.03 mag, the hot white dwarf beside it only 18.38 +- 0.04. SDSS shows the same in the near ultraviolet: u - g is 0.8, where red dwarfs have about 2.6. A public LAMOST spectrum of 2011 shows it once more: a fifth to a third of the light at 470 nm is hot light that no single red dwarf of the same type has. The spectrum is too noisy to show the hydrogen lines of the hidden star.
 
-**Its brightness weighs it.** Heavy white dwarfs are small. From the light and the distance alone, without the orbit, the mass is 1.17 (95% range 1.05 to 1.27). The wide white dwarf is fitted at the same time and calibrates the ultraviolet.
+**Its brightness weighs it.** Heavy white dwarfs are small. From the light and the distance alone, without the orbit, the mass is 1.17 (95% range 1.05 to 1.27 with the measured errors, 1.02 to 1.30 with cautious ones). The wide white dwarf is fitted at the same time and calibrates the ultraviolet.
+
+**GALEX agrees.** GALEX blends the pair and the wide white dwarf into one source. We separated them in the raw images. In the far ultraviolet (150 nm) the red dwarf's place has 17.49 +- 0.06 mag, the wide white dwarf 18.27 +- 0.09. Before this measurement we had calculated what each case predicts for the red dwarf's place: 17.45 for one heavy white dwarf, 17.98 for two ordinary ones. The wide white dwarf is about 0.3 mag brighter than the fit expected.
 
 **The orbit agrees.** The wobble gives 1.08 if the companion is dark. But it gives 7% of the light, and this makes the wobble look smaller. With that light one mass fits both: 13 measurements, chi2 about 5. The orbit comes from our own fit of the raw Gaia epochs. It predicts two visits of 2014, which Gaia's own orbit did not use, to 0.9 mas. Without an orbit they are 23 mas off.
 
@@ -42,11 +44,16 @@ Gaia DR4 312030271703261440 is a red dwarf of 0.42 solar masses, 165 parsecs awa
 
 So a small window is left: a fourth star in line with the pair by chance.
 
-**Not two similar white dwarfs.** A pair of equal white dwarfs is too large for its light (difference in ln L above 40). A hot heavy one with a colder one of 0.45 solar masses or more does not fit either: the system is so young that the colder one would still shine (worse by 7 in ln L at 0.45 and by more above). The age also speaks against two ordinary ones: the wide white dwarf formed about 0.44 billion years ago from a star that lived only a few hundred million years. White dwarfs of 0.6 solar masses need more than a billion years to appear.
+**Not two similar white dwarfs.** A pair of equal white dwarfs is too large for its light. With the measured errors the difference in ln L is above 40. We repeated the test with cautious errors (0.06 to 0.15 mag, two to four times larger) and with the separated GALEX light: the difference is 19, and still 8 without any measurement in the u band. The age also speaks against two ordinary ones: the wide white dwarf formed about 0.44 billion years ago from a star that lived only a few hundred million years. White dwarfs of 0.6 solar masses need more than a billion years to appear.
 
-**A small extra body is possible.** The hot star could have a dark body of 0.1 to 0.4 solar masses close to it, for example a very faint red dwarf. That fits the data as well as one star alone, even slightly better (ln L -4 to -5 against -6). The hot star would then have 1.22 to 1.07 solar masses. It stays a heavy white dwarf in every case.
+**A small extra body is possible.** The hot star could have a companion of its own, close to it:
 
-**Not a neutron star.** At this distance a neutron star of that temperature would be more than 10 magnitudes fainter.
+- A brown dwarf or a very faint red dwarf of up to 0.15 solar masses fits as well as one star alone. A red dwarf of 0.2 would be bright enough to notice (worse by 18 in ln L).
+- A second, colder white dwarf would still glow, because the system is younger than 0.95 billion years. One of 0.6 solar masses or more does not fit (worse by 8 or more in ln L). One of 0.45 to 0.5 is disfavoured but not excluded (worse by 2 to 4).
+
+In these cases the hot star still has about 1.15 to 1.3 solar masses. The limit on the colder white dwarf needs the age. If the pair and the wide white dwarf had not formed together, an old, cold one of 0.6 could hide there, and the hot star would have 1.0.
+
+**Not a neutron star.** At this distance a neutron star of that temperature would be more than 10 magnitudes fainter. A neutron star of 1.17 solar masses or more hidden next to the hot white dwarf does not fit either (worse by 15 in ln L): the total mass would be too high for the orbit.
 
 ## Why it matters
 
@@ -67,7 +74,7 @@ The two white dwarfs formed together, so their ages should agree. If one star ma
 - **Heavy white dwarfs in binaries.** The companion of HR 8210 (IK Pegasi) has 1.08 to 1.24 solar masses and is seen in the far ultraviolet ([Vennes and Kawka 2008](https://arxiv.org/abs/0806.4742)), on an orbit of 22 days. Five companions near 1.2 with orbits of weeks are known only from their pull ([Yamaguchi et al. 2024](https://arxiv.org/abs/2309.15905)). In Gaia orbits near 1 au, massive white dwarfs are ten times rarer than among single stars ([Hallakoun et al. 2024](https://arxiv.org/abs/2311.17145)).
 - **The same test on neutron star candidates.** Swift looked at four wide ones from Gaia DR3 and saw no ultraviolet excess ([Sbarufatti et al. 2024](https://arxiv.org/abs/2404.16170)). The authors of the GAMS catalogue have announced a test with GALEX.
 
-So our star is not the first of its kind. New are this system, the second one that we know of; the proof that a companion from the group of 0.95 to 1.2 is a heavy white dwarf; and the wide third star, which gives the age and rules out a strong kick. Two similar white dwarfs, as preferred for the published system, are excluded here.
+So our star is not the first of its kind. New are this system, the second one that we know of; the proof that a companion from the group of 0.95 to 1.2 is a heavy white dwarf; and the wide third star, which gives the age and rules out a strong kick. Two equal white dwarfs are excluded here. A heavy one with a light, cold one, as preferred for the published system, is not fully excluded.
 
 ## What could still be wrong
 
@@ -86,6 +93,6 @@ A spectrum from 350 to 450 nm shows the broad hydrogen lines of the hidden star 
 
 ## Reproduce
 
-`python verify.py` downloads the raw epochs, the Swift images, the catalogues and the cooling tables, and repeats every fit (about 20 minutes). The table `data/centre_pull.csv` (how a second point of light shifts the measured centre) was made from Gaia's raw image windows with the programs `hwfourth.py` and `hwtab.py` in `programs/planets/src` of the [repository](https://github.com/Zer0codestuff/exploringtheuniverse). `figure.py` draws the figure.
+`python verify.py` downloads the raw epochs, the Swift images, the catalogues and the cooling tables, and repeats every fit (about 20 minutes). The table `data/galex_split.csv` (the separated GALEX light) was made from the raw count images with `hw1galex.py`. The table `data/centre_pull.csv` (how a second point of light shifts the measured centre) was made from Gaia's raw image windows with the programs `hwfourth.py` and `hwtab.py` in `programs/planets/src` of the [repository](https://github.com/Zer0codestuff/exploringtheuniverse). `figure.py` draws the figure.
 
 Models: Bedard et al. 2020 and the Montreal group; La Plata group; spectra by Koester 2010. Swift zero points: Breeveld et al. 2011. Gravity and brightness of the wide white dwarf agree with Gentile Fusillo et al. 2021 (0.81 solar masses, 14,000 K).
