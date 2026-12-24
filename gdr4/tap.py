@@ -31,6 +31,15 @@ def _parse(content):
 
 
 def tap(q, cache=True, timeout=180, retries=4):
+    """The synchronous service cuts at 50,000 rows without a message: such a result is fetched again with tap_async."""
+    d = _tap(q, cache, timeout, retries)
+    if len(d) == 50000 and not re.search(r"\btop\s+50000\b", q, re.I):
+        print("[tap] 50,000 rows, cut by the server: fetching the full result with tap_async", flush=True)
+        d = tap_async(q, cache=cache)
+    return d
+
+
+def _tap(q, cache, timeout, retries):
     p = _path(q)
     if cache and os.path.exists(p):
         return pd.read_parquet(p)
