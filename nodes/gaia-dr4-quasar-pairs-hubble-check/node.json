@@ -1,0 +1,9 @@
+{
+  "parent_ids": [
+    "2a1283d1-0b15-488a-84bf-0670285be93c",
+    "aa78fbfe-e011-4834-a7a8-fd7734b2906f"
+  ],
+  "title": "Two quasars that Gaia's raw images split in two, checked with Hubble and radio telescopes: J1600+3448 (0.07 arcsec) and J0111+1713 (0.22 arcsec, not a lens)",
+  "summary": "Gaia DR4 lists SDSS J1600+3448 (z = 1.76) as a single source. For SDSS J0111+1713 (z = 2.19) it lists a second source 0.216 arcsec away, flagged as unreliable and without colours. The raw epoch images show two points in each. Public Hubble images of 2024 (programme 17455), opened after the Gaia fits, show the same pairs: 68.6 mas against Gaia's 70.1 for J1600+3448, 216.6 against 218.7 for J0111+1713. Of 123 targets of that programme in which Hubble shows no pair within 0.45 arcsec, Gaia's method flags none (false alarm rate below 2.4%, 95%). J0111+1713 is not a gravitational lens: public VLBA data show a 46 mJy radio core within 1 mas of point A and nothing at point B (below 1.5% of A, 95%), while a lens would show the optical ratio, 21%. A second quasar, radio quiet and 1.8 kpc away in projection, is the best reading: spectra from BOSS and DESI exclude an ordinary G or K star of B's brightness at any velocity from -600 to +600 km/s (chance to miss it at most 2.4%). A very metal-poor halo star remains possible. For J1600+3448 an ordinary star is excluded at any velocity, but two quasars 0.6 kpc apart and a small, unseen lens both remain possible. Separate spectra of the two points would decide.",
+  "tag_ids": []
+}
