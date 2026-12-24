@@ -1,0 +1,10 @@
+{
+  "parent_ids": [
+    "2a1283d1-0b15-488a-84bf-0670285be93c"
+  ],
+  "title": "The star stream C-19 is warm along the line of sight (7.7 km/s) but calm across its path on the sky (1.6 km/s)",
+  "summary": "The very metal-poor stream C-19 looks like a torn star cluster, but its speeds along the line of sight spread by 7 to 11 km/s, far too much for one. Proposed causes are a dwarf galaxy parent, dark clumps, a cluster that flew apart at birth, or double stars. Gaia DR4 adds the directions on the sky for 47 members: 7.7 km/s along the line of sight (5.7 to 10.4), but only 1.6 km/s across the stream (0.4 to 3.1). Along the normal of the orbital plane, 20 degrees from the calm direction, it is 3.4 (2.2 to 5.0). The motions along the line of sight and along the stream are tied, in part because both change in order across the width of the stream: +3.6 +- 0.9 and -3.6 +- 0.8 km/s per degree (found after opening, same signs in two separate lists). With this order taken out, 5.6 km/s (3.5 to 7.9) remain, so a part of the warmth is shear and not heat; estimates of dark matter from it assume random motions. None of 2,200 artificial samples from 55 model dwarf galaxies looks like C-19, and 1.2 percent of those from clusters shaken by dark clumps do. Such an order appears in half of the warm samples with clumps and in 1 to 5 percent of those from dwarf galaxies or birth expansion: a hint of lumps, no detection. By the rule fixed before opening, which used another direction on the sky, the verdict is undecided (3.3 km/s, 2.1 to 4.8), and calm across is no general rule: ATLAS and Aliqa Uma are warm on the sky too.",
+  "tag_ids": [
+    "9ce0e8f0-3d9f-4676-ae9c-bf19519b7cdb"
+  ]
+}

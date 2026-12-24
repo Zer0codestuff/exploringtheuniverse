@@ -61,6 +61,7 @@ A search for new astronomy in public survey archives, above all the raw epoch da
 | [White dwarf partners are mostly at 1 to 5 AU while the other star lives, and mostly closer in after it dies](nodes/white-dwarf-partners-before-and-after/content.md) | yes |
 | [Star pairs are missing from globular clusters, also those that nothing disturbs](nodes/globular-clusters-lack-wide-binaries/content.md) ([Flywheel](https://flywheel.paradigma.inc/node/ff20cc9e-301d-4951-ad30-7dadf7b75295)) | yes |
 | [The star stream GD-1 is calm at right angles to its path, and its speeds along the line of sight do not tell cold from warm dark matter](nodes/star-stream-gd1-calm-sideways/content.md) | yes |
+| [The star stream C-19 is warm along the line of sight but calm across its path, and part of its warmth is order](nodes/star-stream-c19-calm-across-its-path/content.md) | yes |
 | [Triple stars are aligned when compact](nodes/triple-star-alignment/content.md) ([Flywheel](https://flywheel.paradigma.inc/node/edf492d1-f07c-42ad-942d-fb53648177b1)) | yes |
 | [A companion of about 15 Jupiter masses around both stars of an eclipsing binary](nodes/circumbinary-companion-tic-140659978/content.md) ([Flywheel](https://flywheel.paradigma.inc/node/cd2de53d-8c6d-4067-b4de-7a7d1cf8795b)) | yes |
 | [Jupiter bends starlight as Einstein says, to 0.3 percent, and Saturn to about 1 percent](nodes/jupiter-saturn-bend-starlight/content.md) | yes |

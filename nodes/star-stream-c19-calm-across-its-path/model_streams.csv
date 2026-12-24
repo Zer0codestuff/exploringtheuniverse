@@ -1,0 +1,210 @@
+kind,parent,clump_percent,seed,stars,sight,along,across,free,tie,width_deg
+cluster,"cluster 2e4 Msun, 5 Gyr",3,0,309,1.75,3.33,2.41,2.51,-0.56,0.27
+cluster,"cluster 2e4 Msun, 5 Gyr",3,1,304,2.55,6.55,1.74,2.38,-0.69,0.27
+cluster,"cluster 2e4 Msun, 5 Gyr",3,2,526,2.73,15.61,1.52,3.08,-0.88,0.51
+cluster,"cluster 2e4 Msun, 5 Gyr",3,3,412,1.67,4.7,0.82,1.51,-0.88,0.35
+cluster,"cluster 2e4 Msun, 5 Gyr",3,4,2100,2.48,4.62,1.78,2.22,-0.5,0.34
+cluster,"cluster 2e4 Msun, 5 Gyr",3,5,2319,4.31,7.04,2.96,4.52,-0.75,0.32
+cluster,"cluster 2e4 Msun, 5 Gyr",3,6,2203,3.21,4.45,1.36,2.07,-0.56,0.32
+cluster,"cluster 2e4 Msun, 5 Gyr",5,1,777,3.96,5.42,2.06,2.47,-0.29,0.39
+cluster,"cluster 2e4 Msun, 5 Gyr",5,2,1071,3.63,5.83,2.8,3.16,-0.37,0.4
+cluster,"cluster 2e4 Msun, 5 Gyr",5,3,1485,4.23,5.87,3.15,2.48,-0.04,0.63
+cluster,"cluster 2e4 Msun, 5 Gyr",5,4,1517,5.27,6.85,1.46,2.57,-0.73,0.46
+cluster,"cluster 2e4 Msun, 5 Gyr",5,5,1158,3.79,5.24,1.62,2.09,-0.5,0.29
+cluster,"cluster 2e4 Msun, 5 Gyr",5,6,367,1.91,8.53,2.36,1.95,-0.67,0.45
+cluster,"cluster 2e4 Msun, 5 Gyr",5,7,181,1.7,4.65,0.67,1.33,-0.34,0.28
+cluster,"cluster 2e4 Msun, 5 Gyr",5,8,628,2.7,4.62,1.31,1.76,-0.36,0.2
+cluster,"cluster 2e4 Msun, 5 Gyr",5,9,1986,4.73,5.33,4.17,4.29,-0.35,0.68
+cluster,"cluster 2e4 Msun, 5 Gyr",5,10,1713,4.05,7.48,1.97,3.13,-0.57,0.4
+cluster,"cluster 2e4 Msun, 5 Gyr",5,11,2154,7.67,11.81,2.22,5.52,-0.71,0.61
+cluster,"cluster 2e4 Msun, 5 Gyr",0,0,2362,1.43,2.03,0.88,1.0,-0.45,0.13
+cluster,"cluster 2e4 Msun, 5 Gyr",0,1,2721,1.7,1.82,1.15,1.02,-0.32,0.18
+cluster,"cluster 2e4 Msun, 5 Gyr",0,2,1806,1.44,2.19,0.83,1.04,-0.55,0.13
+cluster,"cluster 2e4 Msun, 5 Gyr",0,3,2554,1.55,2.03,0.94,1.02,-0.43,0.14
+cluster,"cluster 2e4 Msun, 5 Gyr",0,4,2724,1.69,1.92,1.1,1.1,-0.38,0.18
+cluster,"cluster 2e4 Msun, 5 Gyr",0,5,1432,1.43,2.4,0.87,1.09,-0.62,0.13
+cluster,"cluster 2e4 Msun, 5 Gyr",0,6,2512,1.7,1.63,1.07,1.0,-0.31,0.18
+cluster,"cluster 2e4 Msun, 5 Gyr",0,7,2600,1.55,2.11,0.9,1.0,-0.42,0.15
+cluster,"cluster 2e4 Msun, 5 Gyr",0,8,1338,2.01,1.47,1.19,1.05,-0.17,0.19
+cluster,"cluster 2e4 Msun, 5 Gyr",0,9,2739,1.7,2.08,1.02,1.1,-0.38,0.15
+cluster,"cluster 2e4 Msun, 5 Gyr",0,10,2778,1.8,2.06,1.08,1.08,-0.35,0.16
+cluster,"cluster 2e4 Msun, 5 Gyr",0,11,2126,1.7,1.52,1.02,0.94,-0.34,0.17
+dwarf,"dwarf galaxy 3e7 Msun, 5 Gyr",0,0,365,10.62,13.15,6.97,7.44,-0.26,1.69
+dwarf,"dwarf galaxy 3e7 Msun, 5 Gyr",0,1,402,12.08,14.98,7.87,7.48,-0.19,1.63
+dwarf,"dwarf galaxy 3e7 Msun, 5 Gyr",0,2,410,12.51,13.88,8.01,7.45,-0.19,1.44
+dwarf,"dwarf galaxy 3e7 Msun, 5 Gyr",0,3,384,10.42,13.72,7.11,8.33,-0.47,1.38
+dwarf,"dwarf galaxy 3e7 Msun, 5 Gyr",0,4,359,13.26,14.73,7.62,7.48,-0.08,1.51
+dwarf,"dwarf galaxy 3e7 Msun, 5 Gyr",0,5,386,11.06,13.06,6.35,7.53,-0.43,1.46
+dwarf,"dwarf galaxy 3e7 Msun, 5 Gyr",0,6,409,11.77,13.46,6.93,7.3,-0.38,1.33
+dwarf,"dwarf galaxy 3e7 Msun, 5 Gyr",0,7,370,10.83,12.28,6.72,6.75,-0.23,1.44
+dwarf,"dwarf galaxy 3e7 Msun, 5 Gyr",0,8,330,10.11,13.32,6.01,7.21,-0.42,1.42
+dwarf,"dwarf galaxy 3e7 Msun, 5 Gyr",0,9,376,10.6,12.51,6.93,6.99,-0.36,1.6
+dwarf,"dwarf galaxy 3e7 Msun, 5 Gyr",0,10,404,10.59,15.83,6.64,7.63,-0.46,1.38
+dwarf,"dwarf galaxy 3e7 Msun, 5 Gyr",0,11,382,10.3,15.6,6.35,7.9,-0.4,1.45
+dwarf,"dwarf galaxy 1e6 Msun, 5 Gyr",0,0,1217,3.95,5.07,2.92,2.75,-0.16,0.52
+dwarf,"dwarf galaxy 1e6 Msun, 5 Gyr",0,1,1310,5.0,6.26,3.57,3.88,-0.34,0.61
+dwarf,"dwarf galaxy 1e6 Msun, 5 Gyr",0,2,1242,4.34,5.18,3.15,3.1,-0.14,0.55
+dwarf,"dwarf galaxy 1e6 Msun, 5 Gyr",0,3,1186,3.84,5.43,2.69,2.83,-0.26,0.48
+dwarf,"dwarf galaxy 1e6 Msun, 5 Gyr",0,4,1223,4.1,5.49,2.75,3.12,-0.38,0.5
+dwarf,"dwarf galaxy 1e6 Msun, 5 Gyr",0,5,1131,5.32,5.16,3.22,3.41,-0.17,0.54
+dwarf,"dwarf galaxy 1e6 Msun, 5 Gyr",0,6,1407,6.79,7.17,4.9,5.43,-0.35,0.86
+dwarf,"dwarf galaxy 1e6 Msun, 5 Gyr",0,7,1079,3.56,5.52,2.5,2.72,-0.25,0.44
+dwarf,"dwarf galaxy 1e6 Msun, 5 Gyr",0,8,1079,3.47,6.14,2.78,2.38,-0.07,0.44
+dwarf,"dwarf galaxy 1e6 Msun, 5 Gyr",0,9,1436,6.49,6.29,4.66,5.13,-0.31,0.74
+dwarf,"dwarf galaxy 1e6 Msun, 5 Gyr",0,10,995,3.91,5.94,2.9,2.91,-0.23,0.47
+dwarf,"dwarf galaxy 1e6 Msun, 5 Gyr",0,11,1198,4.72,5.86,3.04,3.61,-0.41,0.54
+dwarf,"dwarf galaxy 1e6 Msun, 11 Gyr",0,0,599,7.67,6.38,4.31,5.33,-0.5,0.73
+dwarf,"dwarf galaxy 1e6 Msun, 11 Gyr",0,1,504,4.0,5.24,2.77,2.61,-0.22,0.46
+dwarf,"dwarf galaxy 1e6 Msun, 11 Gyr",0,2,512,3.36,5.72,2.91,2.72,-0.21,0.49
+dwarf,"dwarf galaxy 1e6 Msun, 11 Gyr",0,3,601,7.35,5.59,4.19,5.24,-0.31,0.7
+dwarf,"dwarf galaxy 1e6 Msun, 11 Gyr",0,4,489,3.38,5.99,3.0,2.76,-0.11,0.43
+dwarf,"dwarf galaxy 1e6 Msun, 11 Gyr",0,5,587,9.28,6.29,4.87,5.9,-0.37,0.82
+dwarf,"dwarf galaxy 1e6 Msun, 11 Gyr",0,6,503,3.68,5.54,3.08,2.66,-0.18,0.47
+dwarf,"dwarf galaxy 1e6 Msun, 11 Gyr",0,7,566,6.42,8.34,4.53,6.73,-0.54,0.77
+dwarf,"dwarf galaxy 1e6 Msun, 11 Gyr",0,8,586,10.14,13.2,5.44,9.47,-0.53,1.07
+dwarf,"dwarf galaxy 1e6 Msun, 11 Gyr",0,9,596,8.45,11.63,5.25,8.4,-0.54,1.01
+dwarf,"dwarf galaxy 1e6 Msun, 11 Gyr",0,10,568,6.79,9.06,4.17,5.79,-0.53,0.72
+dwarf,"dwarf galaxy 1e6 Msun, 11 Gyr",0,11,625,8.67,7.41,4.9,6.06,-0.35,0.83
+dwarf,"dwarf galaxy 1e7 Msun, 5 Gyr",0,0,540,8.32,12.02,5.39,6.47,-0.4,1.22
+dwarf,"dwarf galaxy 1e7 Msun, 5 Gyr",0,1,541,7.58,9.51,5.18,5.65,-0.37,1.06
+dwarf,"dwarf galaxy 1e7 Msun, 5 Gyr",0,2,592,7.85,10.01,5.35,5.54,-0.31,0.99
+dwarf,"dwarf galaxy 1e7 Msun, 5 Gyr",0,3,566,7.85,9.44,5.39,5.75,-0.32,1.05
+dwarf,"dwarf galaxy 1e7 Msun, 5 Gyr",0,4,571,8.24,9.45,5.14,5.46,-0.25,1.07
+dwarf,"dwarf galaxy 1e7 Msun, 5 Gyr",0,5,576,9.25,9.38,5.79,5.75,-0.22,1.12
+dwarf,"dwarf galaxy 1e7 Msun, 5 Gyr",0,6,525,7.81,11.99,5.71,6.57,-0.34,1.05
+dwarf,"dwarf galaxy 1e7 Msun, 11 Gyr",0,0,243,8.25,11.34,6.29,6.48,-0.46,1.08
+dwarf,"dwarf galaxy 1e7 Msun, 11 Gyr",0,1,234,6.45,11.45,5.78,4.77,-0.24,1.33
+dwarf,"dwarf galaxy 1e7 Msun, 11 Gyr",0,2,242,14.63,8.35,8.27,8.72,-0.29,1.37
+dwarf,"dwarf galaxy 1e7 Msun, 11 Gyr",0,3,243,9.85,11.45,6.53,8.2,-0.43,1.28
+dwarf,"dwarf galaxy 1e7 Msun, 11 Gyr",0,4,256,13.23,7.59,6.42,7.08,-0.44,1.2
+dwarf,"dwarf galaxy 1e7 Msun, 11 Gyr",0,5,198,6.39,12.2,5.48,6.63,-0.54,1.11
+dwarf,"dwarf galaxy 1e7 Msun, 11 Gyr",0,6,274,10.02,9.62,5.48,6.61,-0.46,1.28
+dwarf,"dwarf galaxy 1e7 Msun, 11 Gyr",0,7,222,9.66,10.86,6.36,8.66,-0.52,1.41
+dwarf,"dwarf galaxy 1e7 Msun, 11 Gyr",0,8,231,9.08,10.56,5.94,6.46,-0.37,1.1
+dwarf,"dwarf galaxy 1e7 Msun, 11 Gyr",0,9,207,8.36,11.09,5.47,7.41,-0.42,1.03
+dwarf,"dwarf galaxy 1e7 Msun, 11 Gyr",0,10,249,9.14,13.16,5.23,6.96,-0.56,1.24
+dwarf,"dwarf galaxy 1e7 Msun, 11 Gyr",0,11,230,8.57,12.56,5.55,6.49,-0.47,1.0
+halo,"stars in a dark halo, after Errani+ 2022, 2.7 Gyr",0,0,759,10.57,7.71,6.24,6.43,-0.03,0.98
+halo,"stars in a dark halo, after Errani+ 2022, 2.7 Gyr",0,1,866,3.25,5.67,2.69,2.62,-0.26,0.6
+halo,"stars in a dark halo, after Errani+ 2022, 2.7 Gyr",0,2,952,3.88,5.19,2.94,2.78,-0.16,0.67
+halo,"stars in a dark halo, after Errani+ 2022, 2.7 Gyr",0,3,391,3.14,3.39,2.28,2.25,-0.14,0.54
+halo,"stars in a dark halo, after Errani+ 2022, 2.7 Gyr",0,4,316,2.56,4.3,2.05,2.18,-0.34,0.47
+halo,"stars in a dark halo, after Errani+ 2022, 2.7 Gyr",0,5,676,3.9,5.58,3.0,2.97,-0.22,0.71
+halo,"stars in a dark halo, after Errani+ 2022, 2.7 Gyr",0,6,271,3.34,6.22,2.96,3.21,-0.62,0.49
+halo,"stars in a dark halo, after Errani+ 2022, 2.7 Gyr",0,7,202,4.62,2.83,3.34,2.51,0.3,0.58
+halo,"stars in a dark halo, after Errani+ 2022, 2.7 Gyr",0,8,545,5.38,5.67,3.26,3.59,-0.39,0.71
+halo,"stars in a dark halo, after Errani+ 2022, 2.7 Gyr",0,9,293,3.29,4.96,2.44,2.64,-0.52,0.51
+halo,"stars in a dark halo, after Errani+ 2022, 2.7 Gyr",0,10,541,5.37,6.63,4.08,4.2,-0.32,0.77
+halo,"stars in a dark halo, after Errani+ 2022, 2.7 Gyr",0,11,225,3.39,3.75,2.83,2.53,-0.01,0.54
+cluster,"cluster 2e4 Msun, 11 Gyr",0,0,1345,1.34,2.14,0.95,1.14,-0.47,0.17
+cluster,"cluster 2e4 Msun, 11 Gyr",0,1,1589,4.72,4.89,2.22,3.24,-0.54,0.33
+cluster,"cluster 2e4 Msun, 11 Gyr",0,2,1911,1.86,2.33,1.32,1.33,-0.35,0.21
+cluster,"cluster 2e4 Msun, 11 Gyr",0,3,1941,3.4,3.22,2.11,2.95,-0.49,0.33
+cluster,"cluster 2e4 Msun, 11 Gyr",0,4,1737,1.21,2.0,0.99,0.96,-0.34,0.15
+cluster,"cluster 2e4 Msun, 11 Gyr",0,5,1604,1.25,2.0,0.92,1.05,-0.43,0.15
+cluster,"cluster 2e4 Msun, 11 Gyr",0,6,1735,1.13,1.89,0.96,0.93,-0.28,0.14
+cluster,"cluster 2e4 Msun, 11 Gyr",0,7,1575,3.27,2.98,1.59,2.18,-0.49,0.24
+cluster,"cluster 2e4 Msun, 11 Gyr",0,8,1297,3.81,3.33,1.95,2.96,-0.54,0.35
+cluster,"cluster 2e4 Msun, 11 Gyr",0,9,1745,1.58,2.2,1.16,1.33,-0.44,0.19
+cluster,"cluster 2e4 Msun, 11 Gyr",0,10,1296,3.46,3.49,1.77,2.68,-0.54,0.32
+cluster,"cluster 2e4 Msun, 11 Gyr",0,11,2069,4.73,4.2,3.31,3.97,-0.26,0.48
+cluster,"cluster 2e4 Msun, 11 Gyr",1,0,1255,7.88,5.06,2.59,4.18,-0.72,0.76
+cluster,"cluster 2e4 Msun, 11 Gyr",1,1,243,1.95,3.62,1.54,1.25,-0.53,0.27
+cluster,"cluster 2e4 Msun, 11 Gyr",1,2,1580,10.49,19.02,5.51,10.51,-0.79,1.25
+cluster,"cluster 2e4 Msun, 11 Gyr",1,3,1315,8.8,6.75,5.12,3.42,-0.39,1.15
+cluster,"cluster 2e4 Msun, 11 Gyr",1,4,1174,1.67,4.88,2.69,3.37,-0.63,0.34
+cluster,"cluster 2e4 Msun, 11 Gyr",1,5,1915,4.3,5.69,1.46,2.77,-0.72,0.24
+cluster,"cluster 2e4 Msun, 11 Gyr",1,6,1357,2.47,7.03,1.76,2.61,-0.61,0.31
+cluster,"cluster 2e4 Msun, 11 Gyr",1,7,1285,9.82,15.83,2.5,5.44,-0.59,0.98
+cluster,"cluster 2e4 Msun, 11 Gyr",1,8,1711,7.08,10.45,2.74,2.4,-0.86,0.72
+cluster,"cluster 2e4 Msun, 11 Gyr",1,9,1999,3.4,3.56,2.82,3.01,-0.5,0.54
+cluster,"cluster 2e4 Msun, 11 Gyr",1,10,1665,5.16,7.1,5.69,7.6,-0.65,0.63
+cluster,"cluster 2e4 Msun, 11 Gyr",1,11,2539,3.17,6.38,2.71,4.39,-0.14,0.52
+cluster,"cluster 2e4 Msun, 11 Gyr",3,0,908,7.83,16.97,4.03,8.72,-0.86,0.63
+cluster,"cluster 2e4 Msun, 11 Gyr",3,1,1443,6.57,11.85,2.99,3.07,-0.87,0.42
+cluster,"cluster 2e4 Msun, 11 Gyr",3,2,353,2.63,4.39,2.56,2.49,-0.39,0.42
+cluster,"cluster 2e4 Msun, 11 Gyr",3,3,193,1.29,3.14,0.89,1.19,-0.51,0.22
+cluster,"cluster 2e4 Msun, 11 Gyr",3,4,156,5.31,18.93,8.8,8.65,0.05,0.54
+cluster,"cluster 2e4 Msun, 11 Gyr",3,5,779,2.59,6.52,1.92,2.39,-0.51,0.33
+cluster,"cluster 2e4 Msun, 11 Gyr",3,6,383,1.47,4.44,0.97,1.18,-0.39,0.22
+cluster,"cluster 2e4 Msun, 11 Gyr",3,7,951,10.41,23.08,7.06,13.93,-0.8,0.48
+cluster,"cluster 2e4 Msun, 11 Gyr",3,8,794,8.02,18.19,3.97,8.57,-0.35,0.61
+cluster,"cluster 2e4 Msun, 11 Gyr",3,9,1547,6.42,12.79,2.27,3.48,-0.62,0.34
+cluster,"cluster 2e4 Msun, 11 Gyr",3,10,1467,7.58,7.34,7.65,6.91,-0.46,1.48
+cluster,"cluster 2e4 Msun, 11 Gyr",3,11,1091,7.79,16.3,3.45,3.09,-0.71,0.49
+cluster,"cluster 1e5 Msun, 11 Gyr",0,0,1128,4.51,5.44,2.61,4.06,-0.52,0.5
+cluster,"cluster 1e5 Msun, 11 Gyr",0,1,974,1.75,3.23,1.42,1.59,-0.32,0.23
+cluster,"cluster 1e5 Msun, 11 Gyr",0,2,1205,2.27,2.88,1.69,1.61,-0.26,0.26
+cluster,"cluster 1e5 Msun, 11 Gyr",0,3,1233,2.7,3.29,1.97,2.13,-0.41,0.31
+cluster,"cluster 1e5 Msun, 11 Gyr",0,4,1104,1.56,3.04,1.44,1.21,-0.16,0.2
+cluster,"cluster 1e5 Msun, 11 Gyr",0,5,1179,8.21,5.74,4.25,5.54,-0.29,0.6
+cluster,"cluster 1e5 Msun, 11 Gyr",0,6,1097,1.86,3.13,1.52,1.42,-0.17,0.23
+cluster,"cluster 1e5 Msun, 11 Gyr",0,7,1166,1.72,3.0,1.42,1.34,-0.24,0.22
+cluster,"cluster 1e5 Msun, 11 Gyr",0,8,1063,1.92,3.05,1.48,1.4,-0.17,0.22
+cluster,"cluster 1e5 Msun, 11 Gyr",0,9,1211,3.05,4.02,2.07,2.44,-0.51,0.34
+cluster,"cluster 1e5 Msun, 11 Gyr",0,10,1001,2.03,3.46,1.62,1.76,-0.32,0.25
+cluster,"cluster 1e5 Msun, 11 Gyr",0,11,1191,6.75,4.55,3.64,4.65,-0.31,0.59
+cluster,"cluster 1e5 Msun, 11 Gyr",1,0,462,4.63,11.09,2.94,3.73,-0.59,0.59
+cluster,"cluster 1e5 Msun, 11 Gyr",1,1,783,3.44,4.13,2.8,3.34,-0.45,0.39
+cluster,"cluster 1e5 Msun, 11 Gyr",1,2,1126,2.96,4.48,2.87,3.34,-0.29,0.53
+cluster,"cluster 1e5 Msun, 11 Gyr",1,3,957,3.03,3.12,2.49,2.29,-0.5,0.39
+cluster,"cluster 1e5 Msun, 11 Gyr",1,4,954,2.97,3.52,2.5,2.82,-0.58,0.3
+cluster,"cluster 1e5 Msun, 11 Gyr",1,5,716,7.0,7.62,3.55,3.68,-0.04,0.43
+cluster,"cluster 1e5 Msun, 11 Gyr",1,6,707,6.6,22.93,2.88,7.6,-0.57,0.96
+cluster,"cluster 1e5 Msun, 11 Gyr",1,7,1168,3.62,8.72,2.43,4.71,-0.76,0.42
+cluster,"cluster 1e5 Msun, 11 Gyr",1,8,961,6.02,5.18,5.18,4.87,-0.54,1.09
+cluster,"cluster 1e5 Msun, 11 Gyr",1,9,1350,3.07,4.38,2.4,2.19,-0.7,0.59
+cluster,"cluster 1e5 Msun, 11 Gyr",1,10,1155,4.93,5.85,2.11,2.79,-0.54,0.37
+cluster,"cluster 1e5 Msun, 11 Gyr",1,11,1480,9.51,10.04,3.72,6.69,-0.6,0.76
+expanded,"cluster flown apart at birth with 2 km/s, 12 Gyr",0,0,4730,7.45,9.93,6.4,7.7,-0.51,2.14
+expanded,"cluster flown apart at birth with 2 km/s, 12 Gyr",0,1,5663,8.57,11.73,6.7,8.3,-0.54,2.05
+expanded,"cluster flown apart at birth with 2 km/s, 12 Gyr",0,2,4902,8.94,11.8,5.6,8.02,-0.55,2.05
+expanded,"cluster flown apart at birth with 2 km/s, 12 Gyr",0,3,6297,5.92,8.12,6.7,7.44,-0.44,1.68
+expanded,"cluster flown apart at birth with 2 km/s, 12 Gyr",0,4,4108,6.22,8.47,5.55,6.53,-0.48,2.13
+expanded,"cluster flown apart at birth with 2 km/s, 12 Gyr",0,5,5759,7.34,10.67,6.23,7.68,-0.53,1.89
+expanded,"cluster flown apart at birth with 2 km/s, 12 Gyr",0,6,3214,20.18,31.16,9.81,17.93,-0.63,3.26
+expanded,"cluster flown apart at birth with 2 km/s, 12 Gyr",0,7,6797,1.31,1.18,2.22,2.1,-0.12,0.25
+expanded,"cluster flown apart at birth with 2 km/s, 12 Gyr",0,8,8474,15.11,18.22,9.11,11.81,-0.41,2.6
+expanded,"cluster flown apart at birth with 2 km/s, 12 Gyr",0,9,5096,3.72,6.48,1.95,3.13,-0.65,0.61
+expanded,"cluster flown apart at birth with 2 km/s, 12 Gyr",0,10,7051,16.12,20.05,5.93,11.97,-0.59,1.35
+expanded,"cluster flown apart at birth with 2 km/s, 12 Gyr",0,11,4662,14.84,18.57,6.81,11.36,-0.57,2.37
+expanded,"cluster flown apart at birth with 3 km/s, 12 Gyr",0,0,4691,13.8,20.55,4.99,10.44,-0.59,1.61
+expanded,"cluster flown apart at birth with 3 km/s, 12 Gyr",0,1,3058,3.87,4.8,1.23,2.72,-0.67,0.3
+expanded,"cluster flown apart at birth with 3 km/s, 12 Gyr",0,2,4513,8.61,12.48,3.16,6.41,-0.61,0.97
+expanded,"cluster flown apart at birth with 3 km/s, 12 Gyr",0,3,5311,5.68,6.96,5.83,5.78,-0.33,2.58
+expanded,"cluster flown apart at birth with 3 km/s, 12 Gyr",0,4,3774,4.74,6.7,1.99,3.41,-0.68,0.26
+expanded,"cluster flown apart at birth with 3 km/s, 12 Gyr",0,5,5119,3.7,3.63,6.06,6.2,-0.04,1.64
+expanded,"cluster flown apart at birth with 3 km/s, 12 Gyr",0,6,5995,4.96,6.47,4.55,4.91,-0.43,1.24
+expanded,"cluster flown apart at birth with 3 km/s, 12 Gyr",0,7,3062,15.15,16.0,6.54,9.27,-0.23,3.39
+expanded,"cluster flown apart at birth with 3 km/s, 12 Gyr",0,8,3407,6.83,11.14,7.79,8.98,-0.49,1.87
+expanded,"cluster flown apart at birth with 3 km/s, 12 Gyr",0,9,2314,11.58,15.71,8.01,10.55,-0.55,3.02
+expanded,"cluster flown apart at birth with 3 km/s, 12 Gyr",0,10,3333,20.38,30.17,8.39,16.43,-0.67,2.14
+expanded,"cluster flown apart at birth with 3 km/s, 12 Gyr",0,11,3055,13.56,18.13,5.36,10.34,-0.6,1.76
+expanded,"cluster flown apart at birth with 4 km/s, 12 Gyr",0,0,2119,6.6,10.18,5.47,6.59,-0.58,1.69
+expanded,"cluster flown apart at birth with 4 km/s, 12 Gyr",0,1,2357,15.75,24.77,11.22,15.65,-0.55,3.04
+expanded,"cluster flown apart at birth with 4 km/s, 12 Gyr",0,2,2455,13.32,19.88,5.18,9.85,-0.67,1.37
+expanded,"cluster flown apart at birth with 4 km/s, 12 Gyr",0,3,1838,4.12,2.97,7.53,7.44,0.26,2.46
+expanded,"cluster flown apart at birth with 4 km/s, 12 Gyr",0,4,2087,4.41,8.88,3.68,5.02,-0.55,1.28
+expanded,"cluster flown apart at birth with 4 km/s, 12 Gyr",0,5,2229,17.94,22.6,12.8,15.49,-0.33,3.65
+expanded,"cluster flown apart at birth with 4 km/s, 12 Gyr",0,6,2248,1.8,5.28,3.23,3.68,-0.07,0.99
+expanded,"cluster flown apart at birth with 4 km/s, 12 Gyr",0,7,2086,6.6,8.42,7.13,7.9,-0.46,2.31
+expanded,"cluster flown apart at birth with 4 km/s, 12 Gyr",0,8,1833,21.02,32.05,9.03,17.52,-0.7,2.71
+expanded,"cluster flown apart at birth with 4 km/s, 12 Gyr",0,9,3091,6.94,10.22,11.49,11.97,-0.28,2.76
+expanded,"cluster flown apart at birth with 4 km/s, 12 Gyr",0,10,2886,13.52,21.46,9.88,13.47,-0.44,3.27
+expanded,"cluster flown apart at birth with 4 km/s, 12 Gyr",0,11,1102,19.2,31.67,11.11,18.11,-0.53,3.63
+expanded,"cluster flown apart at birth with 5 km/s, 12 Gyr",0,0,621,20.59,35.56,12.32,20.9,-0.74,3.44
+expanded,"cluster flown apart at birth with 5 km/s, 12 Gyr",0,1,1516,19.9,30.86,8.89,16.9,-0.68,2.82
+expanded,"cluster flown apart at birth with 5 km/s, 12 Gyr",0,2,2487,9.64,13.66,5.3,7.51,-0.65,0.92
+expanded,"cluster flown apart at birth with 5 km/s, 12 Gyr",0,3,2386,21.05,30.56,8.55,16.62,-0.69,2.52
+expanded,"cluster flown apart at birth with 5 km/s, 12 Gyr",0,4,2013,16.62,24.79,10.21,14.33,-0.61,2.72
+expanded,"cluster flown apart at birth with 5 km/s, 12 Gyr",0,5,2966,7.07,10.87,4.34,6.09,-0.6,0.79
+expanded,"cluster flown apart at birth with 5 km/s, 12 Gyr",0,6,1088,14.13,23.66,9.26,13.66,-0.55,3.26
+expanded,"cluster flown apart at birth with 5 km/s, 12 Gyr",0,7,1968,8.93,16.6,13.07,14.2,-0.4,2.99
+expanded,"cluster flown apart at birth with 8 km/s, 12 Gyr",0,0,1270,12.22,16.52,12.29,14.01,-0.49,3.34
+expanded,"cluster flown apart at birth with 8 km/s, 12 Gyr",0,1,788,13.9,25.23,12.41,14.6,-0.62,3.22
+expanded,"cluster flown apart at birth with 8 km/s, 12 Gyr",0,2,586,18.81,35.73,12.75,19.88,-0.66,3.47
+expanded,"cluster flown apart at birth with 8 km/s, 12 Gyr",0,3,363,11.57,21.67,8.85,11.57,-0.29,3.54
+expanded,"cluster flown apart at birth with 8 km/s, 12 Gyr",0,4,1221,20.47,27.68,12.63,18.36,-0.51,3.41
+expanded,"cluster flown apart at birth with 8 km/s, 12 Gyr",0,5,787,6.41,13.96,13.3,13.55,-0.23,2.98
+expanded,"cluster flown apart at birth with 8 km/s, 12 Gyr",0,6,645,15.21,16.74,11.34,11.56,-0.25,3.46
+expanded,"cluster flown apart at birth with 8 km/s, 12 Gyr",0,7,1919,9.05,10.53,8.51,9.54,-0.58,1.63
