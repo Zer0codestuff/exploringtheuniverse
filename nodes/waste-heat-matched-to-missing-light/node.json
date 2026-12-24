@@ -1,0 +1,10 @@
+{
+  "parent_ids": [
+    "2a1283d1-0b15-488a-84bf-0670285be93c"
+  ],
+  "title": "Waste heat matched to missing light in 489,000 nearby stars: one match, and it is the star's own dust",
+  "summary": "A structure around a star that catches a share of its light must do two things at once: make the star fainter and give the same energy back as heat. Searches for such structures so far look at the heat alone, and dust or background galaxies can always imitate it. I matched the two. For 489,148 dwarf stars within 500 parsecs, the missing light comes from the Gaia DR4 spectra (0.13 mag scatter) and the heat from the WISE satellite at 12 and 22 micrometres. 35 stars give off at least 5% of their visible light as heat. 25 of them are too bright for a cover, as young stars with dust are. Only one star passes the full energy test, with 0.24 mag missing and 0.30 expected: Gaia DR4 4404112795931977984, 103 parsecs away. Its missing light is red, from about 1.2 mag in visible light to 0.4 mag at 3.4 micrometres. That is the mark of dust, not of a solid cover. The dust belongs to the star: the L134 cloud in this direction gives only 0.06 mag in front of it and 0.32 mag in all, and the star needs 0.5 to 0.9. Limit: fewer than 1 star in 38,000 has a cover between 100 and 600 kelvin that catches more than 9% of its light (95%, artificial covers recovered in at least 74% of cases). By-product: this dusty star itself, with cool dust at 127 kelvin that carries about a third as much light as the star shows. Two public LAMOST spectra show no lithium and no emission, so it is not a newborn star, and discs like this are rare around older ones. I found no paper about it.",
+  "tag_ids": [
+    "9ce0e8f0-3d9f-4676-ae9c-bf19519b7cdb"
+  ]
+}

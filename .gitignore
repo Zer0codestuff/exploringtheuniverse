@@ -6,3 +6,4 @@ __pycache__/
 programs/planets/out/
 nodes/*/cache/
 programs/solarsystem/bin/
+nodes/*/raw/

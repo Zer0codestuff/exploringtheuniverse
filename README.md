@@ -71,6 +71,13 @@ A search for new astronomy in public survey archives, above all the raw epoch da
 | [Orbits of 36,600 giant stars confirm the Gaia DR4 distance correction to 4 microarcseconds](nodes/gaia-dr4-parallaxes-checked-with-orbits/content.md) ([Flywheel](https://flywheel.paradigma.inc/node/15f4122d-41ad-4795-a5f4-80df8127e134)) | yes |
 | [Most fast stars of the Large Magellanic Cloud come from its disc, no central black hole is needed for them](nodes/lmc-hypervelocity-stars-from-disc/content.md) ([Flywheel](https://flywheel.paradigma.inc/node/e5053e68-3ae2-4f90-8e89-92c8f170917c)) | yes |
 
+### Searches for signs of technology (none found)
+| Result | Checked |
+|---|---|
+| [No convincing laser line in the Gaia spectra of 250 million stars; one weak line has no explanation](nodes/laser-lines-250-million-stars/content.md) | yes |
+| [Waste heat matched to missing light in 489,000 nearby stars: one match, and it is the star's own dust](nodes/waste-heat-matched-to-missing-light/content.md) | yes |
+| [No star in 559,000 is mostly covered; the best cases of missing light are rich in nitrogen](nodes/faint-nitrogen-rich-dwarfs/content.md) | yes |
+
 ## Layout
 
 - `nodes/`: one folder per result, with the text (`content.md`), a summary (`node.json`), the check (`verify.py`), figures and tables.

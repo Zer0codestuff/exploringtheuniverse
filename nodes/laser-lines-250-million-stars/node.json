@@ -1,0 +1,10 @@
+{
+  "parent_ids": [
+    "2a1283d1-0b15-488a-84bf-0670285be93c"
+  ],
+  "title": "No convincing laser line in the Gaia spectra of 250 million stars; one weak line has no explanation",
+  "summary": "A laser pointed at us would add one very narrow bright line to the spectrum of its star. I searched all 250,022,127 mean spectra of Gaia DR4 (846 to 870 nm) for such lines. 10,186 narrow bright lines are above 7 sigma. Automatic tests, the same for dark lines as a control, leave 48 bright and 130 dark ones. 46 of the 48 are natural or instrumental: hydrogen, calcium and iron emission, wrong velocities in the Gaia tables, an interstellar band. One line is probably noise. One stays unexplained: 867.66 nm in the 12th magnitude giant Gaia DR4 5266564936456656128, 9% above the star's light, steady over 43 visits, narrower than 20 km/s. A galaxy behind the star is very unlikely, a fault of a single detector is excluded, another instrumental cause is not, and one spectrum from the ground would decide. It is not a claim of an artificial signal. The limit: among 179,354 stars within 100 parsecs, fewer than 1 in 53,000 send us a steady line of more than 1 MW from a 10 m mirror (95%, 90% of artificial lines found), outside the natural lines, which cover 27% of the range. Lasers that are weaker, pulsed, or not pointed at the Sun are not excluded. By-product: 373 stars with calcium emission whose spectra Gaia shifted with a wrong velocity; Gaia marks 368 of these velocities as not valid.",
+  "tag_ids": [
+    "9ce0e8f0-3d9f-4676-ae9c-bf19519b7cdb"
+  ]
+}

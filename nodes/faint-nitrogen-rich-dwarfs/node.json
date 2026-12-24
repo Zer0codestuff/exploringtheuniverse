@@ -1,0 +1,10 @@
+{
+  "parent_ids": [
+    "2a1283d1-0b15-488a-84bf-0670285be93c"
+  ],
+  "title": "No star in 559,000 is mostly covered; the best cases of missing light are rich in nitrogen",
+  "summary": "A structure that covers part of a star would make it fainter and leave its spectrum unchanged. I compared the brightness of 558,846 nearby Gaia DR4 dwarfs with the brightness predicted from their spectra. None misses more than 56% of its light at all wavelengths alike: fewer than 1 star in 63,000 is 70% covered (95% limit). 44 stars miss 0.4 to 0.9 magnitudes in visible and infrared light alike, and none of them gives extra heat at 12 micrometres. 17 of the 44, among the best measured, have strong CN bands: a rare nitrogen-rich kind of dwarf that a public, not reviewed project first described this month. This search finds them over the whole sky with a second instrument, some of them bright and near (36 parsecs). Constant velocities exclude a close massive companion, and disc-like motions speak against an origin in globular clusters. Why they are faint is open: they can be truly small, or their metal content can be judged wrongly. I also tested whether the gravity in the spectra gives their mass. It does not: ordinary stars dimmed on paper give the same answer, so no mass is claimed.",
+  "tag_ids": [
+    "9ce0e8f0-3d9f-4676-ae9c-bf19519b7cdb"
+  ]
+}
