@@ -59,6 +59,7 @@ A search for new astronomy in public survey archives, above all the raw epoch da
 |---|---|
 | [Binary orbits inside star clusters point in random directions](nodes/binary-orbits-not-aligned-in-star-clusters/content.md) ([Flywheel](https://flywheel.paradigma.inc/node/6b9cd3ec-8bfb-4748-84b6-0ff3a6b851ff)) | yes |
 | [Pairs of white dwarfs are three times rarer at 1 to 3 AU than closer in, but the valley is not where models put it](nodes/white-dwarf-pairs-valley-at-1-au/content.md) ([Flywheel](https://flywheel.paradigma.inc/node/39dc6f6c-e2df-463b-9bb7-78f119fcfb83)) | yes |
+| [White dwarfs from stars cut short on their first swelling are rare at 1 au from red dwarfs: at most 7 percent, against a third in close pairs](nodes/stars-cut-short-missing-at-1-au/content.md) | yes |
 | [White dwarf partners are mostly at 1 to 5 AU while the other star lives, and mostly closer in after it dies](nodes/white-dwarf-partners-before-and-after/content.md) | yes |
 | [Star pairs are missing from globular clusters, also those that nothing disturbs](nodes/globular-clusters-lack-wide-binaries/content.md) ([Flywheel](https://flywheel.paradigma.inc/node/ff20cc9e-301d-4951-ad30-7dadf7b75295)) | yes |
 | [The star stream GD-1 is calm at right angles to its path, and its speeds along the line of sight do not tell cold from warm dark matter](nodes/star-stream-gd1-calm-sideways/content.md) | yes |

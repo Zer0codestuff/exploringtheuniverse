@@ -1,0 +1,29 @@
+period_yr,orbits,rule,light_0.30_0.47,ordinary_0.52_0.75,relative
+0.3 to 0.9,1209,significance > 12,1.0,1.0,1.0
+0.3 to 0.9,1209,"DR3 rule, 158/sqrt(P)",1.0,1.0,1.0
+0.3 to 0.9,1209,"both, and ruwe > 1.4",0.9634,0.9958,0.9674
+0.3 to 0.9,1209,ruwe > 1.25,0.9932,1.0,0.9932
+0.9 to 1.1 (one year),202,significance > 12,1.0,1.0,1.0
+0.9 to 1.1 (one year),202,"DR3 rule, 158/sqrt(P)",1.0,1.0,1.0
+0.9 to 1.1 (one year),202,"both, and ruwe > 1.4",0.9968,1.0,0.9968
+0.9 to 1.1 (one year),202,ruwe > 1.25,1.0,1.0,1.0
+1.1 to 2,673,significance > 12,1.0,1.0,1.0
+1.1 to 2,673,"DR3 rule, 158/sqrt(P)",1.0,1.0,1.0
+1.1 to 2,673,"both, and ruwe > 1.4",0.999,1.0,0.999
+1.1 to 2,673,ruwe > 1.25,1.0,1.0,1.0
+2 to 5.5,1235,significance > 12,1.0,1.0,1.0
+2 to 5.5,1235,"DR3 rule, 158/sqrt(P)",1.0,1.0,1.0
+2 to 5.5,1235,"both, and ruwe > 1.4",1.0,1.0,1.0
+2 to 5.5,1235,ruwe > 1.25,1.0,1.0,1.0
+all,3319,significance > 12,1.0,1.0,1.0
+all,3319,"DR3 rule, 158/sqrt(P)",1.0,1.0,1.0
+all,3319,"both, and ruwe > 1.4",0.9864,0.9985,0.9879
+all,3319,ruwe > 1.25,0.9975,1.0,0.9975
+"all, S38 20 to 30",234,significance > 12,1.0,1.0,1.0
+"all, S38 20 to 30",234,"DR3 rule, 158/sqrt(P)",1.0,1.0,1.0
+"all, S38 20 to 30",234,"both, and ruwe > 1.4",0.8267,0.9771,0.8461
+"all, S38 20 to 30",234,ruwe > 1.25,0.9668,1.0,0.9668
+"all, smallest third of orbits",1106,significance > 12,1.0,1.0,1.0
+"all, smallest third of orbits",1106,"DR3 rule, 158/sqrt(P)",1.0,1.0,1.0
+"all, smallest third of orbits",1106,"both, and ruwe > 1.4",0.9589,0.9949,0.9638
+"all, smallest third of orbits",1106,ruwe > 1.25,0.9923,1.0,0.9923
