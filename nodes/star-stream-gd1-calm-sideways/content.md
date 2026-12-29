@@ -64,7 +64,7 @@ The 7.7 km/s of the second paper comes from two bell curves fitted to the speeds
 
 [Gialluca et al. (2021)](https://arxiv.org/abs/2011.12963) found 2.3 ± 0.3 km/s along the line of sight for the middle part, with stars within 7 km/s of the track. Nibauer et al. get the same with that cut: their high value rests on the stars farther out.
 
-DR3 gave 0.70 ± 0.33 km/s across for the thin stream. Its authors drew no conclusion from it, because a single star had an error of 6 km/s; through my code DR3 only gives an upper limit of 2.1. Nibauer et al. named the DR4 motions as the independent test. I found no DR4 paper and no Flywheel node that measures the spread across GD-1 (arXiv and web, 24 December 2026; Flywheel copy of the same day; Zenodo and Skydex, 29 December 2026). Several nodes search for gaps and kinks in the density of streams, which is a different test.
+DR3 gave 0.70 ± 0.33 km/s across for the thin stream. Its authors drew no conclusion from it, because a single star had an error of 6 km/s; through my code DR3 only gives an upper limit of 2.1. Nibauer et al. named the DR4 motions as the independent test. I found no DR4 paper and no Flywheel node that measures the spread across GD-1 (arXiv and web, 24 December 2026; Flywheel copy of the same day; Zenodo and Skydex, 29 December 2026). Several nodes search for gaps and kinks in the density of streams, which is a different test. One of these searches ([Skydex, 19 December 2026](https://github.com/macrogrants/skydex/blob/main/findings/gaia-dr4-inner-halo-6d-retrograde-streams-null.md)) lists a velocity spread of 5.4 km/s for 27 bright GD-1 stars found with DR4. It does not separate the direction across the stream, nor the thin and the wide part.
 
 ## What would settle it
 
