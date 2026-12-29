@@ -64,8 +64,10 @@ the Oort cloud population should be cut by about two) lose their support. Their 
 ## What is new, and what is not
 
 [Taylor 2026](https://doi.org/10.3847/2515-5172/aeccdb) already suspected a companion from DR4 catalogue values, found 0.62 pc at face value, and called the distance undetermined until the centre-of-mass motion is measured.
-Binarity was also [suspected from DR3](https://arxiv.org/abs/2312.11124). We found no earlier detection of the companion: it is not in the Washington Double Star catalogue, and DPAC lists no binary solution for the star.
-New here: the acceleration from the raw epochs, the companion itself with position, motion, brightness and mass, and the systemic motion.
+Binarity was also [suspected from DR3](https://arxiv.org/abs/2312.11124). **The companion was listed before us.** [Marquart 2026](https://arxiv.org/abs/2612.32202) ([catalogue](https://doi.org/10.5281/zenodo.25374000), 18 December) found 183,277 close pairs in Gaia's epoch images. According to Li et al. (below) HD 7977 is among them; the paper does not mention the star or the flyby. We learned this on 29 December. The companion is not in the Washington Double Star catalogue, and DPAC lists no binary solution for the star. [Vats 2026](https://doi.org/10.5281/zenodo.24885341) (6 December) had noted that DR4 confirms a binary and traced the uncorrected motion to 0.55 to 0.63 pc.
+New here (22 December): the acceleration from the raw epochs, the mass of the companion, the motion of the pair as a whole, and so the first corrected distance of the flyby.
+
+**Confirmed since.** [Li, Mohammad and Salunkhe](https://skydex.org/hd-7977-missed-the-solar-system) (25 December) followed the companion through 109 visits with separate code and used a spectrum of 2022 and photographic plates from 1890 to 1951. They get **3.0 pc (95% range 2.7 to 3.4)**, inside our wider range and more precise. They found our result only afterwards and credit it. Their follow-up of 27 December gets 2.9 pc (2.1 to 3.6) without using Gaia's images at all.
 
 ## What could still change it
 

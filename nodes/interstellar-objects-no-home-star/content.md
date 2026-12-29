@@ -3,7 +3,7 @@
 An interstellar object that was thrown out of a planetary system should once have been very near its home star, moving away from it slowly. I traced the three known interstellar objects back
 15 million years and compared their paths with every Gaia DR4 star that has a usable velocity (34.9 million).
 
-**Result: none of the three has a credible home star.** The number of close passes, and the slowest of them, are what chance gives.
+**Result: none of the three has a credible home star.** The number of close passes, and the slowest of them, are what chance gives. As of 29 December 2026 we found no earlier search with DR4 on arXiv, Zenodo or Skydex.
 
 | Object | Passes inside 1 pc (expected number) | Same, control paths | Slowest pass | Slowest, control paths (median) | Closest pass |
 |---|---|---|---|---|---|

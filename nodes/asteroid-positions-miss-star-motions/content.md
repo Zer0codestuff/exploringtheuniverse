@@ -17,7 +17,7 @@ programmes, the published positions behave as if this step were missing: as if e
 - **The mean offset has been seen before.** A public table of station errors made for comet 3I/ATLAS ([Castle639/3i-station-sigmas](https://github.com/Castle639/3i-station-sigmas), October 2026) states that the ATLAS units carry +0.04 to +0.06 arcsec
   in both coordinates and adds: "No cause is named."
 
-In our searches (arXiv, web, conference pages as far as they are indexed) we found no source for the cause, the growth with time, the pattern on the sky, or a correction. Conference abstracts are poorly covered by such searches.
+In our searches (arXiv, web, conference pages as far as they are indexed) we found no source for the cause, the growth with time, the pattern on the sky, or a correction. Conference abstracts are poorly covered by such searches. As of 29 December 2026 we also searched Skydex, Zenodo and GitHub and found no other work on it.
 
 ## Measured
 

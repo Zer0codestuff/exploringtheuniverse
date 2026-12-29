@@ -68,7 +68,7 @@ Stars also sit inside sources with a right name. Of the 44,348 transits of unnum
 
 ## What was known
 
-The DR4 known issues page (read on 23 December 2026) lists two problems of Solar System data: Eros appears twice, and phase angles are in radians. The validation paper (arXiv:2612.02792) warns of names that changed or were merged later. The documentation warns of false pairs among the *unidentified* sources. We found no mention of asteroid names that belong to moons, to other asteroids or to stars, neither there nor in the DR4 papers on small bodies (arXiv:2612.04628, 2612.04578, 2612.05482, 2612.11155) or in a web search.
+The DR4 known issues page (read on 23 December 2026) lists two problems of Solar System data: Eros appears twice, and phase angles are in radians. The validation paper (arXiv:2612.02792) warns of names that changed or were merged later. The documentation warns of false pairs among the *unidentified* sources. We found no mention of asteroid names that belong to moons, to other asteroids or to stars, neither there nor in the DR4 papers on small bodies (arXiv:2612.04628, 2612.04578, 2612.05482, 2612.11155) or in a web search. As of 29 December 2026 we also searched Skydex, Zenodo and GitHub: we found several works that give names to the *unidentified* sources of DR4 (the first by [ClaireBookworm](https://github.com/ClaireBookworm/sci-publications/tree/HEAD/sci/publications/02/0267e5407a05164b98c552866a661b39c3d40c419a40f0270b9196d7dcdc8fa9), 3 December 2026), but none that tests the names DR4 did give.
 
 ## What could be wrong
 

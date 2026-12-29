@@ -17,8 +17,10 @@ and found no convincing case: this is a limit, not a detection.
 - The James Webb telescope measured 0.30 +/- 0.03 kg/s of water from 238P ([Kelley et al. 2023](https://doi.org/10.1038/s41586-023-06152-y)).
 - The Gaia DR4 paper on small bodies ([arXiv:2612.04628](https://arxiv.org/abs/2612.04628)) states that a search for unexplained forces and dark comets needs a dedicated study, and does none.
 - An unrefereed study ([Zenodo 25466873](https://zenodo.org/records/25466873)) fitted the same kind of force to 133,093 asteroids to detect the average Yarkovsky effect. It does not search for single objects or give limits on comets.
+- **A smaller search of single objects came first.** B. Jordan ([Skydex](https://github.com/macrogrants/skydex/blob/main/findings/gaia-dr4-3d-icrs-binary-asteroids-phase-gr-yukawa.md), 22 December 2026) fitted all three forces with DR4 data alone to 7,302 orbits, among them 4,505 main-belt asteroids on eccentric orbits, and found no dark comet among the near-Earth asteroids and Mars crossers. It reports one unusual main-belt asteroid, (1104) Syringa, by the normal force: A3 = +5.1 x 10^-13 au/day^2 at 5.6 sigma. Our fit of the same object gives A3 = (4.8 +/- 1.1) x 10^-13 at 4.3 sigma, and a sideways force A2 of zero ((-0.1 +/- 0.3) x 10^-13), so it does not count in our limit on A2.
+- R. Pinho ([Skydex](https://github.com/macrogrants/skydex/blob/main/findings/asteroid-area-to-mass-census-2026.md), 13 December 2026) tested the 642 asteroids for which JPL lists such a force, and V. Mathur ([Skydex](https://github.com/macrogrants/skydex/blob/main/findings/2010-lu108-dark-comet-candidate.md), 10 December 2026) proposed the near-Earth asteroid 2010 LU108 as a dark comet. Neither is a census of the main belt.
 
-We found no earlier census of hidden outgassing in the main belt from orbits. New here: the individual search, its calibrated threshold, and the limits.
+As of 29 December 2026 we also searched Skydex, Zenodo and GitHub. We found no earlier census of hidden outgassing in the whole main belt from orbits. New here: the individual search of 195,239 objects with Gaia and ground data together, its calibrated threshold, and the limits.
 
 ## Measured
 

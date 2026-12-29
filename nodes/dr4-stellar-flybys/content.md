@@ -3,6 +3,8 @@
 Stars that come close to the Sun can shake comets loose from the Oort cloud. The standard list is [Bailer-Jones (2022)](https://arxiv.org/abs/2207.06258), built from Gaia DR3: 61 stars that formally pass
 inside 1 parsec, of which the paper flags 20 as dubious or as wide binaries (its abstract counts 42 reliable stars, the flags in its table leave 41). I redid it with Gaia DR4 (released 2026-12-02), and allowed every star to have an unseen companion that falsifies its motion.
 
+**Earlier work with DR4.** [Taylor (2026)](https://doi.org/10.3847/2515-5172/aeccdb) checked the known passes and searched all of DR4 before this node, with [tables](https://doi.org/10.5281/zenodo.24995120) of 555 stars on 9 December 2026. [Vats](https://doi.org/10.5281/zenodo.24885341) released a search planned before the data on 6 December. This node is a third, independent search. What it adds is the unseen companion allowed for every star and the reason why each of the 61 stays or goes.
+
 **Result 1. Only 25 of the 61 passes are still inside 1 pc**, and 22 of the 41 that the DR3 paper did not flag. Seven of its twelve closest passes are gone, including number two, HD 7977.
 
 **Result 2. Gliese 710 is the only known star that comes inside 0.1 pc** (0.053 pc, in 1.28 million years). The probability that any star with a Gaia velocity passed inside 0.1 pc in the last 5 million years is 9%.
@@ -38,11 +40,11 @@ inside 1 parsec, of which the paper flags 20 as dubious or as wide binaries (its
 
 The upper ends are wide because a companion cannot be excluded for most stars. For Gl 710 a [dedicated analysis with Hipparcos data](../gl710-flyby-survives-companions/content.md) rules out most companions and gives 98%.
 
-**44 stars now have a better than even chance of a pass inside 1 pc.** 24 are from the DR3 list. 6 were found independently in a public DR4 search (linked at the end). The other **14 are in neither the DR3 list nor that search, and all 14 have velocities
+**44 stars now have a better than even chance of a pass inside 1 pc.** 24 are from the DR3 list. 6 were found independently in a public DR4 search (linked at the end). The other 14 are in neither the DR3 list nor that search. But 12 of them are in [Taylor's tables](https://doi.org/10.5281/zenodo.24995120) of 9 December, where one passed the vetting, so they are not new; for 6694960356325731840 and 4355944256668857344 we found no earlier pass inside 1 pc. **All 14 have velocities
 from spectra with signal-to-noise below 8**, the same kind of measurement that failed most often in DR3. They are candidates until a telescope measures their velocity.
 
 **HD 32816, a possible replacement for HD 7977.** This bright star (G 8.2, 249 pc) would have passed at 0.38 pc (0.21 to 0.61) 5.1 million years ago if it is single, with a stronger pull on the comets than any other known past star. But DR4 shows
-an acceleration at 4.2 sigma. With a companion allowed the distance is anything from 0.29 to 9.6 pc. The single-star pass was already found by the public DR4 search; the acceleration is the warning added here.
+an acceleration at 4.2 sigma. With a companion allowed the distance is anything from 0.29 to 9.6 pc. The single-star pass was already found by the public DR4 search; the acceleration is the warning added here. A [later study](https://skydex.org/hd-168769-pass-corrected-for-companion) (28 December) also leaves this star open.
 
 ## How often it happens
 
@@ -73,6 +75,9 @@ would most likely be a faint red dwarf without a Gaia velocity.
 ## Earlier work
 
 [Bailer-Jones 2018](https://arxiv.org/abs/1805.07581) and [2022](https://arxiv.org/abs/2207.06258) made the DR2 and DR3 lists. A [public DR4 search](https://github.com/guillochon/gaia-dr4-ideas/tree/main/close-encounters) (2026, single-star motion plus literature velocities) lists 25 of the 44 passes found here.
-[Fernandez-Puig et al. 2026](https://arxiv.org/abs/2605.16496) treated nearby stars with DR3. [Taylor 2026](https://doi.org/10.3847/2515-5172/aeccdb) checked 48 reliable DR3 passes with DR4: 28 stay inside 1 pc and 18 move outside. New here: the reason for each of the 61, the treatment of unseen companions, the 14 weak-velocity candidates, the 0.1 pc probability, and the DR4 rate.
+[Fernandez-Puig et al. 2026](https://arxiv.org/abs/2605.16496) treated nearby stars with DR3. [Taylor 2026](https://doi.org/10.3847/2515-5172/aeccdb) checked 48 reliable DR3 passes with DR4: 28 stay inside 1 pc and 18 move outside. [Fish](https://doi.org/10.5281/zenodo.24773408) (3 December) and [N. Andrews](https://skydex.org/gaia-dr4-two-new-subparsec-flybys) (10 December) reported 3619192060701871872, which is in our list too.
+New here: the reason for each of the 61, the treatment of unseen companions, the 0.1 pc probability, and the DR4 rate (as of 29 December 2026; arXiv, Zenodo and Skydex searched).
+
+**Later work** agrees and corrects two stars. [B. Jordan](https://skydex.org/gaia-dr4-close-stellar-encounter-update) (28 December) finds 17 of the 61 clean and inside 1 pc, with stricter cuts. For UCAC4 237-008148 (5571232118090082816), which we list at 0.21 pc, [V. Badoni](https://skydex.org/ucac4-237-008148-flyby-corrected-for-companion) (27 December) included its known companion and gets 0.60 pc (0.39 to 0.86): still inside 1 pc, but three times farther. For HD 168769, which we dropped as a binary, [O. Colegrove](https://skydex.org/hd-168769-pass-corrected-for-companion) gets 4.7 pc.
 
 `verify.py` rebuilds the list, the fates, the probabilities and the rate from public data in about a minute.

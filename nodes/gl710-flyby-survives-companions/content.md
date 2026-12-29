@@ -42,4 +42,4 @@ Gaia would list them if they were stars. After removing those (assuming 90% comp
 **Check of the method.** In 200 synthetic systems with Gl 710's epochs and observed motion, 121 were sampled well enough to judge; there the 50, 68 and 90% intervals contain the
 truth 46, 65 and 88% of the time. The other 79 are strongly accelerating systems that this sampler handles poorly; Gl 710 is not one of them (386,000 effective samples).
 
-`verify.py` repeats the calculation and the field search from public data in about 2 minutes. We found no published analysis of this flyby that allows for a companion.
+`verify.py` repeats the calculation and the field search from public data in about 2 minutes. The single-star distance with DR4 was published before by [Taylor 2026](https://doi.org/10.3847/2515-5172/aeccdb) (0.0527 pc) and [Vats 2026](https://doi.org/10.5281/zenodo.24885341) (0.0517 pc, 6 December). As of 29 December 2026 we found no analysis of this flyby on arXiv, Zenodo or Skydex that allows for an unseen companion.

@@ -5,6 +5,8 @@ GAMS also found that the orbits change at 0.9 solar masses: the median eccentric
 
 The infrared matters because of one impostor: **a white dwarf with a red dwarf at its side**. Beside a star of 0.9 solar masses it can look like a dark body of up to 0.96. It changes Gaia's colour by only 0.01 to 0.08 mag, but adds 0.05 to 0.2 mag in the infrared.
 
+**Earlier work on single stars.** This node tests a group, but 27 of the 128 stars of the velocity test are also in reports on Skydex, some of them older. Three that matter here: 3722651565094601600 (TYC 901-644-1) was published by [Catalin](https://skydex.org/tyc-901-644-1-dark-companion-uv) on 21 December 2026 with 1.06 solar masses and a full velocity test. 3557553645007308800 and 5136025521527939072 are among the five [halo stars of Mathur](https://doi.org/10.5281/zenodo.25122327) (12 December). 5907341213417649280 and 2204857062397663872 are in triples reported by [@pharaouk](https://skydex.org/elg-67-gams-ms-compact-triples) (19 December); the second had been refitted before by Srivastava ([Zenodo](https://doi.org/10.5281/zenodo.24886962), 6 December). The test of the whole group, in the infrared and with velocities, is new as far as we found on arXiv, Zenodo and Skydex on 29 December 2026.
+
 **Result 1. The neutron star range is dark.** Of the companions of 1.2 to 2.5 solar masses, 87% (80 to 92) or 96% are really dark, depending on the version of the test. A sample in which every companion is dark gives 95 to 97%. So about 240 to 270 of the 280 published ones are dark. That does not make them neutron stars: heavy white dwarfs and pairs of white dwarfs are dark too.
 
 **Result 2. Between 0.7 and 1.1 solar masses a quarter to a third are not dark.** Lists of heavy white dwarfs made from Gaia alone contain them.
@@ -59,8 +61,8 @@ If the companion shines, the light centre moves less than the star, and the meas
 | 0.8 to 1.2 solar masses | 6 | 0.97 +/- 0.02 | 0.29 |
 | eccentricity above 0.3 | 19 | 1.01 +/- 0.01 | 0.59 |
 
-- **No orbit is refuted by a bright star.** One is doubtful: 6752708562445074560 (1.32 solar masses, 33 days) should show 15 +/- 6 km/s and shows 1 +/- 1. A nearly face-on orbit could explain it.
-- **The eccentric ones below 1.2 solar masses are mostly faint.** Only two with periods above 0.3 years decide alone. The best is 3722651565094601600: 1.08 solar masses, 4.8 years, eccentricity 0.77, ratio 0.97 +/- 0.03.
+- **No orbit is refuted by a bright star.** One is doubtful: 6752708562445074560 (1.32 solar masses, 33 days) should show 15 +/- 6 km/s and shows 1 +/- 1. A nearly face-on orbit could explain it. A [later study of 314,149 orbits](https://skydex.org/gaia-dr4-substellar-orbits-velocity-test) (27 December 2026) independently counts it as failed.
+- **The eccentric ones below 1.2 solar masses are mostly faint.** Only two with periods above 0.3 years decide alone. The best is 3722651565094601600: 1.08 solar masses, 4.8 years, eccentricity 0.77, ratio 0.97 +/- 0.03. Catalin had published this star two days earlier (1.06, same orbit) and found more: its ultraviolet light is too strong for one white dwarf of this mass. Two white dwarfs of 1.13 to 1.18 solar masses together are possible. It is therefore a poor example of a single heavy body.
 - **Together the faint ones agree too.** The eight eccentric companions of 0.8 to 1.2 solar masses that do not decide alone share a ratio of 1.0 (0.9 to 1.1), with a gain in ln likelihood of 13 over no motion. The same velocities against the orbits of other stars of the group give no gain (-32, -13, 0).
 - Epoch velocities of faint stars are full of false values, hundreds of km/s off. The fit includes a free share of them.
 

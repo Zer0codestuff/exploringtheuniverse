@@ -27,6 +27,8 @@ The published value was doubted long ago, so this node does not claim to be the 
 Still, the [SiMDA catalogue](https://astro.kretlow.de/simda/catalog/) (read on 22 December 2026) lists 75.32 +/- 9.72 g/cm3 as its only value for Polyhymnia, and 21 main-belt asteroids above 8 g/cm3.
 New here: a direct measurement from deflected asteroids of the most extreme cases (Polyhymnia, Ludmilla, Atala, Mombasa, De Sitter), and of the whole list in one solution, checked on bodies of known
 mass and with two independent codes. For the 16 bodies measured in 2025 this is a confirmation: the two sets agree with an rms difference of 1.0 standard errors.
+As of 29 December 2026 we also searched Skydex, Zenodo and GitHub for Polyhymnia, very dense asteroids and asteroid masses from Gaia DR4: no earlier work weighs one of the 66 bodies. V. Mathur ([Skydex](https://github.com/macrogrants/skydex/blob/main/findings/gaia-dr4-thisbe-mass-too-high-no-new-binary-asteroids.md), 13 December 2026) used the same data
+to weigh one of our test bodies, (88) Thisbe: GM = 0.576 +/- 0.018 km^3/s^2, or (8.6 +/- 0.3) x 10^18 kg, in agreement with our 8.8 +/- 0.1.
 
 ## Measured
 

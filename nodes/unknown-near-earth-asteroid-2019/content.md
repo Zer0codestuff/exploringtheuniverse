@@ -98,7 +98,9 @@ The two orbits themselves come no closer than 0.0123 au (4.8 lunar distances) be
 
 ## What is new and what was known
 
-Known: the DR4 list of unidentified sources, published without orbits or identifications. New: the identification of one of them as a near-Earth asteroid, its detections in three other archives, its orbit, the 2019 approach and the 2035 return. The method (Gaia fixes the motion, TESS fixes the distance) can be used on other short Gaia tracks.
+Known: the DR4 list of unidentified sources, published without orbits or identifications. Others worked on this list before us: [ClaireBookworm](https://github.com/ClaireBookworm/sci-publications/tree/HEAD/sci/publications/02/0267e5407a05164b98c552866a661b39c3d40c419a40f0270b9196d7dcdc8fa9) (3 December 2026) showed that most of its entries are probably fixed stars joined into false tracks and listed 18 unknown moving objects, [R. Flanagan](https://zenodo.org/records/25143870) (13 December 2026) found 40 known asteroids in it, and [GoodBadBitcoin](https://github.com/macrogrants/skydex/blob/main/findings/gaia-dr4-unmatched-sso-identified.md) (13 December 2026, extended on 18 December) found known names for up to 42 objects and linked eight others to ground observations. All eight are asteroids of the main belt. None of these works names source -4157684062. As of 29 December 2026 we also searched Skydex, Zenodo and GitHub, by the number of the source and by topic, and found no earlier notice of this asteroid.
+
+New: the identification of one of them as a near-Earth asteroid, its detections in three other archives, its orbit, the 2019 approach and the 2035 return. The method (Gaia fixes the motion, TESS fixes the distance) can be used on other short Gaia tracks.
 
 ## Files
 

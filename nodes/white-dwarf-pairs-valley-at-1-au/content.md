@@ -21,6 +21,8 @@ Models say that this step clears a gap in the separations near 1 AU. [Korol et a
 - **What is missed:** 44,942 made-up pairs, added to real stars, went through the same search. The fit uses the light profile of two images, because pairs beyond about 3 AU begin to look double.
 - **Does the search invent a valley?** No. 1,865 ordinary dwarfs in the same search show more partners at 1 to 3 AU than close in, not fewer (grey line). In addition, 15 of 16 [known pairs](https://arxiv.org/abs/2612.36286) with Gaia periods came back blindly with the right period; the 16th has 5 days, below my range.
 
+- **Single stars published before.** The new result is the count, not the single pairs. Among the 99 pairs with masses, at least four had been reported as binaries with DR4 before 23 December 2026: 1202123726533582848 ([green-notes](https://skydex.org/orthogon-w12a-gaia-dr4-highgof-wd-dark-companions), 14 December), 6327970313008070784 and 2931128885321830400 ([Andrews](https://doi.org/10.5281/zenodo.25070507), 10 December), and 3324963367588643968 ([Skydex](https://skydex.org/2mass-j06205440-zz-ceti-binary-white-dwarf), 12 December). [Flanagan](https://doi.org/10.5281/zenodo.25001233) (9 December) listed five candidate pairs beyond 2 AU, outside the gap that models predict. We found no earlier count of the valley with DR4 orbits on arXiv, Zenodo or Skydex (29 December 2026).
+
 | Separation [AU] | Pairs | Partners per factor 10 |
 |---|---|---|
 | 0.1 to 0.6 | 57 | 1.60% (1.41 to 1.83) |

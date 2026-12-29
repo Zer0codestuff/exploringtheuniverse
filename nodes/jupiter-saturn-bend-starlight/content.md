@@ -1,4 +1,6 @@
-# Jupiter bends starlight as Einstein says, to 0.3 percent, and Saturn to about 1 percent
+# Jupiter bends starlight as Einstein says, to 0.3 percent, and Saturn to about 1 percent: an independent test with Gaia DR4
+
+**Others were first.** Two public analyses of the same Gaia data appeared on 22 December 2026, two days before this one. We did not know them and found them on 29 December. [B. Jordan](https://skydex.org/gaia-dr4-eclipse-photocenter-jupiter-audits) measured Jupiter with the same precision: gamma 0.9968 +- 0.0059, which is a bending of 0.998 +- 0.003 of the prediction. [D. Jimenez Alba](https://doi.org/10.5281/zenodo.25522651) measured Saturn (0.985 +- 0.005), Jupiter (1.029 +- 0.017), and Uranus with Neptune (0.830 +- 0.138), and reported first that stars close to Jupiter and Saturn are pulled towards the planet. This node is an independent, blind repetition for Jupiter and Saturn that agrees with general relativity. It adds a [comparison](#three-tests-with-the-same-data) and the points listed there.
 
 ![Left: bending of starlight by Jupiter and Saturn against distance on the sky. Right: the same divided by the prediction of general relativity.](figure1.png)
 
@@ -17,9 +19,24 @@
 
 Everything agrees with general relativity.
 
-**What is new.** The test is on planets. The best values of gamma we found with Jupiter as the lens are 1.01 +- 0.03 (Fomalont and Kopeikin 2008) and 0.984 +- 0.037 (Li et al. 2022), both from radio telescopes. This one is about five times more precise. For Saturn we found no published value. The 1/r law is checked from 2 to 190 radii of Jupiter and from 5 to 400 radii of Saturn.
+## Three tests with the same data
 
-**Earlier attempts.** The first bending by a planet was measured in 1988, by Jupiter on the radio source P0201+113 (Treuhaft and Lowe 1991). The Hubble telescope tried it at Jupiter (Whipple et al. 1996), but no result was published according to Abbas et al. (2022). The VLBA radio telescopes observed a quasar 1.3 arcmin from Saturn on 10 February 2009, with 1.13 milli-arcsec of bending expected (Fomalont et al. 2009, arXiv:0912.3421). They called the data reduction nearly complete; we found no final value.
+| Bending / general relativity | Jupiter | Saturn | Closest stars used |
+|---|---|---|---|
+| Radio telescopes, before Gaia DR4 | 1.005 +- 0.015 (Fomalont and Kopeikin 2008), 0.992 +- 0.019 (Li et al. 2022) | no value found | |
+| [Jordan](https://skydex.org/gaia-dr4-eclipse-photocenter-jupiter-audits), 22 December 2026 | 0.9984 +- 0.0030 | not measured | 10 radii |
+| [Jimenez Alba](https://doi.org/10.5281/zenodo.25522651), 22 December 2026 | 1.029 +- 0.017 | 0.985 +- 0.005 | 8 radii |
+| This node, 24 December 2026 | 0.9971 +- 0.0030 | 0.9986 +- 0.0083 | 45 arcsec (2 and 5 radii) |
+
+(The first two rows are converted from gamma: bending = (1 + gamma) / 2.) All three use Gaia's epochs, so they are not independent measurements, but the codes, cuts and star samples are.
+
+- **Jupiter:** Jordan and this node agree and are equally precise, about five times more than the radio values. Jordan also uses a pointing curve in each passage and planets shifted in time as a control.
+- **Why Saturn is low in Jimenez Alba's work.** Their value lies 2.9 errors below 1, which they state as an open problem. They cut stars inside 8 radii and fit no term for scattered light. Our fits without that term are low as well: 0.993, 0.989 and 0.985 with three sets of cuts and codes. With the term we get 0.999. So the deficit most likely is the planet's light, which does not stop at 8 radii, and not gravity. Their error of 0.005 does not contain this. Our 0.0083 does.
+- **Why their error for Jupiter's flattening (0.24 +- 0.35) is smaller than ours (-0.2 +- 0.9).** Both rest on the same star: it has 92% of the weight in their fit and about three quarters in ours. Their 0.35 is the formal error of a fit without scattered light. Leaving out one passage at a time, they give 0.69 to 1.77. Ours is 0.53 without scattered light and 0.92 with it. Both results decide nothing.
+
+**What this node adds** (as of 29 December 2026; we searched arXiv, Zenodo and Skydex): an analysis with hidden values; the 1/r law, checked from 2 to 190 radii of Jupiter and from 5 to 400 radii of Saturn; the place of the lens; a test of how much Gaia's pointing solution would hide; an error budget for Saturn that includes scattered light; and the trail behind Saturn at 4.6 sigma. Jordan saw a first sign of such a trail behind Jupiter (2.2 sigma between stars after and before the planet).
+
+**Earlier attempts.** The first bending by a planet was measured in 1988, by Jupiter on the radio source P0201+113 (Treuhaft and Lowe 1991). The Hubble telescope tried it at Jupiter (Whipple et al. 1996), but no result was published according to Abbas et al. (2022). The VLBA radio telescopes observed a quasar 1.3 arcmin from Saturn on 10 February 2009, with 1.13 milli-arcsec of bending expected (Fomalont et al. 2009, arXiv:0912.3421). They called the data reduction nearly complete. Jones et al. (2011, arXiv:1012.0264) used that observation to improve the position of Saturn, which takes general relativity as given; we found no value for the bending itself.
 
 **What is not new.** The Sun tests gamma far better: to 0.00002 with the Cassini spacecraft (Bertotti et al. 2003) and to 0.0001 with radio telescopes (Titov et al. 2018). Our result does not tighten that limit. It shows that a body 1,000 times lighter than the Sun, and one 3,500 times lighter, bend light by the same rule.
 
@@ -98,7 +115,7 @@ The largest single deviations are Jupiter's stars brighter than G = 12 (0.986, 2
 
 Jupiter's flattened shape should bend light by another 0.24 milli-arcsec at its edge. This has never been measured. In February 2017 Gaia's scan was planned so that a star passed close to Jupiter, for exactly this purpose (the GAREQ experiment). Abbas et al. (2022) saw the full bending of that star with a signal to noise of 50.
 
-Now the epoch data of all stars are public. We fixed the rule before looking: a detection needs 3 sigma. The result is **-0.2 +- 0.9** times the expected effect (1 expected, 0 for none). This decides nothing. About three quarters of the weight is in the one transit of the GAREQ star at 1.32 radii. That star is bent 2.0 +- 0.6% less than predicted, about 0.18 milli-arcsec, towards Jupiter. It is not alone: the second agent found that the other stars within 60 arcsec of Jupiter are pulled the same way, and the faint ones more (+0.08 +- 0.03 milli-arcsec at G 13 to 15, +0.36 +- 0.06 at G 15 to 16). Gravity acts on all stars alike, so this is light of the planet. Until it is understood that close to Jupiter, the flattening stays hidden. The main result does not need these stars: with inner cuts from 45 to 180 arcsec Jupiter's value stays between 0.994 and 0.998. Fainter stars would lower the noise only by about a quarter.
+Now the epoch data of all stars are public. We fixed the rule before looking: a detection needs 3 sigma. The result is **-0.2 +- 0.9** times the expected effect (1 expected, 0 for none). This decides nothing. About three quarters of the weight is in the one transit of the GAREQ star at 1.32 radii. That star is bent 2.0 +- 0.6% less than predicted, about 0.18 milli-arcsec, towards Jupiter. It is not alone. Jimenez Alba and Jordan reported this pull first: up to 0.5 milli-arcsec at 2 to 2.5 radii of Saturn, and about 1.8 at 1.5 to 2 radii of Jupiter (three passes). In our data the second agent found that the other stars within 60 arcsec of Jupiter are pulled the same way, and the faint ones more (+0.08 +- 0.03 milli-arcsec at G 13 to 15, +0.36 +- 0.06 at G 15 to 16). Gravity acts on all stars alike, so this is light of the planet. Until it is understood that close to Jupiter, the flattening stays hidden. The main result does not need these stars: with inner cuts from 45 to 180 arcsec Jupiter's value stays between 0.994 and 0.998. Fainter stars would lower the noise only by about a quarter.
 
 ## A trail behind Saturn
 
@@ -115,4 +132,4 @@ Stars that cross the same detector columns after Saturn are shifted towards it: 
 
 ## Sources
 
-Gaia DR4 astrometry: arXiv:2612.03167. Jupiter with radio telescopes: Treuhaft and Lowe 1991 (AJ 102, 1879), Fomalont and Kopeikin 2003 (ApJ 598, 704) and 2008 (IAU Symposium 248; its value is taken from Li et al.), Li et al. 2022 (arXiv:2111.14095). GAREQ star: Abbas et al. 2022 (arXiv:2206.09886). Hubble: Whipple et al. 1996 (BAAS 28, 1187). Saturn with the VLBA: Fomalont et al. 2009 (arXiv:0912.3421). Flattening: Crosta and Mignard 2006 (astro-ph/0512359). Sun: Bertotti et al. 2003 (Nature 425, 374), Titov et al. 2018 (value as quoted in arXiv:2606.25549).
+Same data, two days earlier: B. Jordan, Skydex, 22 December 2026 (https://skydex.org/gaia-dr4-eclipse-photocenter-jupiter-audits); D. Jimenez Alba, Zenodo 25522651, 22 December 2026 (https://doi.org/10.5281/zenodo.25522651). Gaia DR4 astrometry: arXiv:2612.03167. Jupiter with radio telescopes: Treuhaft and Lowe 1991 (AJ 102, 1879), Fomalont and Kopeikin 2003 (ApJ 598, 704) and 2008 (IAU Symposium 248; its value is taken from Li et al.), Li et al. 2022 (arXiv:2111.14095). GAREQ star: Abbas et al. 2022 (arXiv:2206.09886). Hubble: Whipple et al. 1996 (BAAS 28, 1187). Saturn with the VLBA: Fomalont et al. 2009 (arXiv:0912.3421). Flattening: Crosta and Mignard 2006 (astro-ph/0512359). Sun: Bertotti et al. 2003 (Nature 425, 374), Titov et al. 2018 (value as quoted in arXiv:2606.25549).

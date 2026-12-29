@@ -3,7 +3,7 @@
 In the northern sky the HVS Survey found 21 young stars that are fast enough to leave the Milky Way. [Han et al. (2025)](https://arxiv.org/abs/2502.00102) traced about half of them back to the Large Magellanic Cloud (LMC) and
 concluded that a black hole of about 600,000 solar masses at its centre threw them out. A black hole that sent stars to the northern sky must also have filled the sky around the LMC with fast young stars. I looked for them with Gaia DR4.
 
-**Result.** Young stars do leave the LMC at high speed, but from its whole disc (and part of those seen around it come from the neighbouring Small Magellanic Cloud). The stars above 400 km/s that a steadily active black hole must also send here are missing. The black hole is not needed for most of the northern stars. It is not excluded either.
+**Result.** Young stars do leave the LMC at high speed, but from its whole disc (and part of those seen around it come from the neighbouring Small Magellanic Cloud). The stars above 400 km/s that a steadily active black hole must also send here are missing. The black hole is not needed for most of the northern stars. It is not excluded either. (A direct search by [J. Eckert](https://doi.org/10.5281/zenodo.25416360), 19 December 2026, with the motions of stars near the centre, allows up to 780,000 solar masses at Gaia's centre, so it does not exclude 600,000 either.)
 
 ![Left: outward stars around the LMC. Middle: fast outward stars against the number a black hole needs. Right: directions of the slower stars against a disc and a central source.](figure1.png)
 

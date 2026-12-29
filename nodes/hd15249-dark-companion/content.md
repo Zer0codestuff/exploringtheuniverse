@@ -75,7 +75,7 @@ HD 15249 is at a similar distance, and its orbit is four times longer.
 - **Novelty.** No mention of this star in the December 2026 papers on dark companions that I could read
   ([2612.21716](https://arxiv.org/abs/2612.21716), [2612.09075](https://arxiv.org/abs/2612.09075), [2612.15890](https://arxiv.org/abs/2612.15890), [2612.22381](https://arxiv.org/abs/2612.22381),
   [2611.36976](https://arxiv.org/abs/2611.36976)). The first has a separate data table of 549 systems, not included in its arXiv source, that I could not check. The star appears only in lists of stars with varying proper motion
-  ([Kervella et al. 2022](https://doi.org/10.1051/0004-6361/202142146), [Brandt 2021](https://doi.org/10.3847/1538-4365/abf93c)). SIMBAD was offline.
+  ([Kervella et al. 2022](https://doi.org/10.1051/0004-6361/202142146), [Brandt 2021](https://doi.org/10.3847/1538-4365/abf93c)). SIMBAD was offline. As of 29 December 2026 neither Zenodo nor Skydex has a report on this star (searched as HD 15249, HIP 10978 and by its Gaia number).
 
 ## Tests that would settle it
 
