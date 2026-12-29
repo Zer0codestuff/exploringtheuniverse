@@ -2,7 +2,7 @@
 
 In a triple star, a close pair orbits a third star. Whether the two orbits lie in the same plane records how the system formed. Gaia DR4 now gives the outer orbit of thousands of pairs that also eclipse. Eclipses mean that we see the inner orbit nearly edge-on, so if the planes are aligned, the outer orbit should look edge-on too.
 
-An excess of edge-on outer orbits in Gaia DR4 is already published [1, 2]. Here we turn it into a measured tilt distribution over almost three decades of period ratio, using our own fits to the raw Gaia epochs of 7055 eclipsing pairs and 5500 control orbits.
+That compact triples in Gaia DR4 are mostly aligned was shown before us: Paliwal measured full three-dimensional tilts of 399 compact triples on 3 December 2026 and found 41.6% within 15 degrees, against 1.7% by chance [7]. An excess of edge-on outer orbits is also published [1, 2]. Here we turn it into a measured tilt distribution over almost three decades of period ratio, using our own fits to the raw Gaia epochs of 7055 eclipsing pairs and 5500 control orbits.
 
 ![Alignment against period ratio, and the eclipse-depth test](figure1.png)
 
@@ -52,7 +52,9 @@ This also offers an explanation for an earlier puzzle. One study found that the 
 
 The direction of the trend was known. Tokovinin (2026) found more alignment in compact triples and around less massive stars, from 278 resolved triples and 371 with eclipsing pairs [3]. Borkovits and co-workers found a second group near 40 degrees among 62 Kepler triples [4]. A Zenodo record finds an edge-on share within 5.7 degrees of 32% for ratios below 300, against 9% in controls [1]. Another measures full three-dimensional tilts for several hundred compact triples (492 systems in the version of 21 December 2026), finds most of them aligned, and lists eleven retrograde candidates [5].
 
-New here are the tilt distribution by period ratio up to 10,000 with controls fitted by the same code, the eclipse-depth test, and the separate effects of the two periods and the mass.
+Two studies appeared with or after ours. Fung (22 December, the same day) finds that alignment decays from compact to wide systems in 2,333 triples with two Gaia orbits [8]. Mitra and Cao (26 December) study 929 such systems [9]. Both use Gaia's own orbits of the inner pair, not eclipses, so they are independent of our method.
+
+As of 29 December 2026 we found no earlier work (searched: Zenodo, Skydex, arXiv, Flywheel) with the tilt distribution by period ratio up to 10,000 with controls fitted by the same code, the eclipse-depth test, and the separate effects of the two periods and the mass.
 
 ## Method
 
@@ -66,3 +68,6 @@ We refitted the raw epochs of 7923 outer orbits of the DR4 catalogue, with the l
 4. Borkovits et al. 2016: arXiv:1510.08272
 5. Phase-locked along-scan astrometry in Gaia DR4: doi:10.5281/zenodo.25488115
 6. Gaia DR4 (ESA/DPAC); TESS light curves from MAST
+7. Paliwal 2026, Skydex: https://skydex.org/tyc-4192-01243-1
+8. Fung 2026, Skydex: https://skydex.org/gaia-dr4-3d-triple-architecture-zlk-transition
+9. Mitra and Cao 2026: doi:10.5281/zenodo.25660628

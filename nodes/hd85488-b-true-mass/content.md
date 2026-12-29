@@ -4,6 +4,8 @@ Binnenfeld [1] announced HD 85488 b on 2026-12-16 from 34 Keck/HIRES velocities:
 
 We found the same planet from the other side. Our blind search of raw Gaia epochs flagged the star before we knew of the paper. The two detections are independent, and together they fix the full orbit.
 
+Two other works contain the Gaia signal. The result tables of Ghavami (13 December 2026, [Zenodo](https://doi.org/10.5281/zenodo.25138179)) list a period of 387 days for this star, but that search left out all periods of 345 to 390 days and does not name it as a candidate. Pereira (27 December, after us, [Zenodo](https://doi.org/10.5281/zenodo.25696695)) fitted Gaia and velocities together and found about 2.0 Jupiter masses and 403 days, in agreement with us. As of 29 December 2026 we found no true mass published before ours (searched: Zenodo, Skydex, arXiv, Flywheel).
+
 ![Folded star motion and velocities](figure1.png)
 
 *Gaia motion (left, centre) and HIRES velocities (right), folded on the joint period. Light lines are posterior draws.*

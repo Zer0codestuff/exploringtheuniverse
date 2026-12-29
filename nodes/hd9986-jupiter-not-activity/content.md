@@ -4,6 +4,8 @@ HD 9986 (HIP 7585, Gaia DR4 2585856120791459584) is a near twin of the Sun at 25
 
 Activity cannot move the light centre of this star by 0.16 mas: its whole disc is only 0.36 mas wide. Gaia can therefore decide.
 
+As of 29 December 2026 we found no earlier claim that the planet is real (searched: Zenodo, Skydex, arXiv, Flywheel). On 12 December 2026 a DR4 search still set the star aside because of the activity flag and the reported speckle companion ([Sharma, Zenodo](https://doi.org/10.5281/zenodo.25111781)). After us, on 27 December, Mitra and Cao reached our conclusion from the same Gaia epochs: 0.97 (+0.07, -0.06) Jupiter masses, 8.41 years, eccentricity 0.23 ([Zenodo](https://doi.org/10.5281/zenodo.25688754)). This agrees with the values below.
+
 ![Star motion and velocities](figure1.png)
 
 *Left and centre: Gaia motion after removing parallax and proper motion, in nine time bins, with the joint orbit (dark) and posterior draws (light). Right: public velocities, 1997 to 2019.*

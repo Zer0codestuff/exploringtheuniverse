@@ -4,6 +4,8 @@ Gaia sees a planet as a wobble in its host's light. Two brown dwarfs of nearly e
 
 Gaia's DR4 planet catalogue lists 93 candidates around hosts below 0.1 solar masses [1]. For 13 of them the catalogue mass is that of a brown dwarf (the paper counts 14). For 12 of those 13 it assumes a fixed host mass of 0.05 solar masses and gives a planet probability of at most 0.5. Its authors show that one, GJ 1001 BC (here LHS 102 BC), is a known twin, and say that the inner orbit of the known pair 2MASS J0700+3157 may be spurious. We applied the brightness test to all of them, searched the raw epochs of every ultracool dwarf (M7 and later) within 40 pc ourselves, and then looked for the second star directly in Gaia's raw images.
 
+As of 29 December 2026 we found no earlier brightness test of these hosts and no earlier claim about 2MASS J2314+6939 (searched: Zenodo, Skydex, arXiv, Flywheel). LP 655-48 b, one of the hosts that pass our tests, was shown to be a dark companion before us by Kronander on 16 December 2026, with Gaia image statistics, Keck images and spectra ([Skydex](https://skydex.org/lp-655-48-gaia-dr4-cold-giant)).
+
 ![Brightness test](figure1.png)
 
 *Left: signals from our own search with periods of 100 to 1400 days. Heavier hosts, searched with the same code, are the control. Right: Gaia's candidate hosts against all ultracool dwarfs. The last bar collects 2.4 and above.*

@@ -4,6 +4,8 @@ Core accretion should struggle to build giant planets around the smallest stars.
 
 Gaia DR4 allows a count. Gaia's own analysis gives a planet rate only for Sun-like stars [4]. We found no completeness-corrected DR4 rate for M dwarfs through 2026-12-23. A study of Gaia's planet catalogue [6] reports a near absence of giant planets around stars below 0.6 solar masses. It names two possible reasons: the catalogue's selection, or a mass limit for planets that falls steeply with stellar mass. Our search does not use that selection.
 
+As of 29 December 2026 we found no earlier rate against stellar mass within M dwarfs from DR4 (searched: Zenodo, Skydex, arXiv, Flywheel). A Skydex entry of 16 December gives mass limits for 1,197 M dwarfs within 20 pc, but no rate ([link](https://skydex.org/gaia-dr4-life-m-dwarf-companion-limits)). Single planets of our list were studied by others: LP 655-48 b (GJ 10655) by Kronander on 16 December, before us, with 0.50 Jupiter masses and 1134 days ([Skydex](https://skydex.org/lp-655-48-gaia-dr4-cold-giant)); GJ 12961 b (G 261-23) by Mitra and Cao on 28 December, after us, with 0.91 (+0.13, -0.11) Jupiter masses and 1163 days ([Zenodo](https://doi.org/10.5281/zenodo.25738294)).
+
 ![Planets and rates](figure1.png)
 
 *Left: detected planets, the mass at which half of injected planets are found, and the predicted maximum mass at 1 au [3]. Right: corrected rates with 68% intervals. Labels count planets. The 0.3 to 3 and 1 to 13 ranges overlap.*
@@ -56,7 +58,7 @@ GJ 11758 b appears new as an orbit. Its false-alarm probability is 2e-5 for that
 
 ## What could still be wrong
 
-- **Pairs.** GJ 773 B (5.8 Jupiter masses if dark), counted in our first version, is a pair: second light 0.23 +- 0.04. So are GJ 11062, GJ 11045 and Gaia DR4 779689606794219136, which the image cut had already removed. GJ 12531, suspected because it is 0.56 magnitudes too bright for its colour, is single (0.016 +- 0.012).
+- **Pairs.** GJ 773 B (5.8 Jupiter masses if dark), counted in our first version, is a pair: second light 0.23 +- 0.04. So are GJ 11062, GJ 11045 and Gaia DR4 779689606794219136, which the image cut had already removed. GJ 11045 was announced on 28 December 2026 as a planet of 9.3 Jupiter masses (Gaia-ASOI-00037 b, [Zenodo](https://doi.org/10.5281/zenodo.25738294)). The raw images speak against that: they show a second light of 0.17 +- 0.03, as a pair of similar stars would, where a planet gives zero. GJ 12531, suspected because it is 0.56 magnitudes too bright for its colour, is single (0.016 +- 0.012).
 - **Open hosts.** GJ 1080 A and GJ 10241 have orbits too small for the window test, and GJ 317, GJ 649, GJ 11605 and Gaia DR4 1699770557644460160 are too bright for it. GJ 317 b and GJ 649 b are confirmed by velocities. The others count only for stars above 0.2 solar masses.
 - **The added planet**, around Gaia DR4 1699770557644460160 (0.53 solar masses, 23.5 pc), has a period close to the end of the range: 1464 days (1321 to 1777) and 0.37 Jupiter masses (0.31 to 0.46). It counts at its best fit, 1329 days and 0.66.
 - **GJ 10241** (star of 0.37, 114 days) has an orbit so eccentric that its mass is loosely tied: fits with eccentricity 0.8 to 0.95 are almost equally good and give 6 to 16 Jupiter masses, with a posterior median of 5.4 (4.5 to 7.0). It counts at its best-fit 10.9, as injected planets do. Without it the 1 to 13 rate of the larger stars is 0.41% (0.28 to 0.58).

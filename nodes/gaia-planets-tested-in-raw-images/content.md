@@ -2,6 +2,8 @@
 
 Gaia DR4 lists 7260 stars whose light traces a small orbit, as a planet would make it [1]. Two similar stars in orbit can do the same: their light nearly balances, and the common centre of light moves very little. Gaia judges this risk from the brightness of the star alone. We used a direct test: a pair stretches Gaia's image along the line that joins the two stars, and that line turns with the orbit.
 
+Marquart proposed this use of the images before us [4]. Two of our 241 planets were vetted by others earlier: HIP 64443 b was confirmed with CORALIE velocities by Sharma on 11 December 2026 ([Skydex](https://skydex.org/hip-64443-b)), and Kronander excluded a pair of stars for LP 655-48 (GJ 10655) with images and spectra on 16 December ([Skydex](https://skydex.org/lp-655-48-gaia-dr4-cold-giant)). Others studied single stars of our list before us without excluding a pair of stars by images or spectra: HD 221231 (Rolland, 10 December, [Zenodo](https://doi.org/10.5281/zenodo.25074452)), HD 108572 (Semedo, 14 and 18 December, [Zenodo](https://doi.org/10.5281/zenodo.25358432)) and GJ 3702 (Ozturk, 16 December, [Zenodo](https://doi.org/10.5281/zenodo.25069328)). For the other 239 we found no earlier test against pairs as of 29 December 2026 (searched by star number and name: Zenodo, Skydex; by topic: arXiv, Flywheel).
+
 ![Calibration and planets](figure1.png)
 
 *Left: share of pairs measured in the images against the share that Gaia's published probabilities imply. Right: companions below 13 Jupiter masses that pass the tests, 478 in all.*
@@ -9,7 +11,7 @@ Gaia DR4 lists 7260 stars whose light traces a small orbit, as a planet would ma
 ## Result
 
 - **Few likely planets are pairs of stars.** Among the 2306 candidates with a published planet probability above 0.5, pairs are **0.9%** (95% range 0.3 to 1.8). Gaia's probabilities imply 11%.
-- **241 planets are validated here for the first time.** For each one the chance of a stellar pair is below 1%, the orbit is found again by our own search, the period is safe, and the mass stays below 13 Jupiter masses at 2 sigma. Masses run from 0.34 to 11.2 Jupiter masses, periods from 330 to 2506 days; 14 lie within 25 pc and 19 orbit stars below 0.3 solar masses. All were already published as Gaia candidates; what is new is the test.
+- **241 planets are validated here, 239 of them for the first time as far as we know.** For each one the chance of a stellar pair is below 1%, the orbit is found again by our own search, the period is safe, and the mass stays below 13 Jupiter masses at 2 sigma. Masses run from 0.34 to 11.2 Jupiter masses, periods from 330 to 2506 days; 14 lie within 25 pc and 19 orbit stars below 0.3 solar masses. All were already published as Gaia candidates; what is new is the test.
 - **The stars move as predicted.** Gaia's velocities were not used for these orbits. Stacked over 258 planets not known before, they show 0.93 (0.81 to 1.05) of the predicted motion. None of 1000 runs with shifted orbital phases comes close (ln likelihood ratio 14.7 against at most 7.1).
 
 ## Corrected probabilities
@@ -56,6 +58,7 @@ Our orbits use the same Gaia measurements as the catalogue. Finding a period aga
 - Line broadening, with neither images nor astrometry: two stars on these orbits would widen the lines from 8.7 to about 12.7 km/s. For 975 likely planets the width is 8.7, which gives 2.4% pairs (0.5 to 4.9).
 - Without any model of a pair: the second light of likely planets is 0.004 +- 0.006 of what pairs would show.
 - Known planets with long periods: 35 of 37 agree within 25%.
+- **A later independent test of the periods.** Baacke compared Gaia orbits with the motion since Hipparcos (1991) on 29 December 2026 ([Zenodo](https://doi.org/10.5281/zenodo.25754779)). Of our 241 planets 34 are in that table. For 32 nothing conflicts. **HD 123689** (1658 days) and **HD 118448** (1229 days) conflict at more than 3 sigma: a second companion, or a wrong period. For HD 123689 a joint fit rejects periods within 25% of the published one. This fits our estimate of about two wrong periods. The same author finds evidence for a second companion at Gaia DR4 5053432480088544640 and 1054163580654597760, both among our 241 ([Zenodo](https://doi.org/10.5281/zenodo.25721739)).
 
 ## Nearest planets validated here
 
@@ -74,7 +77,7 @@ The images of the six M dwarfs were first tested in our [node on M dwarfs](../gi
 ## Limits
 
 - The images decide 1433 of the 7260 candidates. "Undecided" says nothing against a planet.
-- Periods beyond 1500 days are soft: a wrong period in 15% of trials up to 2000 days and 34% above. Such planets are in the table with a note and are not among the 241.
+- Periods beyond 1500 days are soft: a wrong period in 15% of trials up to 2000 days and 34% above. A planet whose own trials gave a wrong period more than once in 20 is in the table with a note and is not among the 241. Of the 241, 66 have periods beyond 1500 days.
 - For most planets a companion of unusual light cannot be excluded by the image alone. For 13 planets the mass is below 13 Jupiter masses whatever the light.
 - Several cuts were added after the first look (static width, opposite width, velocity scatter, period safety). They only remove planets.
 - The velocity stack over all orbits, before cuts on period, eccentricity and scatter, gave 0.81 +- 0.07.

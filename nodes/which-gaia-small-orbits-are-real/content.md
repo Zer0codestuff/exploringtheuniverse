@@ -10,6 +10,8 @@ Gaia finds companions from the small wobble of a star on the sky. Many December 
 
 Gaia also measured the velocity of the brighter stars at every visit. For the solution types tested here the velocities did not enter the orbit. If the orbit is right, it predicts the velocity curve except for its sign.
 
+**Two independent studies published after ours (23 December 2026) agree.** Li tested 6,585 orbits with Gaia velocities on 24 December [on Skydex](https://skydex.org/gaia-dr4-substellar-orbits-velocity-test): of the pile-up at 1600 to 1900 days about half is false, below 100 days most are. A follow-up of 27 December covers 314,149 orbits of all masses. Baacke used a different test on 29 December [on Zenodo](https://doi.org/10.5281/zenodo.25754779), the motion of the stars since Hipparcos (1991): 52% of 855 periods of 1500 to 2200 days are rejected, against 5% in a control group. As of 29 December 2026 we found no earlier test of these orbits as a class (searched: Zenodo, Skydex, arXiv, Flywheel).
+
 ## Test
 
 For each star we predict the velocity curve from the published orbit and measure one number, the ratio of the measured to the predicted swing. We use 45,911 stars with DR4 epoch velocities. Classes (solution type, period, significance = size of the orbit over its error), cuts, pass criteria and a forecast were written down before the velocities were opened. The 104 stars of an earlier look were left out of the frozen test.

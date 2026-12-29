@@ -12,7 +12,7 @@ The wobble of a star gives the mass of its companion if the companion is dark. I
 
 ## The clearest case
 
-2MASS J16371189+6435475 (Gaia DR4 1635111852228375168, TIC 198238568) is a red dwarf of 0.18 solar masses, 29.5 parsecs away. We found no paper on it. We fitted its raw Gaia epochs (102 transits, 50 visits):
+2MASS J16371189+6435475 (Gaia DR4 1635111852228375168, TIC 198238568) is a red dwarf of 0.18 solar masses, 29.5 parsecs away. We found no earlier text on it as of 29 December 2026 (searched by all names and by star number: Zenodo, Skydex, arXiv, Flywheel). We fitted its raw Gaia epochs (102 transits, 50 visits):
 
 | Quantity | Value |
 |---|---|

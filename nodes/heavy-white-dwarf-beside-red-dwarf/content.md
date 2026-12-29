@@ -12,7 +12,7 @@ The riddle is sharpest at 0.95 to 1.2 solar masses, too light for a normal neutr
 
 ## The system
 
-Gaia DR4 312030271703261440 is a red dwarf of 0.42 solar masses, 165 parsecs away. The GAMS catalogue contains its orbit. We found no earlier claim about the star under any of its names (arXiv, Zenodo, VizieR, web; SIMBAD was offline).
+Gaia DR4 312030271703261440 is a red dwarf of 0.42 solar masses, 165 parsecs away. The GAMS catalogue contains its orbit. We found no earlier claim about the star under any of its names as of 29 December 2026 (arXiv, Zenodo, Skydex, VizieR, Flywheel, web; SIMBAD was offline). Two related lists do not contain it: Flanagan, 15 December, 171 cool stars with the light of a white dwarf ([Zenodo](https://doi.org/10.5281/zenodo.25250427)), and Pieck, 28 December, a GALEX search of 10,417 orbits of the GAMS catalogue with 20 hot white dwarfs, the five heavy ones all on eccentric orbits ([Zenodo](https://doi.org/10.5281/zenodo.25700619)). A third, Cao et al., 26 December, reports six very heavy white dwarfs in Gaia orbits; its files are not public, so we cannot say if our star is among them ([Zenodo](https://doi.org/10.5281/zenodo.25666710)).
 
 | | |
 |---|---|
@@ -74,7 +74,7 @@ The two white dwarfs formed together, so their ages should agree. If one star ma
 - **Heavy white dwarfs in binaries.** The companion of HR 8210 (IK Pegasi) has 1.08 to 1.24 solar masses and is seen in the far ultraviolet ([Vennes and Kawka 2008](https://arxiv.org/abs/0806.4742)), on an orbit of 22 days. Five companions near 1.2 with orbits of weeks are known only from their pull ([Yamaguchi et al. 2024](https://arxiv.org/abs/2309.15905)). In Gaia orbits near 1 au, massive white dwarfs are ten times rarer than among single stars ([Hallakoun et al. 2024](https://arxiv.org/abs/2311.17145)).
 - **The same test on neutron star candidates.** Swift looked at four wide ones from Gaia DR3 and saw no ultraviolet excess ([Sbarufatti et al. 2024](https://arxiv.org/abs/2404.16170)). The authors of the GAMS catalogue have announced a test with GALEX.
 
-So our star is not the first of its kind. New are this system, the second one that we know of; the proof that a companion from the group of 0.95 to 1.2 is a heavy white dwarf; and the wide third star, which gives the age and rules out a strong kick. Two equal white dwarfs are excluded here. A heavy one with a light, cold one, as preferred for the published system, is not fully excluded.
+So our star is not the first of its kind. New are this system, the second one that we knew of when this page was written on 24 December 2026 (Pieck listed five white dwarfs of 0.9 solar masses or more with ultraviolet light on eccentric orbits four days later); the proof that a companion from the group of 0.95 to 1.2 is a heavy white dwarf; and the wide third star, which gives the age and rules out a strong kick. Two equal white dwarfs are excluded here. A heavy one with a light, cold one, as preferred for the published system, is not fully excluded.
 
 ## What could still be wrong
 
@@ -93,6 +93,6 @@ A spectrum from 350 to 450 nm shows the broad hydrogen lines of the hidden star 
 
 ## Reproduce
 
-`python verify.py` downloads the raw epochs, the Swift images, the catalogues and the cooling tables, and repeats every fit (about 20 minutes). The table `data/galex_split.csv` (the separated GALEX light) was made from the raw count images with `hw1galex.py`. The table `data/centre_pull.csv` (how a second point of light shifts the measured centre) was made from Gaia's raw image windows with the programs `hwfourth.py` and `hwtab.py` in `programs/planets/src` of the [repository](https://github.com/Zer0codestuff/exploringtheuniverse). `figure.py` draws the figure.
+`python verify.py` downloads the raw epochs, the Swift images, the catalogues and the cooling tables, and repeats every fit (about 20 minutes). The table `data/galex_split.csv` (the separated GALEX light) was made from the raw count images with `hw1galex.py`. The table `data/centre_pull.csv` (how a second point of light shifts the measured centre) was made from Gaia's raw image windows with the programs `hwfourth.py` and `hwtab.py` in `programs/planets/src` in our public repository. `figure.py` draws the figure.
 
 Models: Bedard et al. 2020 and the Montreal group; La Plata group; spectra by Koester 2010. Swift zero points: Breeveld et al. 2011. Gravity and brightness of the wide white dwarf agree with Gentile Fusillo et al. 2021 (0.81 solar masses, 14,000 K).

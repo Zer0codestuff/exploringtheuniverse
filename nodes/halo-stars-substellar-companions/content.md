@@ -2,6 +2,8 @@
 
 Giant planets are rare around stars poor in heavy elements. If heavy planets and brown dwarfs formed the same way, the old, metal-poor stars of the Milky Way's halo should almost lack them. We searched the raw Gaia DR4 epochs of 4514 halo stars and two disc samples of the same size for companions of 5 to 80 Jupiter masses, and used Gaia's raw images and spectra to weed out twin stars, which fake such companions.
 
+As of 29 December 2026 we found no earlier rate for halo stars from DR4 (searched: Zenodo, Skydex, arXiv, Flywheel). Single halo candidates were listed before us on Skydex between 14 and 19 December; 20 of our 183 halo companions of any mass are in those lists. Fung reported on 21 December, for stars of the disc, that the metallicity of the hosts changes at 20 to 21.5 Jupiter masses ([Skydex](https://skydex.org/gaia-dr4-two-stage-substellar-formation-transition)). That claim concerns our lower box, where our data decide nothing.
+
 ![Rates and exponents](figure1.png)
 
 *Left: share of stars with a dark companion on periods of 100 to 2500 days. The dashed line is how the rate of giant planets around Sun-like stars falls with metallicity. Right: the exponent that our halo and thin-disc rates allow.*
@@ -42,7 +44,7 @@ We also compared 523 stars on Gaia-Enceladus orbits, or 936 including retrograde
 
 ## The best single case
 
-Gaia DR4 1732989587058316800 (G 15.4, 71 pc) moves backwards around the Galaxy at 362 km/s relative to the local disc. Gaia lists it as candidate ASOI-02496. Its wobble fits a companion of 7 Jupiter masses (68%: 5.9 to 13.6; 95%: 5 to 55) on an orbit of 5.4 years or longer. We can say that it is probably dark, not that it is a planet:
+Gaia DR4 1732989587058316800 (G 15.4, 71 pc) moves backwards around the Galaxy at 362 km/s relative to the local disc. Gaia lists it as candidate ASOI-02496, and Barber published it before us, on 14 December 2026, as LP 576-37 with 4.6 to 5.3 Jupiter masses, also without excluding a twin ([Skydex](https://skydex.org/gaia-dr4-extragalactic-lp-730-23), [Zenodo](https://doi.org/10.5281/zenodo.25225868)). Its wobble fits a companion of 7 Jupiter masses (68%: 5.9 to 13.6; 95%: 5 to 55) on an orbit of 5.4 years or longer. We can say that it is probably dark, not that it is a planet:
 
 - the spectrum puts the star on the single sequence (0.0 mag, where a pair needs about -0.7);
 - it is already 1.4 mag fainter than quiet stars of the same colour near its listed metallicity, and a pair would need two stars each fainter by another 0.75 mag. Only 2 of 73,000 nearby stars of its colour are that faint;

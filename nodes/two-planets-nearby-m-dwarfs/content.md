@@ -1,8 +1,10 @@
 # Two cold planets around nearby red dwarfs
 
-Gaia DR4 lists only an acceleration for GJ 10840 (HIP 28035, Gaia DR4 2910909931633597312) and GJ 362 (HIP 47650, 1071195187567668480). We find no planet claim under any of their names in the NASA Exoplanet Archive, the DR4 papers or arXiv through 2026-12-21.
+Gaia DR4 lists only an acceleration for GJ 10840 (HIP 28035, Gaia DR4 2910909931633597312) and GJ 362 (HIP 47650, 1071195187567668480). We find no planet claim under any of their names in the NASA Exoplanet Archive, the DR4 papers or arXiv through 2026-12-21, nor on Zenodo or Skydex before that date (searched on 29 December 2026). Pereira found GJ 362 b independently on 27 December, with about 0.2 Jupiter masses and 5.6 years ([Zenodo](https://doi.org/10.5281/zenodo.25696695)), which agrees with the values below within the errors of the period.
 
-Two additions turn the accelerations into orbits: a correction for the colour-dependent offset between Gaia's two telescopes, which reaches 0.2 mas for red stars, and the 1991 Hipparcos position [1].
+Ghavami described the colour-dependent error of Gaia's red dwarf epochs before us, on 13 December 2026, with a correction and 34 candidates ([Zenodo](https://doi.org/10.5281/zenodo.25138179)). GJ 10840 and GJ 362 are not among these candidates. The result tables show a signal for GJ 10840 at the edge of the searched periods, 3000 days.
+
+Two additions turn the accelerations into orbits: our own correction for the colour-dependent offset between Gaia's two telescopes, which reaches 0.2 mas for red stars, and the 1991 Hipparcos position [1].
 
 ![GJ 10840](figure1.png)
 ![GJ 362](figure2.png)
