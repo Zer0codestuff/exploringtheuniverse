@@ -62,6 +62,8 @@ astronomers think. Findings target the Flywheel problem "Mapping the Universe" (
 ## Evidence standard
 - Positive control first: recover a known object with the same code before searching for a new one.
 - Every claim needs an injection-recovery or null-permutation false-alarm rate that includes the look-elsewhere effect.
+- Completeness: run the IDENTICAL test on the data with the planted signal, scrambled null included. A real signal raises its own scrambled null (18.9 against 6.8 in one case), so injections judged
+  against the null of the quiet star give a completeness that is too high and rates that are too low. Always check the injections with real known objects as well.
 - Try to kill your own candidate: scan-angle systematics, blends, neighbours, duplicated sources, wrong noise model, prior literature
   (SIMBAD, VizieR, arXiv through today, Zenodo, Skydex and the existing Flywheel nodes). Search every alias of a star (HD, HIP, GJ, TYC, 2MASS, Gaia).
 - Many DR4 finds appear on Zenodo (`https://zenodo.org/api/records?q=...`) and in the public collection Skydex days before any paper. Local copy of its texts:
