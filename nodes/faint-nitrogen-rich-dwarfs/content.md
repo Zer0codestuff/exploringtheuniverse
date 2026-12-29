@@ -18,12 +18,22 @@ If something covers half of a star, the star looks half as bright, and its spect
 
 ## This kind of star was already known
 
-A public, AI-run project that is not peer reviewed ([DreamScale123/tyc-1463-557-1](https://github.com/DreamScale123/tyc-1463-557-1), December 2026) found 27 CN-strong dwarfs about 0.75 magnitudes below the main sequence with LAMOST spectra. The credit for the class goes there. One star is on both lists. What is new here:
+A public, AI-run project that is not peer reviewed ([DreamScale123/tyc-1463-557-1](https://github.com/DreamScale123/tyc-1463-557-1), December 2026) found 27 CN-strong dwarfs about 0.75 magnitudes below the main sequence with LAMOST spectra. The credit for the class goes there. Two stars are on both lists: Gaia DR4 2860377030053811200, one of the 27, and 3337411930859114368, one of seven edge cases there. The same project had also noted two of our other faint stars, 503157690766684032 (as a near miss, not studied) and 4680412027810359424. H. Wasserbaech ([Skydex](https://skydex.org/dwarfs-too-faint-for-their-distance), first version 23 December 2026) found 39 more faint dwarfs with strong CN and sodium in LAMOST spectra and compares all these lists. What is new here:
 
 - stars found over the whole sky, without the CN band and without any archive value that uses the distance,
 - the CN excess in a second instrument at other wavelengths,
-- bright and near members, such as StKM 1-522 (36 parsecs, G = 10.7) and Gaia DR4 503157690766684032 (92 parsecs, G = 10.2),
-- the limit on covered stars.
+- bright and near members, above all StKM 1-522 (36 parsecs, G = 10.7). J. Jewiss had it on a list of 22 unexplained faint stars on 13 December 2026, as needing a spectrum; its strong CN is new,
+- a limit on covered stars from their own spectra for 27 times more stars than the search of J. Jewiss.
+
+**Earlier limits on covered stars**, as of 29 December 2026, after a search in arXiv, Zenodo, GitHub and Skydex:
+
+| Who | Stars | Limit (95%) |
+|---|---|---|
+| Zackrisson et al. 2018 | 8,441, the first search of this kind | their best case, TYC 6111-1162-1, is a double star |
+| DreamScale123, 7 December 2026 | LAMOST and Gaia, from the gravity in the spectra | fewer than about 6 in 100,000 are normal-size stars that hide half or more |
+| J. Jewiss, 13 December 2026 ([Zenodo](https://doi.org/10.5281/zenodo.25160161)) | 20,854 stars of types F, G and K within 100 parsecs | fewer than 14 in 100,000 hide 90% |
+| *this node*, 24 December 2026 | 558,846 | fewer than 1.6 in 100,000 hide 70% |
+| H. Wasserbaech, 23 December 2026, compared with ours later | 783,289, LAMOST | fewer than about 1 in 8,000 hide 90% |
 
 ## A test that failed: the gravity
 

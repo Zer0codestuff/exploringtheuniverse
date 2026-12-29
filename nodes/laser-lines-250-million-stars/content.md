@@ -1,6 +1,6 @@
 # No convincing laser line in the spectra of 250 million stars; one weak line has no explanation
 
-A laser pointed at us would put one very narrow bright line on the spectrum of its star. Natural light rarely does this outside a short list of known wavelengths. Gaia DR4 published 250,022,127 star spectra between 846 and 870 nm [1]. We searched every one of them for such a line.
+A laser pointed at us would put one very narrow bright line on the spectrum of its star. Natural light rarely does this outside a short list of known wavelengths. Gaia DR4 published 250,022,127 star spectra between 846 and 870 nm [1]. We searched every one of them for such a line. We were not the first to look for lasers in Gaia spectra, but the first we know of to search all of them, see "Earlier searches".
 
 ![Search](figure1.png)
 
@@ -132,7 +132,25 @@ A galaxy is worth the test: from published counts [6] we expect about 1.5 emissi
 - The line must be steady in the frame used by Gaia. Spectra are moved to rest in the frame of the star. A sender who corrects for the motion of the Earth gives a line that stays sharp. One fixed to a planet with an orbital speed above about 25 km/s smears out.
 - The distances and the power table are for the 19.3 million stars within 1000 parsecs that have a valid velocity. The other stars were searched too, but have no limit here.
 - The reasons for the last lines were found by eye. Where a velocity was wrong, we fitted it again.
-- Earlier searches: 5600 stars at Keck with better spectra and a much wider range [2], 2821 stars with HARPS [3]. They reach lower powers per star; this one has about 45,000 times more stars.
+- A line that is on in only a few visits is averaged away. That includes the two single flashes at 865.58 nm that C. Buccellato reported for TYC 5808-328-1. Follow-ups on Skydex reproduce the two spikes and find them not significant.
+
+## Earlier searches
+
+As of 29 December 2026, after a search in arXiv, Zenodo, GitHub and Skydex. The projects from 2026 are AI-assisted and not peer reviewed, like this node.
+
+| Who | Spectra | Result |
+|---|---|---|
+| Tellis and Marcy 2017 [2] | 5,600 stars at Keck, 364 to 789 nm | none; lower powers per star and a much wider range than here |
+| Fields and Goodman 2025 [3] | 2,821 stars with HARPS | none confirmed |
+| C. C. Norton, [seti-tools](https://github.com/CharlesCNorton/seti-tools), October 2026 | **mean Gaia spectra** (DR3) of 2,363 stars within 75 parsecs; also HARPS, ESPRESSO, APOGEE, GALAH, DESI, LAMOST | none; 70 kW through 10 m at the typical star |
+| [C. Buccellato](https://skydex.org/tyc-5808-328-1-gaia-dr4-865nm-transient), 12 December 2026 | **single Gaia visits** (DR4) of 628,969 stars | no star with three or more; fewer than 1 in 23,000. The first limit from Gaia that we know of |
+| [R. Pinho](https://skydex.org/desi-dr1-laser-line-search), 13 December 2026 | DESI, 236,840 stars | no convincing line |
+| [J. Aparicio](https://skydex.org/eso-espresso-harps-40star-laser-limits), 14 December 2026 | 40 near stars with ESPRESSO and HARPS | none, down to 48 W |
+| [B. Jordan](https://skydex.org/gaia-dr4-23m-rvs-emission-dpac-bug-dib-map), 22 December 2026 | 22.9 million **mean Gaia spectra**, for calcium and hydrogen emission, not for lasers | 159 emission-line stars; noted before us that Gaia gives many of them a wrong velocity, as the Gaia paper [1] also says |
+| *this node*, 24 December 2026 | all 250 million mean Gaia spectra | one weak line open; fewer than 1 in 53,000 within 100 parsecs |
+| [O. Colegrove](https://skydex.org/no-clear-laser-line-865698-stars), 28 December 2026, after us | 865,698 **mean Gaia spectra**, to weaker lines (5 sigma) | no clear line, one other weak line open |
+
+What is new here is the size, about 290 times the largest other search of Gaia's mean spectra for lasers, the limit in transmitter power, and the list of every line with its cause. Our by-product on calcium stars has one star in common with the published table of B. Jordan (Gaia DR4 3220661529910667904).
 
 ## Data and check
 
