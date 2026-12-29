@@ -1,0 +1,12 @@
+"""Goal K: DR4 gives 94,000 stars a second, alternative orbit. Do the companion masses change if it is used? Input: data/dynamics/cut/vdiag_orb.parquet (all orbit rows of the listed stars)."""
+import pandas as pd, numpy as np, sys; sys.path.insert(0, "nodes/stars-cut-short-missing-at-1-au"); import verify as V
+o = pd.read_parquet("data/dynamics/cut/vdiag_orb.parquet"); c = pd.read_csv("nodes/stars-cut-short-missing-at-1-au/companions.csv")
+t = [o[k + "_thiele_innes"].astype(float) for k in "abfg"]; u = sum(x * x for x in t) / 2; v = t[0] * t[3] - t[1] * t[2]; o["a0"] = np.sqrt(u + np.sqrt((u * u - v * v).clip(lower=0))).fillna(o.semi_major_axis); o["P"] = o.period / 365.25; o["e"] = o.eccentricity; o["sig"] = o.significance; K = ["source_id", "a0", "P", "parallax", "sig", "e"]
+alt = o.solution_type.str.startswith("OrbitalAlternative"); m = o[o.solution_type.isin(["Orbital", "AstroSpectroSB1"])].drop_duplicates("source_id")[K]; q = o[alt].drop_duplicates("source_id")[K]
+x = c[["source_id", "group", "red_dwarf_mass", "companion_mass_if_dark", "G", "K"]].merge(m, on="source_id").merge(q, on="source_id", how="left", suffixes=("", "_a")); d = lambda a, p, P: V.dark((a / p / P**(2 / 3)).values, x.red_dwarf_mass.values)
+x["mm"] = d(x.a0, x.parallax, x.P); x["ma"] = np.where(x.a0_a.notna(), d(x.a0_a, x.parallax_a, x.P_a), np.nan); print("main solution against the list: largest difference", (x.mm - x.companion_mass_if_dark).abs().max().round(4))
+y = x[x.a0_a.notna()]; print("with an alternative:", y.group.value_counts().to_dict()); print("relative change of period, 10/50/90/100%:", (y.P_a / y.P - 1).abs().quantile([.1, .5, .9, 1]).round(4).tolist(), "of mass:", (y.ma - y.mm).abs().quantile([.1, .5, .9, 1]).round(4).tolist())
+print(y[((y.P_a / y.P - 1).abs() > .05) | ((y.ma - y.mm).abs() > .03)][["source_id", "group", "P", "P_a", "e", "e_a", "mm", "ma", "sig", "sig_a"]].round(3).to_string())
+g = ~x.group.str.startswith("too blue"); W = lambda z: [int(((z > V.edge(x.red_dwarf_mass.values)) & (z < .47) & g).sum()), int((z.between(.47, .52) & g).sum()), int((z.between(.52, .75) & g).sum())]
+print("light / between / ordinary: main", W(x.mm), "| alternative where it exists", W(x.ma.fillna(x.mm)), "| alternative where more significant", W(x.mm.where(~(x.sig_a > x.sig), x.ma)), "| only stars without an alternative", W(x.mm.where(x.ma.isna())))
+print("light ones:"); print(x[(x.mm < .47) & g & (x.mm > V.edge(x.red_dwarf_mass.values))][["source_id", "P", "mm", "ma", "sig", "sig_a"]].round(3).to_string())

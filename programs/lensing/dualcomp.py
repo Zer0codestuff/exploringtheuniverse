@@ -1,0 +1,10 @@
+"""DR4 completeness for close faint pairs from chance pairs of stars in a dense field (method of Shen et al. 2023), and the share of foreground stars whose motion looks like zero."""
+import sys; sys.path.insert(0, "."); import numpy as np, pandas as pd; from scipy.spatial import cKDTree; from gdr4 import tap; from astropy.coordinates import SkyCoord; import astropy.units as u; O = "data/lensing/dual/"
+if __name__ == "__main__":
+    P = []
+    for l in np.arange(38, 50, 1.):
+        c = SkyCoord(l=l * u.deg, b=6 * u.deg, frame="galactic").icrs; d = tap.tap_async(f"select ra, dec, phot_g_mean_mag as g, parallax from gaiadr4.gaia_source where 1=contains(point(ra, dec), circle({c.ra.deg:.5f}, {c.dec.deg:.5f}, 0.45))", verbose=False); n = len(d); d = d[d.g.notna() & ~(d.parallax > .5)]
+        dec0 = d.dec.mean(); xy = np.c_[(d.ra - d.ra.mean()) * np.cos(np.radians(d.dec)), d.dec - dec0] * 3600; g = d.g.values; ij = cKDTree(xy).query_pairs(8., output_type="ndarray"); s = np.hypot(*(xy[ij[:, 0]] - xy[ij[:, 1]]).T); g1, g2 = np.minimum(g[ij[:, 0]], g[ij[:, 1]]), np.maximum(g[ij[:, 0]], g[ij[:, 1]]); k = (g2 - g1 < 1.5) & (g1 > 17); P.append(pd.DataFrame(dict(s=s[k], g1=g1[k], g2=g2[k]))); print(l, n, len(d), k.sum(), flush=True)
+    P = pd.concat(P); P["gt"] = -2.5 * np.log10(10 ** (-.4 * P.g1) + 10 ** (-.4 * P.g2)); P.to_parquet(O + "field_pairs.parquet")
+    q = pd.read_csv("nodes/dark-matter-not-billion-sun-black-holes/data/spectroscopic_quasars.csv.gz").sample(40, random_state=2); w = " or ".join(f"source_id between {int(i) // 2 ** 43 * 2 ** 43} and {int(i) // 2 ** 43 * 2 ** 43 + 2 ** 43 - 1}" for i in q.source_id)      # whole HEALPix level 8 pixels around 40 random quasars
+    f = tap.tap_async(f"select source_id, phot_g_mean_mag as g, pmra, pmdec, parallax, pmra_error, classprob_dsc_combmod_star as ps, classprob_dsc_combmod_quasar as pq from gaiadr4.gaia_source where ({w}) and phot_g_mean_mag between 18 and 21.2", verbose=False); f.to_parquet(O + "field_stars.parquet"); print("field stars", len(f), f.pmra.notna().mean(), "quasars and galaxies by class", (f.ps < .5).mean())

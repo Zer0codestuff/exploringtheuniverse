@@ -9,7 +9,7 @@ for x in ob:
 json.dump(St,open(O+'states.json','w'),indent=0); pd.DataFrame(R).to_csv(O+'tracklets.csv',index=False)
 o=pd.read_csv(D+'node_orbits.csv'); o.insert(1,'named',o.body.map(KN).fillna('')); o.round(6).to_csv(O+'orbits.csv',index=False); e=pd.read_csv(D+'node_ephemeris_2027.csv'); e[~e.body.isin(list(KN))].to_csv(O+'ephemeris_2027.csv',index=False)
 pd.read_csv(D+'loo.csv').round(3).to_csv(O+'leave_one_out.csv',index=False)
-c=pd.read_csv(D+'class.csv'); p=pd.read_csv(D+'pop_tracks.csv').set_index('source_id'); own={v:s['body'] for s in St for v in s['gaia']}; NOTE={-4161390590:'2002 PB161 (lost, found again)',-4162401559:'2018 VX3 (lost, found again)',-4163320937:'2018 VX3 (lost, found again)',-4157684062:'near-Earth asteroid of node unknown-near-earth-asteroid-2019',-4164870404:'no name, seen in TESS',-4163972963:'no name, probable in DECam'}
+c=pd.read_csv(D+'class.csv'); p=pd.read_csv(D+'pop_tracks.csv').set_index('source_id'); own={v:s['body'] for s in St for v in s['gaia']}; NOTE={-4161390590:'2002 PB161 (lost, found again)',-4162401559:'2018 VX3 (lost, found again)',-4163320937:'2018 VX3 (lost, found again)',-4157684062:'near-Earth asteroid of node unknown-near-earth-asteroid-2019',-4164870404:'no name, seen in TESS',-4163972963:'no name, probable in DECam',-4160755723:'no name, linked by GoodBadBitcoin (Skydex, 18 December 2026)',-4157390683:'no name, linked by GoodBadBitcoin (Skydex, 18 December 2026)'}
 def stat(r):
     if r.known: return r['name']
     if r.source_id in own: b=own[r.source_id]; return f'body {b}'+(f' = {KN[b]}' if b in KN else '')

@@ -5,7 +5,7 @@ O = 'data/clusters/r12/'; C = 'source_id solution_type significance ra dec paral
 if not os.path.exists(O + 'nss.parquet'):
     I = np.sort(np.concatenate([(lambda d: d.source_id[d.parallax.isna()].values)(pd.read_parquet(f, columns=['source_id', 'parallax'])) for f in glob.glob(O + 'rv/s*.parquet')])); R = []
     for p in ('Non-single_stars/NssAccelerationAstro/', 'Non-single_stars/NssTwoBodyOrbit/'):
-        def get(z): d = bulk.table(*z, C); return d[(d.parallax > 1.6) & np.isin(d.source_id.values, I)]
+        def get(z): d = bulk.table(*z, C); d = d[d.parallax > 1.6]; v = d.source_id.values.astype('int64'); return d[I[np.minimum(np.searchsorted(I, v), len(I) - 1)] == v]
         with ThreadPoolExecutor(8) as ex: d = pd.concat(list(ex.map(get, bulk.files(p))), ignore_index=True)
         print(p, len(d), d.solution_type.value_counts().to_dict(), flush=True); R.append(d)
     d = pd.concat(R, ignore_index=True); d['alt'] = d.solution_type.str.contains('Alternative'); d = d.sort_values(['source_id', 'alt', 'significance'], ascending=[True, True, False]).drop_duplicates('source_id').drop(columns='alt'); d.to_parquet(O + 'nss.parquet'); print('stars without parallax', len(I), 'nearer than 625 pc in the nss tables', len(d), flush=True)

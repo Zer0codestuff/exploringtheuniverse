@@ -1,0 +1,20 @@
+"""Audit, point 3 and 5: velocities, astrometry and Gaia light of the dusty K dwarf -> out/dust3.txt"""
+import sys; sys.path[:0] = ['.']; import numpy as np, pandas as pd; from gdr4 import tap; S = 4404112795931977984; out = open('programs/planets/out/dust3.txt', 'w'); C = 'data/cache/epoch/'
+def say(*a): print(*a, flush=True); print(*a, file=out, flush=True)
+v = pd.read_parquet(C + f'EPOCH_PARAMETERS_RVS_SINGLE/{S}.parquet').sort_values('obs_time_rv'); t = (v.obs_time_rv.astype(float) - v.obs_time_rv.astype(float).min()); t = t / (86400e9 if t.max() > 1e12 else 1) / 365.25; rv, e = v.radial_velocity.astype(float), v.radial_velocity_error.astype(float); k = np.isfinite(rv) & np.isfinite(e); t, rv, e = t[k].values, rv[k].values, e[k].values
+say('VELOCITIES: %d, error median %.2f, scatter %.2f (1.48 MAD), rms %.2f km/s, range %.1f to %.1f; chi2 constant %.0f for %d; quarters of the data: %s' % (len(rv), np.median(e), 1.4826 * np.median(abs(rv - np.median(rv))), rv.std(), rv.min(), rv.max(), (((rv - np.average(rv, weights=e ** -2)) / e) ** 2).sum(), len(rv) - 1, [round(np.median(x), 1) for x in np.array_split(rv, 4)]))
+say('  broadening per visit: median %.1f, error %.1f' % (np.nanmedian(v.vbroad.astype(float)), np.nanmedian(v.vbroad_error.astype(float))), v.rv_assumed_sb2.value_counts().to_dict())
+def scan(t, y, e, P):
+    w = 1 / e; b = (((y - np.average(y, weights=w ** 2)) * w) ** 2).sum(); o = []
+    for p in P: X = np.column_stack([np.ones_like(t), np.cos(2 * np.pi * t / p), np.sin(2 * np.pi * t / p)]) * w[:, None]; q, r, *_ = np.linalg.lstsq(X, y * w, rcond=None); o.append((b - ((y * w - X @ q) ** 2).sum(), np.hypot(q[1], q[2])))
+    return np.array(o)
+d = t * 365.25; P = 1 / np.linspace(1 / 1500, 1 / .3, 60000); e2 = np.hypot(e, max(0, 1.4826 * np.median(abs(rv - np.median(rv))) ** 2 - np.median(e) ** 2) ** .5); z = scan(d, rv, e2, P); i = z[:, 0].argmax(); rg = np.random.default_rng(1); nul = [scan(d, *(lambda q: (rv[q], e2[q]))(rg.permutation(len(rv))), P[::6])[:, 0].max() for _ in range(100)]; say('  best period %.4f d, amplitude %.1f km/s, gain %.1f; shuffled: median %.1f, 95%% %.1f (coarser grid)' % (P[i], z[i, 1], z[i, 0], np.median(nul), np.percentile(nul, 95)))
+for p in (2.2809, 5, 20, 100, 300, 1000):
+    A = np.linspace(0, 30, 121); w = 1 / e2; best = []
+    for a in A: best.append(min((((rv - a * np.cos(2 * np.pi * d / p + f)) - np.average(rv - a * np.cos(2 * np.pi * d / p + f), weights=w ** 2)) ** 2 * w ** 2).sum() for f in np.arange(0, 6.28, .2)))
+    best = np.array(best); say('  P %.1f d: amplitude below %.1f km/s (95%%)' % (p, A[np.where(best < best.min() + 3.84)[0].max()]))
+from gdr4 import epochs, fit; b = epochs.load(S); say('ASTROMETRY', len(b), list(b.columns)); s, c = np.sin(b.th), np.cos(b.th); X = np.column_stack([s, c, b.t * s, b.t * c, b.fw])
+q = np.linalg.lstsq(X / b.s.values[:, None], b.w / b.s, rcond=None)[0]; r = b.w.values - X @ q; k = abs(r) < 5 * 1.48 * np.median(abs(r)); say('  single star: %d transits, scatter %.3f mas, error median %.3f' % (k.sum(), 1.48 * np.median(abs(r[k])), np.median(b.s)))
+g = tap.tap('select source_id, phot_g_mean_mag as g, ipd_gof_harmonic_amplitude as amp, ipd_gof_harmonic_phase as ph, ruwe, rv_renormalised_gof as rvgof, rv_nb_transits as nt, radial_velocity_error as erv, grvs_mag from gaiadr4.gaia_source where phot_g_mean_mag between 12.8 and 13.2 and bp_rp between 1.55 and 1.95 and parallax > 5 and dec between -25 and 25'); say('PEERS', len(g)); 
+for nm, x in (('ipd_gof_harmonic_amplitude', .5108),): a = g.amp.dropna(); near = g[g.ruwe.between(.9, 1.15)].amp.dropna(); say('  %s: median %.3f, 99%% %.3f; share above %.2f: all %.4f, RUWE 0.9 to 1.15 %.4f (%d stars)' % (nm, a.median(), a.quantile(.99), x, (a > x).mean(), (near > x).mean(), (near > x).sum()))
+a = g[g.nt.between(30, 50) & g.grvs_mag.between(11.5, 11.9)]; say('  velocity statistic 3.20: share of %d peers above %.3f; velocity error 0.58: peers median %.2f, share above %.3f' % (len(a), (a.rvgof > 3.195).mean(), a.erv.median(), (a.erv > .5766).mean()))

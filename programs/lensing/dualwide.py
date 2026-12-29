@@ -1,0 +1,11 @@
+"""Wide double quasars (two DR4 sources, 0.2 to 1.9 arcsec) in our own parent list, with the brightness definition of the 60 to 200 mas census: combined G < 20, fainter point > 20% of the light."""
+import numpy as np, pandas as pd; D = "data/lensing/qso/"
+d = pd.read_parquet(D + "match.parquet"); m = pd.read_parquet(D + "mq.parquet"); d = d.join(m[["name", "ra", "dec", "type", "R", "z", "refn"]], on="k", suffixes=("", "m")).drop_duplicates(["k", "source_id"]); d["G"] = d.raw_g_mean_mag; d = d[d.G.notna() & (d.in_gaia_source.astype(str).str.lower() == "true")]
+d["off"] = np.hypot((d.ra - d.ram) * np.cos(np.radians(d.dec)), d.dec - d.decm) * 3600
+par = d[d.z.between(1.5, 3.5)]; n = par.groupby("k").source_id.transform("size"); one = par[n == 1]; print("quasars z 1.5 to 3.5 with a source:", par.k.nunique(), "one source, G < 20:", (one.G < 20).sum(), "two:", (n == 2).sum() // 2, "more:", par[n > 2].k.nunique())
+p = par[n == 2].sort_values(["k", "G"]); a, b = p.iloc[0::2].reset_index(drop=True), p.iloc[1::2].reset_index(drop=True); assert (a.k == b.k).all()
+o = pd.DataFrame(dict(k=a.k, name=a.name, z=a.z, type=a.type, refn=a.refn, R=a.R, id1=a.source_id, id2=b.source_id, G1=a.G, G2=b.G, off1=a.off, off2=b.off, l=a.ra, bdec=a.dec)); o["sep"] = np.hypot((a.ra - b.ra) * np.cos(np.radians(a.dec)), a.dec - b.dec) * 3600; o["Gt"] = -2.5 * np.log10(10 ** (-.4 * a.G) + 10 ** (-.4 * b.G)); o["dG"] = b.G - a.G
+def chi(s):      # motion and parallax against zero in units of the error, largest of the three
+    e = np.c_[s.pmra / s.pmra_error, s.pmdec / s.pmdec_error, (s.parallax + .02) / s.parallax_error]; return np.nanmax(np.abs(np.where(np.isfinite(e.astype(float)), e, 0)).astype(float), 1), s.pmra.notna().values
+o["c1"], o["h1"] = chi(a); o["c2"], o["h2"] = chi(b); o["still"] = (o.c1 < 3.5) & (o.c2 < 3.5); o.to_csv("data/lensing/dual/wide.csv", index=False)
+q = o[(o.Gt < 20) & (o.dG < 1.5) & (o.sep > .1)]; bins = [.1, .2, .3, .5, .7, .9, 1.1, 1.3, 1.5, 1.9]; q = q.assign(b=pd.cut(q.sep, bins)); print(q.groupby("b", observed=False).agg(n=("k", "size"), moving=("still", lambda v: (~v).sum()), still=("still", "sum"), still_both_measured=("still", lambda v: (v & q.loc[v.index, "h1"] & q.loc[v.index, "h2"]).sum()), G2=("G2", "median")).to_string())

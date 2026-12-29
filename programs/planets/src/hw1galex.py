@@ -1,4 +1,4 @@
-"""The public first star: GALEX light of the red dwarf system and of the wide white dwarf (5.9 arcsec) separated in the raw count images, NUV and FUV (AIS_165_sg98, 135 s). argument n | f -> out/hw1galex_<band>.txt"""
+"""The public first star: GALEX light of the red dwarf system and of the wide white dwarf (5.9 arcsec) separated in the raw count images, NUV and FUV (AIS_485_sg90, 135 s). argument n | f -> out/hw1galex_<band>.txt"""
 import sys; sys.path[:0] = ['.']; BD = sys.argv[1]; import numpy as np, pandas as pd, healpy as hp; from astropy.io import fits; from astropy.wcs import WCS; from scipy.optimize import minimize; from scipy.special import gammaln; from gdr4 import tap; D = 'data/planets/hwd/gx/s1_%s_' % BD; out = open('programs/planets/out/hw1galex_%s.txt' % BD, 'w')
 def say(*a): print(*a, flush=True); print(*a, file=out, flush=True)
 h = fits.open(D + 'cnt.fits.gz')[0]; C = h.data.astype(float); E = fits.open(D + 'rrhr.fits.gz')[0].data.astype(float); B = fits.open(D + 'skybg.fits.gz')[0].data.astype(float) * E; W = WCS(h.header); PX = 1.5; ZP = dict(n=20.08, f=18.82)[BD]; S = 312030271703261440; NB = 312030267408341504; cen = (13.4500, 29.7049); YR = 2003.8 - 2017.5
@@ -8,10 +8,12 @@ def cut(a, x, y, r=20): i, j = int(round(x)), int(round(y)); return a[j - r:j + 
 yy, xx = np.mgrid[:41, :41]
 def psf(x, y, f, a, g): s1, s2 = f / 2.3548 / PX, g / 2.3548 / PX; r2 = (xx - x) ** 2 + (yy - y) ** 2; return (1 - a) * np.exp(-r2 / 2 / s1 ** 2) / (2 * np.pi * s1 ** 2) + a * np.exp(-r2 / 2 / s2 ** 2) / (2 * np.pi * s2 ** 2)
 P = G[(G.g < 16.5) & (G.c < (1. if BD == 'n' else .6)) & ~G.source_id.isin([S, NB]) & (np.hypot(G.x - s.x, G.y - s.y) < 900)]; T = []; TT_ = []
+import requests; t = requests.get('https://vizier.cfa.harvard.edu/viz-bin/asu-tsv', params={'-source': 'II/335/galex_ais', '-c': '%f %+f' % cen, '-c.rm': 24, '-out.max': 20000, '-out': 'RAJ2000,DEJ2000,NUVmag,FUVmag'}, timeout=100).text; l = [x.split('\t') for x in t.split('\n') if x and x[0] != '#']; K = pd.DataFrame(l[3:], columns=l[0]).apply(pd.to_numeric, errors='coerce'); K['x'], K['y'] = W.all_world2pix(K.RAJ2000, K.DEJ2000, 0)
+if BD == 'f': P = K[K.FUVmag.between(14, 20.3) & (np.hypot(K.x - s.x, K.y - s.y) > 15) & (np.hypot(K.x - s.x, K.y - s.y) < 1000)].assign(g=-9., source_id=0)      # few stars are bright here: isolated GALEX sources
 for r in P.itertuples():
     k, x0, y0 = cut(C, r.x, r.y); b, _, _ = cut(B, r.x, r.y); near = G[(np.hypot(G.x - r.x, G.y - r.y) < 22) & (G.source_id != r.source_id) & (G.g < 17.4)]
     m = np.hypot(xx - (r.x - x0), yy - (r.y - y0)) < 6; nsig = (k - b)[m].sum()
-    if len(near) or nsig < 40 or nsig > 3000: continue
+    if len(near) or nsig < (40 if BD == 'n' else 12) or nsig > 3000: continue
     T.append((k, b, r.x - x0, r.y - y0)); TT_.append((r.x, r.y))
 def lin(k, b, Q):
     """best counts and background factor of one source at a fixed place (Poisson, by iteration)"""
@@ -22,7 +24,7 @@ def nl(p): f, a, g, dx, dy = p; return 1e9 if not (3 < f < 8 and 0 <= a < .5 and
 q = min((minimize(nl, p0, method='Nelder-Mead', options=dict(maxiter=1500, xatol=1e-3, fatol=1e-2)) for p0 in ((5, .15, 12, 0, 0), (6, .25, 16, .2, .2))), key=lambda z: z.fun); f, a, g, dx, dy = q.x; one = []
 for k, b, x, y in T: F, z_, _ = lin(k, b, psf(x + dx, y + dy, f, a, g)); z = minimize(lambda v: (lambda M: (M - k * np.log(M)).sum())(b * z_ + F * psf(x + v[0], y + v[1], f, a, g) + 1e-9), [dx, dy], method='Nelder-Mead'); one.append([*z.x, F, z_])
 one = np.array(one); sd = 1.4826 * np.median(abs(one[:, :2] - np.median(one[:, :2], 0)), 0); say('%d field stars: core FWHM %.1f arcsec, wings %.0f%% of %.0f arcsec; position offset %.2f, %.2f arcsec, scatter per star %.2f, %.2f arcsec; background factor %.2f' % (len(T), f, 100 * a, g, dx * PX, dy * PX, *(sd * PX), np.median(one[:, 3])))
-import requests; t = requests.get('https://vizier.cfa.harvard.edu/viz-bin/asu-tsv', params={'-source': 'II/335/galex_ais', '-c': '%f %+f' % cen, '-c.rm': 24, '-out.max': 20000, '-out': 'RAJ2000,DEJ2000,NUVmag,FUVmag'}, timeout=100).text; l = [x.split('\t') for x in t.split('\n') if x and x[0] != '#']; K = pd.DataFrame(l[3:], columns=l[0]).apply(pd.to_numeric, errors='coerce'); K['x'], K['y'] = W.all_world2pix(K.RAJ2000, K.DEJ2000, 0); df = []
+df = []
 for r, o in zip(TT_, one): i_ = np.hypot(K.x - r[0], K.y - r[1]).idxmin(); df.append(ZP - 2.5 * np.log10(o[2] / E[int(round(r[1])), int(round(r[0]))]) - K[dict(n='NUVmag', f='FUVmag')[BD]][i_] if np.hypot(K.x[i_] - r[0], K.y[i_] - r[1]) < 3 else np.nan)
 df = np.array(df); DM = np.nanmedian(df); say('CONTROL: my magnitude minus catalogue for %d field stars: median %.2f, scatter %.2f (the median is removed below)' % (np.isfinite(df).sum(), DM, 1.4826 * np.nanmedian(abs(df - DM))))
 k, x0, y0 = cut(C, s.x, s.y); b, _, _ = cut(B, s.x, s.y); ex = E[int(round(s.y)), int(round(s.x))]; ok = np.ones_like(k, bool); ll = lambda M: (k * np.log(M) - M - gammaln(k + 1))[ok].sum(); mag = lambda c_: ZP - DM - 2.5 * np.log10(np.maximum(c_, 1e-9) / ex); SD = max(np.mean(sd), .2)

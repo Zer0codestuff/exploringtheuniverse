@@ -429,3 +429,154 @@ The idea came after the fact: the star has v(LSR) near that of the clouds L183/L
 
 ## 2026-12-24 Coordinator: YES to proposal 1 (false alarms of the search for life, on hot planets). Orders
 1. Novelty: has anybody used hot planets as a null? 2. Copy the published recipe (Madhusudhan 2023, 2025: molecules, priors, clouds, offsets, evidence with and without the molecule, conversion to sigma). First control: K2-18 b must give the published strength for CH4, CO2, DMS. 3. Two versions: complete hot background, and the temperate recipe unchanged; second null: smooth model spectra with real noise, white and correlated. 4. Frozen list of molecules that cannot be there (DMS, DMDS, CH3Cl, C2H6, N2O, CH3OH, PH3, isoprene ...): sigma found against sigma expected. 5. Injections of the claimed amount. 6. Several reductions of one planet. 7. Freeze, open once; K2-18 b is only a control. 8. No team is accused. **Report after the K2-18 b control in five lines.**
+
+### 12:06, goal 1, point 1 (novelty): the control on hot planets EXISTS for MIRI
+- arXiv:2609.05264 (Binet, Madhusudhan, Holmberg, Sarkar, September 2026, the team of the K2-18 b claim) ran one uniform recipe on MIRI-LRS spectra
+  of 10 planets, 7 of them too hot or too large for life, with more than 150 molecules each. No complex molecule reaches ln B 2 in all reductions of
+  the 7 (only SO2 in WASP-39 b and SO2Cl2 in WASP-17 b, which is really the silicate cloud). Their conclusion: hints in the three temperate
+  planets are absorption by molecules, not noise. So "nobody used hot planets as a null" is FALSE and must never be written; credit them first.
+- What they did not do, by their own words: near-infrared spectra (left for the future), no conversion to sigma. To check in the full text: noise-only
+  simulations, injections (can a flat spectrum of a hot planet show such a molecule at all?), the number of molecules tried as a look-elsewhere effect.
+
+- 12:10: HITRAN's measured cross sections (DMS and others) sit behind a login; no account made, not circumvented. Use open releases (Zenodo). Collision data the same way.
+- 12:12 **Plan of goal 1 after the novelty check.** Open questions nobody has measured: (1) how often do spectra WITHOUT any molecule of life give "ln B > 2 for DMS" or "ten
+  molecules above ln B 2" with exactly this recipe (noise simulations, also with the many molecules tried); (2) could the seven uninhabitable planets of Binet et al. have shown such a molecule at all
+  (injection); (3) near infrared. Method for MIRI: the spectra are weak, so the evidence is the plain mean of the likelihood over prior draws: one bank of model spectra
+  per planet and molecule serves for thousands of noise spectra (offset integrated by hand). Nested sampling (dynesty) as cross-check and for strong spectra.
+- Material: other packages in `data/life/jw/py` (h5py, dynesty; use with PYTHONPATH). `hyzip.py` reads single files out of big Zenodo zips. `data/life/jw/luque/` = K2-18 b in three
+  instruments by three pipelines (Luque et al., Zenodo 15685551). `data/life/jw/xsc/` = POSEIDON cross sections (Zenodo 19595136, CC BY 4.0).
+
+## 2026-12-24 15:55 Proposal B CLOSED: no technetium, no promethium (log entry, no node)
+- **Opened once.** 3,707 HARPS spectra of 3,291 targets (`pmana.py dev`, then `held`). Dev half: highest z 4.5 (Pm), 4.9 (Tc). Held half: two stars pass the first stage (z > 6), both fall:
+  - **HD 65949**, Pm z 9.4: all from ONE position, 4216.31 (+40 mA), while the stronger line 4297.78 is at -5 mA and 4186.03 at +11. Ratios impossible for one element. Late B star known for a million-fold excess of rhenium to mercury (Cowley et al. 2010, arXiv:1002.2945): a blend.
+  - **HD 63563**, Tc z 7.4 from 4238.19, 4262.27, 4297.06; strongest line 4031.63 empty (+0.9 +- 2.3). B8/9 II, 14,400 K, chemically peculiar: neutral technetium cannot exist there (first ionisation 7.3 eV). A blend with ions of a peculiar star. More spectra (27) exist; not needed, a blend repeats.
+- **Przybylski's star (HD 101065):** z 2.9 and -1.4 in two spectra: nothing seen. Claims of promethium there rest on coincidences of wavelength (literature); not tested further.
+- **Controls (same code):** Tc in published Tc-rich giants (rank p 5e-4), Eu up to z 15, Sm up to z 22 in the same run.
+- **Injections through the whole frozen rule:** half of the spectra show a strongest line of 2.0 mA, 90% one of 3.5 (Pm) and 4.0 mA (Tc). Others: 12.4 and 15.5 mA (track N of troymessinger/technosignature-search, 4,591 stars, before us); Guillochon arXiv:2612.32630 (222 stars, Tc).
+- **Limits as amounts** (`pmlim.py`, table `data/life/pm/limits.csv`; 3 sigma; mixed layer from Guillochon table 2; LTE, no hyperfine splitting):
+
+| Teff | stars | Pm, tonnes | Pm to keep it up, t/yr | Tc, tonnes | Tc, t/yr |
+|---|---|---|---|---|---|
+| 5,500 to 6,000 | 644 | 1.7e15 | 6.8e13 | 7.5e15 | 1.2e9 |
+| 6,000 to 6,500 | 245 | 5.5e14 | 2.2e13 | 3.9e15 | 6.4e8 |
+| 7,000 to 7,500 | 51 | 4.5e13 | 1.8e12 | 7.0e14 | 1.2e8 |
+| 7,500 to 8,000 | 53 | 1.1e13 | 4.3e11 | 2.4e14 | 4.0e7 |
+
+  Best star for both: beta Pictoris (HD 39060), 5.2e12 t Pm, 1.2e14 t Tc. F and A stars dilute least, as Whitmire & Wright 1980 said.
+- **Why no node:** all spent fuel on Earth holds roughly 450 t of technetium (own estimate, 1 kg per tonne of fuel). The best star would need 3e11 times more. The search is 4 to 8 times deeper than the ones before us, but no plausible amount of waste was ever in reach, so the null teaches little. Two groups have the idea and the null in print.
+- Not covered: hyperfine structure widens the lines (sensitivity somewhat worse), stars where other lines hide the place.
+
+## 2026-12-29 15:20 Restart after five days
+- Search 3: lane 0 finished on 24 December 19:51. Lanes 1 and 2 and `epget.py` were still paused by my own SIGSTOP of 24 December (they were NOT running, as everybody believed); resumed 15:17 at 5,500 and 4,660 of about 10,240 files, about 13 hours to go.
+- **Goal 1, K2-18 b control PASSED** (`hyctl.py`; 160,000 prior draws). ln B for one extra molecule on top of CH4 + CO2, mine against published (Binet et al. 2026, Pica-Ciamarra et al. 2026):
+
+| spectrum | baseline ln Z mine / theirs | DMS | DMDS | CH3Cl |
+|---|---|---|---|---|
+| JExoRES | 213.12 / 213.08 | 2.08 / 2.2 | 1.90 / 1.8 (lowest of the two) | 0.96 |
+| JexoPipe | 208.24 / 207.97 | 2.72 / 2.8 | 2.01 | 1.00 |
+| Eureka! (Luque) | 193.28 / 193.48 | 5.89 / up to 5.6 | 4.48 | 2.95 / 3.0 |
+| SPARTA (Luque) | 194.15 / 194.45 | 4.25 | 2.77 | 0.63 |
+| exoTEDRF (Luque) | 195.69 / 195.94 | 2.83 / 2.9 | 1.71 / 2.4 | 0.31 |
+
+  A DMS spectrum moved by 200 cm-1 (a gas that does not exist) gives -0.36 to -0.64: the code does not favour just anything.
+- WASP-39 b: SO2 2.6 to 4.4 (published 3.1 to 6.3); GJ 1214 b: C2H4 1.1 (1.6). Weaker match for strong signals of hot gas; open.
+- Opacities: ExoMolOP R = 15,000 (samples, they use k tables from the same lists), HITRAN lines for the rest, DMS and DMDS from Sharpe et al. 2004 (298 K, 1 bar) through the PICASO release Zenodo 15299348. Missing against Binet et al.: about 110 measured cross sections behind the HITRAN login.
+
+## 2026-12-29 15:18 Goal 1, MIRI part: FROZEN before any noise spectrum or list of molecules was computed
+Seen before the freeze: K2-18 b, TOI-732 c, WASP-39 b, GJ 1214 b, WASP-17 b, L 168-9 b and WASP-43 b with single gases as controls (values in this log). Archive table of WASP-43 b by TEATRO left out (errors of 17 ppm where others have 400); GJ 367 b not in the archive; WASP-107 b too strong for this method.
+- **Recipe:** Binet et al. 2026 (hyfwd.py, hyev.py), one gas added to the baseline, pass = ln B >= 2; also 2.86 (their "2.9 sigma").
+- **List R (real gases):** all in data/life/jw/op with bands in 5 to 12 micron, not in the baseline: DMS DMDS C2H6 C2H4 C2H2 C4H2 CH3Cl CH3Br CH3I CH3F CH3CN CH3OH HC3N HCN HCOOH HNO3 HO2 HOCl H2O2 H2CO H2CS COCl2 COF2 CS2 OCS N2O NO2 O3 SO2 SO3 NH3 PH3 SiH4 GeH4 AsH3 (35).
+- **List G (gases that do not exist):** DMS and DMDS, shifted by 120 to 1200 cm-1 in steps of 120 (10) and mirrored with shifts 0 to 1200 (11): 42.
+- **Noise spectra:** 9 spectra (one per planet, K2-18 b twice), true spectrum = flat line, or a draw from the posterior of the baseline fit; noise = (w) white with the published errors, (c) lag 1 correlation 0.2, (s) white, 1.35 times the published errors. Measured in the residuals of 22 real spectra: lag 1 between -0.27 and +0.40 (mean +0.03), chi square per degree of freedom around 1.5. 1,000 spectra each.
+- **Pairs:** K2-18 b JExoRES + JexoPipe with common noise (correlation 0.85, measured): "ln B >= 2 in both".
+- **Numbers to report:** share of noise spectra where (1) DMS passes, (2) any of R passes, any of R + G, (3) if DMS passes, how many others pass too; share with at least 6% of the list passing (10 of 160); (4) ln B against the true chance, translated to sigma, next to the sigma of the papers.
+- **Power:** DMS, DMDS, C2H6, CH3Cl put into posterior draws of the baseline of each real spectrum at volume fractions 1e-5, 1e-4, 1e-3, 1e-2, white noise, 200 each: share with ln B >= 2. "The silence of a planet says something" only if at least half pass at the amount claimed for K2-18 b (about 5e-4 to 1e-3).
+- **Then open once:** all real spectra (hot planets as null, the two temperate ones as control), R + G; compare the number of passes with the noise spectra.
+
+## 2026-12-29 15:21 The dusty star is NOT new; public node corrected
+- M. Fomichev: Zenodo 23975456 (all-sky rerun of the Hephaistos search among K and M dwarfs, first version 5 November, extra checks of this star in v3) and 24047564 (8 November: the star itself, for a research note, "aperiodic dimmings"). Skydex entry gaia-dr4-4404112795931977984 (R. Sullivan, 3 December) and follow-up on plates (J. Guillochon, 10 December): 0.6 to more than 1.6 mag fainter from April to August 1950. Found by planets (audit). I read the originals.
+- `nodes/waste-heat-matched-to-missing-light`: credit in content.md and in the summary; "I found no paper" removed. Text only.
+- `nodes/k-dwarf-hidden-by-its-own-dust`: ON HOLD until the verdict of planets. "Plates show no change" is in doubt; age sentence must become "older than about 30 million years".
+- **New rule:** the novelty search for any single object includes Zenodo and Skydex (`data/skydex/repo/findings`, data only).
+
+## 2026-12-29 15:29 Credit audit of my nodes (Zenodo, Skydex, GitHub, arXiv, VizieR)
+- **Tools:** `data/life/sky.py` (Skydex texts), `zrec.py` (Zenodo records), `overlap.py`, `overlap2.py` (star numbers of my nodes against Skydex, Jewiss and DreamScale123 tables), `credit.py` (the edits; done once). seti-tools of C. C. Norton cloned in `data/life/seti-tools/repo` (475 searches, last change 29 October 2026): check it for every technology idea.
+- **Dusty star:** its 12 micron excess is in a refereed catalogue since 2024: Mizuki et al., AJ 167, 275, VizieR J/AJ/167/275 record 860 (34.25 mJy observed, 3.67 expected). Checked in the table itself.
+- **waste heat node:** Suazo et al. fit dimming and heat together, so "searches look at the heat alone" was wrong. Aparicio (14 December) already used "a covered star must lie below the main sequence". New: the match star by star. Two of our weaker heat sources were on Skydex since 10 December.
+- **laser node:** Norton (October, 2,363 mean Gaia spectra), Buccellato (12 December, single visits of 628,969 stars, 1 in 23,000) before us; Colegrove after us. The weak line at 867.66 nm is on nobody's list.
+- **faint dwarfs node:** two stars, not one, are on both CN lists; 503157690766684032 was noted by DreamScale123 and StKM 1-522 listed by Jewiss before us, both without CN.
+- **Proposal B (Tc, Pm):** Troy, Skydex harps-odd-elements-tc-pm-th-u-null, 19 December: 4,591 HARPS stars, no candidate, 40 mA lines found in 69% (Tc). Third group with the null. Stays closed.
+- **Search 3 (single-visit flashes):** Buccellato did it for 628,969 stars; follow-ups measured one narrow spike per 152 single-visit spectra. New in ours can only be the size and the rate.
+
+## 2026-12-29 15:29 Goal 1: half of it is published. Amendment before any real spectrum was opened with the lists
+- **A. Canli, Zenodo 10.5281/zenodo.25582764, 24 December 2026** ("How often would noise alone pass?"): thousands of noise spectra through the published recipe for K2-18 b, TOI-270 d, TOI-732 c, two programs, 156 molecules. DMS alone 0.0004 to 0.0005, any of 156 0.023 to 0.025, at least one molecule with ln B >= 2 in both reductions 1 to 12%. One visit finds a real DMS signal of 5e-4 in K2-18 b in 2 to 11% of cases. So (a) of our goal is NOT new. R. Sullivan, Skydex jwst-hst-54-planet-bvoc-refutation, 9 December: 12 gases, 54 planets, false hits up to 10 sigma on WASP-39 b.
+- **What nobody did:** ask whether the silent hot planets of Binet et al. could have spoken. Their silence is the main argument against an instrument fault. Two parts: (1) power for a real gas (already frozen); (2) NEW, frozen now: the fault test.
+- **Fault test:** take the pattern of K2-18 b (JExoRES minus the best mean baseline model, in ppm of depth), also those of TOI-732 c and, if the spectrum can be had, TOI-270 d; put it on the wavelength bins of each hot planet, times 1 (and 0.5, 2), on 500 posterior draws of the baseline with white noise. Share where any gas of R has ln B >= 2, minus the same share without the pattern. "Their silence excludes such a fault" only if at least 90% pass; "says nothing" if fewer than 50%; between: "weak". Control: the pattern on K2-18 b itself must pass as DMS.
+- Noise part runs on as an independent repeat with the measured cross sections that Canli did not have (HITRAN DMS and DMDS).
+- **SO2 in WASP-39 b, cause:** all points of the table instead of a sample: Tiberius 4.3 -> 5.15, Eureka 2.6 -> 3.1; 20% lower gravity adds 0.4 to 0.7; other draws or radius change little; CH4 behaves the same way (3.8 -> 4.2). So my thinning of the wavelength points weakens narrow-lined gases by about 0.5 to 0.9 in ln B, the rest is the planet's data. DMS and DMDS have smooth spectra and are not touched. Stated, not repaired.
+- 15:31 `hyfault.py` written (cases fixed there): patterns K2 (x0.5, x1, x2), "K2 smooth" (posterior mean with DMS minus posterior mean without: the same shape without the noise of the K2-18 b spectrum; the raw pattern contains that noise and is an upper bound), TOI-732 c, TOI-270 d (spectrum digitised by A. Canli, Zenodo 25582764, tables/spectra.csv). MAIN CASE: raw K2 x1, any of R, one reduction. Same true spectra and noise in all cases, 500 each. Starts when the hysim workers are done.
+
+## 2026-12-29 15:34 Orders of the coordinator and changes BEFORE any result of the fault test was seen
+- Dusty star: log entry, no node (unless planets finds colour or cloud test right and new).
+- (a) shortened: `hysim.py` ends after K2-18 b JExoRES + JexoPipe (stopped by hand after one gas for exoTEDRF and TOI-732 c). It only checks Canli. DMS chosen beforehand: `hydms_all.py`, 40,000 spectra.
+- **All points of the table, K2-18 b:** DMS 2.078 / 2.721 with 80 points per bin, 2.078 / 2.756 with 400; DMDS 1.904 / 2.008 and 1.895 / 2.034. Change at most 0.04, below the mark of 0.3. The sample of 80 stays.
+- **`hyfault.py`, final design** (replaces the first version, which had run for seconds and was thrown away): 250 spectra per case, same true spectra and same noise in all cases. Planets: L 168-9 b, GJ 1214 b, GJ 367 b (spectrum digitised by Canli), WASP-39 b, WASP-43 b, WASP-17 b; HAT-P-12 b (not in Binet et al.); K2-18 b and TOI-732 c as controls. WASP-107 b cannot be tested (its bands are too strong for sums over 160,000 draws). Sizes 0.5, 1, 2 for each of four kinds of fault:
+  - **ppm** (main case): a false change of the relative flux during transit, the same for every star. Example: sensitivity that changes with pointing or time.
+  - **noise**: the pattern in units of the error bar. Example: faults that shrink with the light collected, or error bars that are too small.
+  - **counts**: a fixed number of electrons per second, so ppm times 10^(0.4 (K - K of K2-18 b)). Example: background, detector offset, persistence.
+  - **depth**: proportional to the transit depth. Example: dilution, wrong gain, non-linearity.
+  Controls: pattern moved by 3 channels each way; the smooth pattern (without the noise of K2-18 b); patterns of TOI-732 c and TOI-270 d; real gases NH3 (ordinary), DMS, DMDS, C2H6, CH3Cl at 1e-4, 1e-3, 1e-2.
+- **Groups per ramp (MAST, `data/life/jw/mast.py`), MIRI LRS slitless:**
+
+| Planet | K mag | groups | molecule claimed |
+|---|---|---|---|
+| TOI-732 c | 8.20 | 13 | yes |
+| TOI-270 d | 8.25 | 17 | yes |
+| K2-18 b | 8.90 | 25 | yes |
+| L 168-9 b | 7.08 | 9 | no |
+| WASP-107 b | 8.64 | 40 | no |
+| GJ 1214 b | 8.78 | 42 | no |
+| WASP-43 b | 9.27 | 64 | no |
+| WASP-39 b | 10.20 | 100 | no |
+| HAT-P-12 b | 10.11 | 150 | no |
+| WASP-17 b | 10.22 | 175 | no |
+| GJ 367 b (CD-45 5378) | 5.78 | 5 | no |
+
+  The three planets with claims were all read with short ramps (13 to 25 groups). Of the seven silent ones only L 168-9 b and GJ 367 b, bright stars, were read with so few groups. A fault of the first groups of a ramp (reset, settling, first frame) is worst in short ramps, so the other silent planets are a poor test of it. Seen before the test, stated as an observation, not as a result.
+
+### Search 3, forecast written before the final evaluation
+- About 35 M stars, 1.4 billion visits, against 628,969 stars and 16.4 M visits (Buccellato, 12 December): 55 times more stars. Buccellato's limit of 1 in 23,000 rests on the 67,450 stars where a line of 25% would show in one visit. Same share here (11%): 3.7 M stars, limit about 1 in 1.2 million for a line on in at least 3 visits, times losses of 27% of the wavelengths and the 0.65 nm around calcium: about 1 in 0.8 million. **Expected factor 30 to 50, above the mark of 10, so an own node, with Buccellato in the first paragraph.** If the evaluation gives less than 10, it becomes a paragraph in the laser node.
+- Progress: 150 files per lane in 16 minutes, so the lanes end about 00:30.
+- 15:43 All jobs died at 15:38: the whole computer stopped dead and came back at 15:43 (coordinator; first thought to be the agent session). Restart: `bash programs/life/src/hyqueue.sh` (three slots in own scopes: DMS alone then fault test 0/2; fault test 1/2 then hysim for K2-18 b; search 3 lanes 1 then 2, one after the other, so about 17 hours). `epget.py` is off (only for the emission-line stars). DMS with ALL points of the table: 2.080 / 2.759, DMDS 1.897 / 2.037: change at most 0.04.
+
+## 2026-12-29 15:45 Three proposals (search first: arXiv, Zenodo, Skydex, GitHub, web)
+- **Dropped at once:** TRAPPIST-1 e with b as control (old proposal 2). Done on Skydex by D. Jimenez Alba, 10 December, 19 transits and 15 e/b pairs: CH4 below 46 ppm, CO2 below 29 ppm.
+- **A. Planets that do not exist.** Fake transits in public MIRI LRS observations of stars at times without a transit (mostly eclipses of rocky planets), read with short ramps like K2-18 b; then the published search for molecules. About 45 public visits with 5 to 32 groups, 23 with 12 to 32 (list: `data/life/jw/miri_lrs.parquet`, access from `mast3.py`). Earlier: arXiv:2612.33327 did it for one planet (BD+05 4868) and its own dust feature; nobody found for molecules or for a set of stars.
+- **B. The same transit from the first and from the second half of each ramp.** A real gas gives the same depth in both. Earlier: Luque et al. 2505.13407 say in half a sentence that the K2-18 b spectrum is consistent when other numbers of first groups are cut; no numbers, not for TOI-270 d and TOI-732 c.
+- **C. Two temperate planets without a published MIRI spectrum**, TOI-1468 c (22 groups, 30 August 2024) and TOI-1231 b (12 groups, 28 December 2024), public, as a blind test of a frozen prediction. Named as next by Binet et al. 2609.05264; Canli did not look at the data; near infrared of TOI-1231 b is in 2607.00973.
+
+## 2026-12-29 15:59 File check after the stop; proposals accepted; control of A
+- **File check.** Opened all 20,823 star and 20,823 peak files of `epout` and about 15,800 others: exactly 7 + 7 unreadable, all zero bytes, the same 7 blocks (list `data/life/log/bad_1538.txt`). Deleted; the lanes redo them. New `src/safe.py`: temporary name, fsync, rename; `safe.py <k> <n> <folder>` opens every output. `epstream.py`, `hyfault.py`, `hysim.py`, `hyextract.py` use it.
+- **Coordinator (15:49): A first, then B, C only as an addition.** Conditions for A, to be frozen before the first fake transit is measured: (1) one fake transit per visit is the count, position and length by rule; (2) pass = published criteria, once for DMS or DMDS chosen beforehand, once for any molecule on the list, never mixed; (3) ratio of the scatter between bins to the quoted error for each visit, result as a function of it; (4) state which atmosphere is fitted; (5) two frozen reductions, count passes that survive both; (6) controls: published K2-18 b spectrum, injected gas found at the forecast rate, permuted time order as noise floor; (7) star changes in eclipse visits are part of the test, say so; (8) decision table with numbers of visits before opening, 45 visits, the 23 with 12 to 32 groups as main sample; (9) A says nothing about whether K2-18 b has the gas. B: simulate the power before any download.
+- **Control 1 of A, not passed.** Default x1dints of K2-18 b: mean depth 2788 to 2832 ppm (published 2819), errors 0.90 to 0.93 of the published, but correlation of the shape with JExoRES only 0.16 to 0.26, with JexoPipe 0.15 to 0.18, while the two correlate at 0.76. The default products have no background subtraction and a wider aperture.
+- **Own extraction** (`src/hyextract.py`, `src/remote.py`): reads only the image part of the rateints by range requests from the public copy on S3 (88 instead of 436 MB per segment), 9 pixel aperture, background per row and integration, cosmic rays against a running median. `src/hynull.py` compares with the published spectra.
+
+## 2026-12-29 16:12 Proposal A: control passed for the spectrum, rules FROZEN before any fake transit is measured
+**Control (K2-18 b from the public rateints, own extraction, `hyextract.py`, `hynull.py`, `hyfake.py control`).**
+- The first own comparison failed because of a wrong wavelength table: the row offset was guessed from the shape of the spectrum (10). The noise of single rows against the pipeline's own table gives 7 without doubt (r = 0.65 to 0.87, every other row below 0.16). Fixed as a constant.
+- R1 (optimal extraction, wide background, as JExoRES), first 250 integrations cut: correlation with JExoRES 0.68, with JexoPipe 0.52, rms difference 0.75 and 0.86 of the published error (cut 500: 0.71, 0.56, 0.64, 0.76). The two published ones: 0.76 and 0.61. R2 (narrow outer background, as JexoPipe): 0.56 and 0.44, rms 0.95 and 1.03. R1 against R2: 0.77 and 0.64, so "a pass survives both reductions" is as strict here as in the published pair. **R1 is close to the published spectrum, R2 is further from both than they are from each other.** Free limb darkening or free settling time per channel change nothing.
+- My formal errors are 0.69 (R1) and 0.72 (R2) of the published ones; factors 1.45 and 1.39 bring them to the published size.
+- Evidence with the published recipe: published spectra ln B 2.05 / 2.65 for DMS, 1.88 / 1.93 for DMDS; my reductions 0.60 / 0.64 for DMS and 0.50 / 0.57 for DMDS (cut 500: 0.87 / 1.10 and 0.82 / 1.09). DMS stays among the first gases but does not reach 2. Published spectrum plus an extra scatter of 0.65 errors, the difference between two reductions: ln B of DMS from 0.7 to 4.4 (5th to 95th percentile). So this is within what a change of reduction does, at its low end. No claim from it. It uses the default ramps with all groups; the published ones treat the first groups (that is proposal B).
+**Rules.**
+1. *Sample.* Public MIRI LRS slitless visits with at most 32 groups and without a transit in the window. MAIN: 12 to 32 groups: WASP-80 (1177-002), WASP-69 (1177-003), GJ 1132, LHS 3844 (3 in 1846, 8 in 7953), TOI-1416, TOI-500, TOI-561, TOI-1807, LHS 1478 (2), HD 106315 (2950-002) = 21. SECOND: 5 to 10 groups, 21 visits, list in `hyextall.sh`. Left out beforehand: HD 80606 (the planet really heats up), BD+05 4868 (dust), all transit visits, programs that are not public. LHS 3844 is 11 of 21: result also without it and with one vote per star.
+2. *Blind exclusions* (white light 4.8 to 10 microns only): a dip outside the known events deeper than 300 ppm and longer than 1 hour (unlisted transit); the known eclipse raises the error of the fake depth by more than 1.5; integrations with white light more than 5 sigma above a running median of 41 after averaging over 1 minute, and 10 minutes after, are cut (flares).
+3. *Fake transit.* Cut the first 17.2 minutes (250 integrations of K2-18 b). Shape of the transit of K2-18 b, length 0.48 of the remaining window, centre at 0.62 of it, as in the real visit; if the eclipse is in the way, the one of 0.62, 0.50, 0.38 with the smallest error. Known eclipses get an own free depth in each channel. Fit: constant, slope, exponential with the time scale of the white light curve. One fake transit per visit is the count; the other two positions only give an error estimate.
+4. *Atmosphere.* K2-18 b in all cases (gravity, prior on temperature, gases, clouds as published); the fake depths are put on its mean depth of 2819 ppm. Same 29 channels, same offset prior.
+5. *Errors.* (a) own errors of the visit times 1.45 (R1) and 1.39 (R2): MAIN; (b) the same spectrum with white noise added up to the published errors of K2-18 b, 20 times: what a visit like K2-18 b would show.
+6. *Pass.* Same gas with ln B >= 2 in R1 and R2. Count DD: DMS or DMDS, chosen beforehand. Count ANY: any of the 35 gases. Never mixed. Also reported: one reduction only.
+7. *Noise floor.* 40 random orders of the residuals in time, the same order for all channels and both reductions: gives the rate p0 of each count without drifts.
+8. *Real gas.* DMS, CH3Cl and NH3 at 1e-3 and 1e-2 put into the fake transits; forecast = the same with permuted residuals.
+9. *Second number, probably the most useful.* S = rms of the 29 fake depths about their weighted mean over the error (degrees of freedom 28), with my formal errors and with the published size. Pure noise: mean of 20 visits within 0.94 to 1.06 (95%).
+10. *Decision.* ANY, 21 main visits: with p0 = 5% mark 5 passes (chance 0.3%; found with 80% if the true rate is 30%, 96% if 40%); p0 = 10% mark 7 (0.3%; 45%, 80%, and 96% if 50%). All 42: p0 = 5% mark 7 (98% at 30%), p0 = 10% mark 11 (76%, 98%). The mark follows from the measured p0: smallest count with a chance below 0.5%. DD with p0 = 1%: mark 3 of 21 (97% at 30%), 4 of 42. Below the mark: "no more false gases than noise gives", with the upper limit on the rate (95%, Clopper and Pearson). S: published size of the errors is "too small" if the mean S with it is above 1.06, "enough" below 1.
+11. *Cannot say:* nothing about whether K2-18 b has the gas; real changes of star or planet during eclipse visits are part of what is counted; default ramps with all groups.
+- 16:20 Code path tested on K2-18 b, whose real transit lies at the frozen place (centre 0.622, length 0.48): white depth 2837 +- 14 ppm, mean 2860 / 2840, permuted order gives 0 with the forecast scatter. Bug found and fixed before any visit was read: the permuted spectra still held the fitted depth. Lane 1 of search 3 is stopped (SIGSTOP) while the 45 visits are extracted (`hyextall.sh`, log `data/life/log/extall.log`, resumes). Then `hyfake.py visit <all>`; results in `data/life/jw/fake/`, to be read all at once.

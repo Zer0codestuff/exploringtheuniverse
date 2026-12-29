@@ -4,6 +4,7 @@ Usage: epstream.py <worker> <nworkers> [dev]. Resumable per file (epout/star/<fi
 For each star: weighted clipped mean of all visits = template; residual of each visit, minus a running mean over 41 bins; matched filter
 (1, 3, 8 bins) in units of max(1, robust scatter). A peak: S3 >= 6, or S3 >= 5 with a second visit of the same star with S3 >= 5 within 1 bin.
 Also per star the constant line statistic (sum over visits of the local-continuum matched filter) is NOT done here (see stream.py)."""
+import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import safe
 import os, sys, io, time, threading, queue, ctypes
 import numpy as np, pandas as pd, pyarrow as pa, pyarrow.parquet as pq
 from numba import njit
@@ -129,7 +130,7 @@ def main():
         it = qu.get()
         if it is None: break
         x, buf = it; it = None; gate.release(); t1 = time.time(); d, s = process(buf); buf = None; tc += time.time() - t1
-        d.to_parquet(f"{O}peak/{x.b}.parquet", compression="zstd"); s.to_parquet(f"{O}star/{x.b}.tmp", compression="zstd"); os.rename(f"{O}star/{x.b}.tmp", f"{O}star/{x.b}.parquet"); nd += 1
+        safe.parquet(d, f"{O}peak/{x.b}.parquet"); safe.parquet(s, f"{O}star/{x.b}.parquet"); nd += 1
         pa.default_memory_pool().release_unused(); ctypes.CDLL("libc.so.6").malloc_trim(0)
         if nd % 10 == 0 or nd < 3: print(f"{time.strftime('%H:%M')} {nd}/{len(todo)} {(time.time()-t0)/nd:.1f}s/file cpu {tc/nd:.1f}", flush=True)
     print("DONE", flush=True)

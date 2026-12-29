@@ -24,7 +24,7 @@ def work(nm):
 def init(i): global IDS; IDS = i
 if __name__ == '__main__':
     import store; d = pd.read_parquet('data/dynamics/cut/blind0.parquet'); ids = np.unique(d.source_id.values); L = store.names(); t0 = time.time(); R = []; print(len(ids), 'stars', len(L), 'files', flush=True)
-    with mp.get_context('spawn').Pool(3, initializer=init, initargs=(ids,), maxtasksperchild=200) as p:
+    with mp.get_context('spawn').Pool(2, initializer=init, initargs=(ids,), maxtasksperchild=200) as p:
         for i, r in enumerate(p.imap_unordered(work, L, chunksize=8)):
             if r is not None: R.append(r)
             if i % 1000 == 999: print(i + 1, sum(map(len, R)), round(time.time() - t0), 's', flush=True)

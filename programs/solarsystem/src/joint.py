@@ -89,7 +89,7 @@ class LLib:
         for a,i in enumerate(idx):
             c=np.array(s.L[i]); F=c[:,6:].reshape(n,K.S,3); out[:,a]=(c[:,None,:3]+th[None,:,None]*H*c[:,None,3:6]+H*H*np.einsum('tj,kjd->ktd',W,F)).reshape(-1,3)
         return out
-EX0=np.zeros((1,0,3));GX0=np.zeros(0);CM0=np.zeros(0,dtype=np.int64)
+EX0=np.zeros((1,0,3));GX0=np.zeros(0);CM0=np.zeros(0,dtype=np.int64); TWIN=10**7
 def joint(o,x,v,tg,num,T,T2,L,G,dobs,ng=np.zeros(3),win=12.,agg=True,force8=False,force=()):
     k0=int(round((tg-T.t0)/T.h)); n=T.n; sk=np.flatnonzero(L.idm==num); sk=int(sk[0]) if len(sk) else -1
     if not hasattr(T,'d9'): T.d9=(np.zeros((n,3,9)),np.zeros((n,3,9)),np.zeros((n,K.S,3,9)))
@@ -103,19 +103,30 @@ def joint(o,x,v,tg,num,T,T2,L,G,dobs,ng=np.zeros(3),win=12.,agg=True,force8=Fals
     if len(force):   # mass columns for chosen bodies whatever their strength
         im=list(im)+[i for i in np.flatnonzero(np.isin(L.idm,force)) if i not in im and s1[i]>1e-7]; fi=[i for i in np.flatnonzero(np.isin(L.num,force)) if s2[i]>1e-7]
         ie=np.array(list(ie)+[i for i in fi if i not in ie],dtype=int); cx=cx+[a for a in range(len(ie)) if ie[a] in fi and a not in cx]
-    sb=[(s1[i],b1[i]) for i in range(nm) if s1[i]>8e-7]+[(s2[i],b2[i]) for i in ie]; hh=2. if (rp<1.6 or any(b_<0.008 and q_>1e-6 or b_<0.002 for q_,b_ in sb)) and not force8 else 8.; TT=T if hh==8. else T2; r=int(round(T.h/hh))
-    ex=L.nodes(ie,hh); gmx=L.gm[ie]; cm=np.array(im+[nm+a for a in cx],dtype=np.int64); NC=9+len(cm)
+    tw=[]   # fake twins (number + 1e7): the trajectory of the body 40 days early, a millionth of its mass, columns rescaled below
+    for q in [int(f)-TWIN for f in force if f>=TWIN]:
+        m_=np.flatnonzero(L.idm==q); l_=np.flatnonzero(L.num==q); main_=len(m_)>0
+        if not main_ and not len(l_): continue
+        i=int(m_[0] if main_ else l_[0]); p_,v_,g_=(L.Pm[i],L.Vm[i],L.gmm[i]) if main_ else (L.Pl[i],L.Vl[i],L.gm[i]); s3,b3,t3=np.zeros(1),np.zeros(1),np.zeros(1)
+        strengths(X,V,np.ascontiguousarray(np.roll(p_,5,0))[None],np.ascontiguousarray(np.roll(v_,5,0))[None],np.array([g_]),T.h,0,n,s3,b3,t3)
+        if s3[0]*U>1e-7: tw.append((q,main_,i,g_,s3[0]*U,b3[0],t3[0]))
+    sb=[(z[4],z[5]) for z in tw]+[(s1[i],b1[i]) for i in range(nm) if s1[i]>8e-7]+[(s2[i],b2[i]) for i in ie]; hh=2. if (rp<1.6 or any(b_<0.008 and q_>1e-6 or b_<0.002 for q_,b_ in sb)) and not force8 else 8.; TT=T if hh==8. else T2; r=int(round(T.h/hh))
+    ex=L.nodes(ie,hh); gmx=L.gm[ie]; cm=np.array(im+[nm+a for a in cx]+[nm+len(ie)+a for a in range(len(tw))],dtype=np.int64); NC=9+len(cm)
+    if tw:
+        rn=5*r*K.S; ex=np.concatenate([ex]+[np.roll(np.asarray(TT.ast[:,z[2]]) if z[1] else L.nodes([z[2]],hh)[:,0],rn,0)[:,None] for z in tw],1); gmx=np.r_[gmx,[z[3]*1e-6 for z in tw]]
     if not hasattr(TT,'yb'): TT.yb={}
     if NC not in TT.yb: TT.yb[NC]=(np.zeros((TT.n,3,NC)),np.zeros((TT.n,3,NC)),np.zeros((TT.n,K.S,3,NC)))
     Y0,W0,FY=TT.yb[NC]; kk=k0*r
     K2.integrate(x,v,kk,0,TT.n,hh,TT.sun,TT.vsun,TT.pl,E.GMPL,TT.ast,TT.gma,sk,ng,0,ex,gmx,cm,NC,True,TT.X0,TT.V0,TT.F,Y0,W0,FY)
     R=np.zeros(o.nt); sg=np.zeros(o.nt); P=np.zeros((o.nt,NC+1)); geo=np.zeros((o.nt,7)); nu=np.zeros(o.nt,np.int64)
     K2.observe(o.nt,o.ts,o.t,o.ra,o.de,o.pa,o.w,o.ss,o.xg,o.xsun,TT.t0,hh,kk,TT.X0,TT.V0,TT.F,Y0,W0,FY,True,R,sg,P,geo,nu)
-    cols=[(int(L.idm[i]),float(L.gmm[i]),s1[i],b1[i],T.t0+t1[i]) for i in im]+[(int(L.num[ie[a]]),float(L.gm[ie[a]]),s2[ie[a]],b2[ie[a]],T.t0+t2[ie[a]]) for a in cx]
+    cols=[(int(L.idm[i]),float(L.gmm[i]),s1[i],b1[i],T.t0+t1[i]) for i in im]+[(int(L.num[ie[a]]),float(L.gm[ie[a]]),s2[ie[a]],b2[ie[a]],T.t0+t2[ie[a]]) for a in cx]+[(z[0]+TWIN,float(z[3]),z[4],z[5],T.t0+z[6]) for z in tw]
+    if tw: P[:,NC-len(tw):NC]*=1e6
     gr=None
     if dobs is not None and len(dobs):
         tu=dobs['t']; lp=LV[np.searchsorted(LT,tu,side='right')-1]; tt=tu+(lp+32.184)/86400; _,_,ea,ev=T.eph.sunearth(tt); st=dobs['st'].astype(np.int64); ca=np.frombuffer(dobs['cat'].tobytes(),'u1').astype(np.int64)&127
         GR=np.zeros((len(tu),2)); GP=np.zeros((len(tu),2,NC)); gobs(tu,lp,dobs['ra']/1e3/AS,dobs['de']/1e3/AS,st,ca,G.par,G.g0,G.pn,G.ee,G.bias,ea.T.copy(),ev.T.copy(),0.,TT.t0,hh,kk,TT.X0,TT.V0,TT.F,Y0,W0,FY,GR,GP)
+        if tw: GP[:,:,NC-len(tw):NC]*=1e6
         gr=(tu,st,GR,GP,dobs) if not agg else normal(tu,st,GR,GP,S1,win)
     return R,sg,P,geo,nu,cols,hh,len(ie),gr
 def setup(obs='data/solarsystem/mpcbulk/obs.bin'):

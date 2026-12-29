@@ -8,7 +8,7 @@ def pixel(p, S=2**35 * 4**6):
         except Exception as e: err = str(e)[-120:]; time.sleep(8)
     print("lost", p, err, flush=True)
 def gaia(k):
-    if k == "second": d = pd.read_parquet("data/dynamics/third/orbits.parquet").sort_values("significance", ascending=False).drop_duplicates("source_id").merge(pd.read_parquet(D + "md2_gaia.parquet"), on="source_id"); return d.sort_values("source_id").reset_index(drop=True)
+    if k == "second": d = pd.read_parquet("data/dynamics/third/orbits.parquet").sort_values("significance", ascending=False).drop_duplicates("source_id").merge(pd.read_parquet(D + "md2_gaia.parquet"), on="source_id"); MG = d.phot_g_mean_mag + 5 * np.log10(d.parallax) - 10; return d[MG.between(6.1, 11.8) & ~((d.significance <= 15) & (MG < 8.6))].sort_values("source_id").reset_index(drop=True)
     if k == "hosts": d = pd.read_parquet("data/dynamics/third/orbits.parquet").sort_values("significance", ascending=False).drop_duplicates("source_id").merge(pd.read_parquet(D + "md_gaia.parquet"), on="source_id"); d = d[(d.parallax / d.parallax_error > 30) & (d.significance > 15)]
     else:
         px = np.sort(np.random.default_rng(21).choice(12 * 4**6, 700, replace=False))      # 700 random pixels of 0.84 square degrees

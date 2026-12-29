@@ -55,3 +55,24 @@ Summary: 1 HOLD (one short check missing), 6 FIX (wording or one number; no main
   - Old: "| Model | chi2 (60 transits) |" New: "| Model | chi2 (60 transits and the Hipparcos-Gaia motion) |"
   - Add after "The largest gain is 18.7, against 29.7 here.": "With the transits alone the gain is 24."
 - "Support", not "confirm", is the right word, and the limits are stated. No other planet claim for HD 9986 found.
+
+## unknown-asteroids-seen-by-gaia (text of 29 December, 15:35): FIX, then a new clean run. Orbits and links PASS
+Own code: `data/clusters/aud/ast_orb.py`, `ast_link.py`, `ast_extra.py`, `ast_all.py`, `ast_ij.py`, `ast_census.py`, `ast_ctrl.py` (own integrator, light time, bending by the Sun).
+- **(a) Orbits: PASS.** G, I, J, N, M refitted from a displaced start. chi2 120.8/252, 9.0/52, 12.9/44, 8.5/44, 12.8/64 (node 103.7, 9.0, 12.1, 8.5, 12.8; the difference for G is my error model along the scan). The elements agree to the digits printed. Places in 2027 differ by at most 0.38 arcsec (G) and 0.17 (others), errors agree.
+- **(b) Links: PASS.** I and J, three series each. From Gaia and ONE series, the second one is the only match in 800 days; the file moved by 40 dates and turned to 8 places gives none in 48 searches. From Gaia and TWO series, the third is found again, with no false one in 48 searches. So a false triple is out of the question.
+- **Important, better data exist: I and J have three more series in the same file that the node does not use.** All fit in place, motion and brightness range:
+  - I: 5R5C867 (E12, 7 September 2005; chi2 +2.8 for 6 numbers) and IUe9566 (F52, 24 April 2026; +2.6 for 6). With both: chi2 13.6/64, arc 20.6 years, **largest error in 2027 falls from 18.2 to 0.6 arcsec**.
+  - J: SN9D479 (G96, 3 July 2011; +2.9 for 8). chi2 15.8/52, arc 13.0 years, **error in 2027 from 12.7 to 0.8 arcsec**.
+  - The same search (inside 3 sigma, fitting motion, whole file 2002 to 2026) finds no unused series for the other 17 bodies, B, Q and the eighth Skydex body. False matches with the file moved by 10 dates: 0 for 21 of the 22 bodies, 1 for U.
+  - To do: add the three series, new orbits, table, ephemeris, and find out why the search missed them. The "0.2 to 18 arcseconds" of title page, summary and text then becomes 0.2 to 14 (O is now the worst).
+- **(c) Not known: PASS** by elements (1,604,127 orbits of 29 December). Nearest neighbours by the distance of elements: 0.012 to 0.066 for the 19, against 0.0004 for the true match Q = 2026 RW35. The closest pairs (E and 2010 TA233, T and 2021 VL63, U and 2007 VL17) are known well enough (3, 6 and 2 oppositions) and stood 107, 27 and 146 degrees apart when last seen. The eighth body has no name either.
+- **(d) Census: the sums agree** (1,274 + 270 + 175 + 147 + 91 = 1,957; 22 + 1 + 1 + 1 + 2 + 25 = 52; weights 224; 0.05 percent). Three corrections:
+  1. **The control is not independent.** The two efficiency factors for missing runs were fitted on objects named since January 2025 (6 objects, 7 runs), and the control uses the same kind of objects: 8 of its 18 runs, with 57 of 116 of the weight, belong to those six. The part never used for the fit (objects of one season) gives 31 (0 to 66, counting errors only) against 37 true. That agrees, but it is a weak test.
+     - Old: "the method gives 105 (45 to 221) below 20.25, and the true number is 99."
+     - New: "the method gives 105 (45 to 221) below 20.25, and the true number is 99. This is only partly a test: half of the weight comes from the six asteroids on which the factor of three was measured. The others alone give 31 (0 to 66) where 37 are true."
+     - Summary, old: "A control with names given since 2025 yields 105, true 99." New: "A control with names given since 2025, not fully independent, yields 105, true 99."
+  2. Old: "was measured with 8 objects" New: "was measured with 7 runs of 6 objects"
+  3. The eighth Skydex body was seen in two runs, so the 52 runs belong to at most **48** bodies, not 49. Old: "52 runs of at most 49" (text and summary) New: "52 runs of at most 48".
+- **(e) Title and summary.** "At least 19" is true, but with the eighth body 20 are now known; suggest "20 bodies ... 19 of them in the table". "Good enough to find them again" holds for the place. M reaches only magnitude 24.1 in 2027, so it needs a large telescope; say so. "a = 3.350 au, e = 0.376" for the eighth body is for 2017; at the epoch of the table (9 June 2026) I get 3.3594, 0.3745, 23.67 degrees.
+- **(f) Earlier work: now correct.** I compared the source numbers and series: A, D, F, G, T, U and B are in the Skydex list with the same series (D has one more here), and 13 are new. E, H, L, N, O and S are listed there as unidentified; C, I, J, K, M, P and R do not appear. 2010 MQ75 is not named there.
+- `verify.py` last ran on 24 December, before the text and `tracks.csv` changed. A new clean run is needed.
