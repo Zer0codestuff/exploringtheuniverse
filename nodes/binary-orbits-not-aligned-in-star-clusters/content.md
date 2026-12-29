@@ -67,7 +67,7 @@ The rules and limits were written down before any orbit of a member was looked a
 - Periods of 0.3 to 6 years (9 of 10 orbits). Very close and very wide pairs are not tested.
 - The members are on average a little more edge-on than field stars (5 sigma, but only 0.05 of the natural spread). All clusters share this, so it cannot be a real axis. It is a side effect of how members were selected.
 - The orientation around the line of sight is ambiguous for most orbits. The test uses only what is certain.
-- I found no earlier test of this kind. [A DR4 study of wide pairs of binaries](https://arxiv.org/abs/2612.21015) also finds no common sense of rotation, for 632 pairs of neighbours, not for clusters.
+- I found no earlier test of this kind. Zenodo and the public collection Skydex were searched again by object and by topic on 29 December 2026. [A DR4 study of wide pairs of binaries](https://arxiv.org/abs/2612.21015) also finds no common sense of rotation, for 632 pairs of neighbours, not for clusters.
 
 ## Reproduce
 

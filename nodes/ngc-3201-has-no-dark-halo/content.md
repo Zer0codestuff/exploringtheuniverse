@@ -86,7 +86,7 @@ Dark mass inside 50 parsecs for undamaged halos of the standard (NFW) shape with
 
 ## Already known
 
-Upper limits on dark matter in nine nearby clusters exist from older data ([Reynoso-Cordova et al. 2022](https://arxiv.org/abs/2203.13735)), and NGC 6397 was studied with a more complete treatment of depth (Yasin et al. 2026). For NGC 3201, [Wan et al. (2021)](https://arxiv.org/abs/2102.01472) found a lower spread of line-of-sight velocities near the edge, still above their model of the cluster, and called a dark halo unlikely because of the cluster's long tidal tails. New here: the DR4 profile of its motions across the sky, a limit in solar masses calibrated with blind simulations, and one method for 16 clusters.
+Upper limits on dark matter in nine nearby clusters exist from older data ([Reynoso-Cordova et al. 2022](https://arxiv.org/abs/2203.13735)), and NGC 6397 was studied with a more complete treatment of depth (Yasin et al. 2026). For NGC 3201, [Wan et al. (2021)](https://arxiv.org/abs/2102.01472) found a lower spread of line-of-sight velocities near the edge, still above their model of the cluster, and called a dark halo unlikely because of the cluster's long tidal tails. New here: the DR4 profile of its motions across the sky, a limit in solar masses calibrated with blind simulations, and one method for 16 clusters. Zenodo and the public collection Skydex were searched again by object and by topic on 29 December 2026; I found no DR4 work on a dark halo around this cluster.
 
 ## Check it
 

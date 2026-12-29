@@ -97,7 +97,7 @@ But first-generation stars in the other clusters also have only a third of the f
 Known: the low rate in globular clusters from [velocities](https://arxiv.org/abs/1509.05014), its fall with cluster mass from photometry (above), and the [similar photometric pair share](https://arxiv.org/abs/2609.19847) of all open clusters. Much wider pairs, 300 to 3,000 times the Earth-Sun distance, [are rare in dense open clusters](https://arxiv.org/abs/2006.06679).
 That light, dissolved clusters should have kept pairs [was proposed in 2026](https://arxiv.org/abs/2610.30264) from chemical traces of mass transfer.
 
-New: orbits of 0.4 to 30 years instead of colours; one scale from the loosest groups to the densest globulars, tied to field stars; the birth density that would explain the mass at which pairs vanish; and the first count of orbits in halo streams.
+New: orbits of 0.4 to 30 years instead of colours; one scale from the loosest groups to the densest globulars, tied to field stars; the birth density that would explain the mass at which pairs vanish; and the first count of orbits in halo streams that I know of. Zenodo and the public collection Skydex were searched again by object and by topic on 29 December 2026. L. Griffin announced a DR4 test for dark companions of cluster members before the release ([Zenodo 24354087](https://zenodo.org/records/24354087)); I found no result of it yet.
 
 ## Next test
 

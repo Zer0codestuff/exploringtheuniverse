@@ -108,7 +108,7 @@ A direct comparison of the 47 stars with each model stream does not separate clu
 
 ## Earlier work
 
-I found no measurement of the spread of C-19 on the sky. Mohammed et al. write that the DR3 motions are too uncertain and fixed it to 8 km/s. A search of arXiv, the web and the Flywheel nodes on 24 December 2026 found no DR4 paper on it; the DR4 stream paper [2612.11672](https://arxiv.org/abs/2612.11672) detects C-19 but its passages on it give no spread of speeds.
+I found no measurement of the spread of C-19 on the sky, also not on Zenodo or Skydex (29 December 2026). Mohammed et al. write that the DR3 motions are too uncertain and fixed it to 8 km/s. A search of arXiv, the web and the Flywheel nodes on 24 December 2026 found no DR4 paper on it; the DR4 stream paper [2612.11672](https://arxiv.org/abs/2612.11672) detects C-19 but its passages on it give no spread of speeds.
 
 ## What would settle it
 

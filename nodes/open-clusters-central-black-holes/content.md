@@ -44,7 +44,7 @@ A Gaia DR3 study of nine clusters (arXiv:2510.21921) saw a central rise of the r
 
 ## What was known
 
-Torniamenti et al. 2023 (arXiv:2303.10188) compared the Hyades with models and could not decide from velocities. The DR4 cluster paper (arXiv:2612.03738) maps velocity fields but does not look for black holes. No earlier stack of many clusters was found.
+Torniamenti et al. 2023 (arXiv:2303.10188) compared the Hyades with models and could not decide from velocities. The DR4 cluster paper (arXiv:2612.03738) maps velocity fields but does not look for black holes. With DR4, V. Mathur ([Zenodo 25104323](https://zenodo.org/records/25104323), also on Skydex, 11 December 2026) compared the Hyades with 98 simulated clusters: the data fit equally well with and without black holes, and two or more are mildly disfavoured. That was the first DR4 test for black holes in the Hyades, and it agrees with the result here. No earlier stack of many clusters was found. Zenodo and the public collection Skydex were searched again by object and by topic on 29 December 2026.
 
 ## Files
 

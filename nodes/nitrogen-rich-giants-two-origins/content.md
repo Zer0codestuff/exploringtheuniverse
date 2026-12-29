@@ -72,7 +72,7 @@ Earlier counts, without a test of the origin, gave [at least 13%](https://arxiv.
 
 ## What is new
 
-A dead companion was [proposed in 2019](https://arxiv.org/abs/1902.10635) for one nitrogen-rich giant in a pair (2M12451043+1217401, period near 731 days). In SDSS DR19 its cerium is +0.46 and +0.61 in two spectra, above our split at 0.3, so it fits the first group; it is too far away for our sample. Others have [doubted](https://arxiv.org/abs/2603.02327) that all nitrogen-rich field stars come from clusters, from the ages of 13 stars. New here: orbits of 0.4 to 30 years, the many companions of the cerium-rich kind confirmed by a prediction, and a share of the halo that is corrected for false escapees.
+A dead companion was [proposed in 2019](https://arxiv.org/abs/1902.10635) for one nitrogen-rich giant in a pair (2M12451043+1217401, period near 731 days). In SDSS DR19 its cerium is +0.46 and +0.61 in two spectra, above our split at 0.3, so it fits the first group; it is too far away for our sample. Others have [doubted](https://arxiv.org/abs/2603.02327) that all nitrogen-rich field stars come from clusters, from the ages of 13 stars. New here: orbits of 0.4 to 30 years, the many companions of the cerium-rich kind confirmed by a prediction, and a share of the halo that is corrected for false escapees. Zenodo and the public collection Skydex were searched again by object and by topic on 29 December 2026; I found nothing on pairs among nitrogen-rich giants. Barium-rich stars, a related group, were weighed with DR4 orbits by A. Badul ([Zenodo 25115951](https://zenodo.org/records/25115951), 12 December 2026) and on [Skydex](https://github.com/macrogrants/skydex/blob/main/findings/gaia-dr4-galah-dr4-barium-wd-orbits.md) (19 December 2026).
 
 ## Check it
 

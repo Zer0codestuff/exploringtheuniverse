@@ -49,7 +49,7 @@ A second argument against star B: M2 has only about 50 giants as bright as it. I
 
 ## Earlier work
 
-I found no DR4 paper that tests either claim (arXiv, web and Flywheel, 23 December 2026). A search of bright stars (G < 15.5) with DR4 (Flywheel node db0911f1) found no new escapee from any cluster and took J0731+3717 as a known case. Without a black hole, about 28 ejected stars are expected in the whole DR4 velocity catalogue ([Evans et al. 2025](https://arxiv.org/abs/2506.14273)).
+I found no DR4 work that tests either claim (arXiv, web and Flywheel, 23 December 2026; Zenodo and Skydex, 29 December 2026). Another search, of APOGEE and GALAH stars with DR4 motions, also reports no star thrown out of a globular cluster ([Skydex, 15 December 2026](https://github.com/macrogrants/skydex/blob/main/findings/gaia-dr4-apogee-nsc-and-cluster-ejecta.md)). A search of bright stars (G < 15.5) with DR4 (Flywheel node db0911f1) found no new escapee from any cluster and took J0731+3717 as a known case. Without a black hole, about 28 ejected stars are expected in the whole DR4 velocity catalogue ([Evans et al. 2025](https://arxiv.org/abs/2506.14273)).
 
 ## What would settle it
 

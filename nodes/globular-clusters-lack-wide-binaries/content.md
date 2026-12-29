@@ -13,7 +13,7 @@ Stars often come in pairs. In a globular cluster, passing stars can tear apart a
 Velocity surveys already showed that cluster giants have few companions: about 2.2% against about 16% for metal-poor field giants ([M22, 1996](https://arxiv.org/abs/astro-ph/9605013); [ten clusters, 2015](https://arxiv.org/abs/1509.05014)).
 They also found fewer in the second generation of cluster stars. The size of the shortage is therefore not new.
 
-New here: one method for cluster and field stars, 51 clusters at once, orbits instead of velocity scatter, and a test of pairs that hardly ever meet another star.
+New here: one method for cluster and field stars, 51 clusters at once, orbits instead of velocity scatter, and a test of pairs that hardly ever meet another star. Zenodo and the public collection Skydex were searched again by object and by topic on 29 December 2026; they hold no count of such orbits in globular clusters.
 
 ## Measured
 
