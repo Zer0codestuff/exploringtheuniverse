@@ -3,12 +3,13 @@ python verify.py          samples, image test, spectrum test, rates and ratios, 
 python verify.py --rates  without the refits
 python verify.py --raw    also downloads the raw image windows of two stars and the epochs of one (Gaia DataLink)
 stars.csv.gz: searched stars. S = half the log chi2 ratio (times degrees of freedom) of single star against best orbit, S_acc = the same after a free acceleration, companion_mass in Jupiter masses for a dark companion, above_sequence_colour = absolute G minus that of
-stars of the same colour, [Fe/H] and population; origin: gse = Gaia-Enceladus box, insitu = born in the Milky Way at the same metallicity. injections.csv.gz: companions added to the epochs of signal-free sample stars. spectra.csv.gz: 14 principal
+stars of the same colour, [Fe/H] and population; origin: gse = Gaia-Enceladus box, insitu = born in the Milky Way at the same metallicity. injections.csv.gz: companions added to the epochs of signal-free sample stars. log10_fap_visit = chance of the signal from sign flips by visit, for injections made on the
+epochs WITH the companion inside, exactly as for the stars (0 if another cut already fails). spectra.csv.gz: 14 principal
 components of the Gaia XP spectrum, normalised so that they carry no brightness."""
 import io, os, sys, warnings, zipfile, numpy as np, pandas as pd; from scipy.special import gammaln; from scipy.stats import gaussian_kde; from scipy.optimize import least_squares; import windows
 warnings.simplefilter('ignore'); H = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data'); rng = np.random.default_rng(0); NS = 200000; MJ = 9.5458e-4
 S = pd.read_csv(f'{H}/stars.csv.gz').set_index('source_id'); J = pd.read_csv(f'{H}/injections.csv.gz'); G3 = ('halo', 'thick', 'thin'); BOX = ((5, 25), (25, 80)); P0, P1 = 100, 2500; BAD, EX = [], {}
-S['found'] = (S.S > 22) & (S.S_acc > 15) & (S.log10_fap_visit < -3) & S.period.between(P0, P1); J['found'] = (J.S > 22) & (J.S_acc > 15); J['group'] = J.source_id.map(S.group)
+S['found'] = (S.S > 22) & (S.S_acc > 15) & (S.log10_fap_visit < -3) & S.period.between(P0, P1); J['found'] = (J.S > 22) & (J.S_acc > 15) & (J.log10_fap_visit < -3); J['group'] = J.source_id.map(S.group)
 pc = lambda x: '%.2f (68%% %.2f to %.2f; 95%% %.2f to %.2f)' % tuple(np.percentile(x, [50, 16, 84, 2.5, 97.5]))
 def spectrum():
     """absolute G expected from the shape of the XP spectrum: Gaussian process trained on quiet stars of all groups together, brighter outliers (pairs) clipped, 10-fold. dX = measured minus expected; a pair of equal stars sits at -0.75"""
@@ -27,9 +28,10 @@ def mixture(l):
     e = np.array([1.]); n = len(l)
     for z in np.exp(l): e = np.convolve(e, [z, 1.]); e /= e.sum()
     k = np.arange(n + 1); p = np.log(e + 1e-300) + gammaln(k + .5) + gammaln(n - k + .5); p = np.exp(p - p.max()); return p / p.sum()
-def rate(ids, inj, lo, hi, l, w=None):
-    """rate (%) of dark companions lo to hi among the stars ids; completeness = injections found inside the box over injections made inside it"""
-    j = J[J.source_id.isin(inj)]; b = j.true_period.between(P0, P1) & j.true_mass.between(lo, min(hi, 120)); h = j.found & (j.period.between(P0, P1 * 1.08) & j.companion_mass.between(lo, hi) if hi <= 80 else b); w = np.ones(len(j)) if w is None else w.reindex(j.source_id).values; C = (h * w).sum() / (b * w).sum(); p = mixture(l); k = rng.choice(len(p), NS, p=p); return 100 * rng.gamma(k + .5) / (len(ids) * C), C, p @ np.arange(len(p))
+QUIET = lambda ids: int((S.log10_fap_visit.reindex(ids) > -2).sum())      # stars without another signal, the only ones in which a companion can be seen (and in which companions were injected)
+def rate(ids, inj, lo, hi, l, w=None, every=False):
+    """rate (%) of dark companions lo to hi among the stars ids; completeness = injections found inside the box over injections made inside it; stars counted: quiet ones and hosts of the companions (every=True: all, a lower limit)"""
+    j = J[J.source_id.isin(inj)]; b = j.true_period.between(P0, P1) & j.true_mass.between(lo, min(hi, 120)); h = j.found & (j.period.between(P0, P1 * 1.08) & j.companion_mass.between(lo, hi) if hi <= 80 else b); w = np.ones(len(j)) if w is None else w.reindex(j.source_id).values; C = (h * w).sum() / (b * w).sum(); p = mixture(l); k = rng.choice(len(p), NS, p=p); return 100 * rng.gamma(k + .5) / ((len(ids) if every else QUIET(ids) + len(l)) * C), C, p @ np.arange(len(p))
 if __name__ == '__main__':
     print('1. SAMPLES'); T = {c: S.index[S.group == c] for c in G3}
     for c in G3: q = S.loc[T[c]]; print('   %-5s %d stars, [Fe/H] median %.2f (16 to 84%%: %.2f to %.2f), speed against the local disc %.0f km/s, mass %.2f, distance %.0f pc; companions found below 80 Jupiter masses: %d' % (c, len(q), *q.fe_h.quantile([.5, .16, .84]), q.speed.median(), q.star_mass.median(), 1e3 / q.parallax.median(), (q.found & q.companion_mass.between(5, 80)).sum()))
@@ -43,9 +45,12 @@ if __name__ == '__main__':
             tab.append((c, f'{lo}-{hi}', len(i), (v == 'PAIR').sum(), (v == 'single').sum(), len(i) - v.isin(['PAIR', 'single']).sum(), round(R['images+spectrum', c, lo][2], 1), round(R['images+spectrum', c, lo][1], 2), pc(R['images+spectrum', c, lo][0])))
             if lo == 5: S.loc[i, 'lnp'] = lw + lx.fillna(lc)
     print('4. RATES, periods 100 to 2500 d\n' + pd.DataFrame(tab, columns='group mass_box found image_pair image_single image_open expected_dark completeness dark_rate_percent'.split()).to_string(index=False))
+    print('   stars without another signal: ' + ', '.join('%s %d of %d (%.1f%%)' % (c, QUIET(T[c]), len(T[c]), 100 * QUIET(T[c]) / len(T[c])) for c in G3))
+    for lo, hi in BOX: print('   %d to %d, divided by every star of the sample (lower limits): ' % (lo, hi) + ', '.join('%s %.2f%%' % (c, np.median(R['images+spectrum', c, lo][0]) * (QUIET(T[c]) + sum(t[2] for t in tab if t[0] == c and t[1] == f'{lo}-{hi}')) / len(T[c])) for c in G3))
     n_, k_ = sum(t[2] for t in tab), sum(t[6] for t in tab); hn, hk = sum(t[2] for t in tab if t[0] == 'halo'), sum(t[6] for t in tab if t[0] == 'halo'); print('   twins among the halo companions of 5 to 80 Jupiter masses: %.0f of %d; all groups %.0f of %d' % (hn - hk, hn, n_ - k_, n_))
     for lab in ('images+spectrum', 'images', 'images+colour', 'all'):
         for c in ('halo', 'thick'): L, U = R[lab, c, 5][0] / R[lab, 'thin', 5][0], R[lab, c, 25][0] / R[lab, 'thin', 25][0]; print('   %-16s %-5s / thin: 5 to 25: %s | 25 to 80: %s | Q %s, P(Q<1) %.3f' % (lab, c, pc(L), pc(U), pc(L / U), (L < U).mean()))
+    print('   images+spectrum halo / thick: 5 to 25: %s | 25 to 80: %s' % tuple(pc(R['images+spectrum', 'halo', m][0] / R['images+spectrum', 'thick', m][0]) for m in (5, 25)))
     L, U = (R['images+spectrum', 'halo', m][0] / R['images+spectrum', 'thin', m][0] for m in (5, 25)); print('5. METALLICITY LAW rate ~ 10^(b [Fe/H]), every group with the [Fe/H] of its own stars'); fe = {c: S.fe_h[T[c]].dropna().clip(-2.5, .5).values for c in G3}; b = np.linspace(-2, 4, 241); law = lambda c: np.array([np.mean(10 ** (z * fe[c])) / np.mean(10 ** (z * fe['thin'])) for z in b]); q_ = law('halo'); b = b[:q_.argmin() + 1]; print('   the law stops falling at b = %.2f, halo / thin %.2f, where the metal-rich tail of the halo sample takes over; b = 1.2 expects %.2f' % (b[-1], q_.min(), np.interp(1.2, b, q_[:len(b)])))
     moe = lambda z: np.interp(z, [-3, -1, -.2, .5], [.53, .40, .24, .10]); cb = moe(fe['halo']).mean() / moe(fe['thin']).mean()
     for m, lab in ((5, '5 to 25'), (25, '25 to 80')):
