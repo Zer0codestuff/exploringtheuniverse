@@ -1,6 +1,6 @@
 # A dark lens above 1.5 solar masses, off the Galactic plane: a black hole or a neutron star
 
-In September 2017 something dark and heavy passed in front of a faint blue star, Gaia DR4 4379409552792501376 (G = 15.5, RA 253.6453, Dec -1.2284, 25 degrees above the Galactic plane). Its gravity brightened the star by a third of a magnitude and moved it on the sky by up to one milliarcsecond. We found the event in raw Gaia DR4 positions. We found no earlier report of it.
+In September 2017 something dark and heavy passed in front of a faint blue star, Gaia DR4 4379409552792501376 (G = 15.5, RA 253.6453, Dec -1.2284, 25 degrees above the Galactic plane). Its gravity brightened the star by a third of a magnitude and moved it on the sky by up to one milliarcsecond. **J. J. Kim was the first to report the event**, [on Zenodo on 13 December 2026](https://doi.org/10.5281/zenodo.25168535), as a probable lensing event seen in the light of Gaia and ATLAS. We came to it independently, through the raw Gaia DR4 positions, and published on 22 December the first measurement of its Einstein radius and mass. Two later studies agree on the radius (see "Others who measured it").
 
 ![Brightening, shift, mass and light test](figure1.png)
 
@@ -18,6 +18,16 @@ In September 2017 something dark and heavy passed in front of a faint blue star,
 | Our model of the Galaxy | 5.4 (2.0 to 6.5) | 1.5 to 8.9 |
 
 Under all three, the chance of a mass below 1.4 is 1% or less. These ranges assume that the star itself is steady; see the drift test below.
+
+## Others who measured it
+
+| Study | Einstein radius (mas) | Mass (Sun = 1) |
+|---|---|---|
+| This node, 22 December 2026 | 2.91 +/- 0.08 | above 1.5 with 97% confidence; best values 3.3 to 5.4 |
+| [Peyton Survey, 24 December](https://skydex.org/peyton-survey-1-gaia-stars) | 2.89 (2.77 to 3.01) | 2.0 (1.5 to 3.1), at least 0.8 of it dark; without ZTF 3.0 (2.0 to 5.3) |
+| [J. J. Kim, version 1.3, 26 December](https://doi.org/10.5281/zenodo.25662480), with ATLAS | 2.90 +/- 0.10 | probably above 1.3 |
+
+All three use the same Gaia positions, so the agreement tests the codes and not the data. The best mass depends on the light curves used and on what one assumes about the bend; the lower limits are close to each other. The Peyton value of 2.0 fits a neutron star better than our best values do. Kim gives a chance of 0.4 to 5% for a mass below 1.4, and 14% in the most pessimistic fit.
 
 ## What is not shown
 
@@ -65,7 +75,9 @@ The lens is now well clear of the star. A deep, sharp infrared or optical image 
 | 2029.5 | 167 (161 to 173) | 16 (14 to 18) |
 | 2030.5 | 181 (174 to 187) | 16 (14 to 18) |
 
-An image cannot tell a black hole from a neutron star. For that, someone needs unused photometry from 2017 that pins down the shape of the light curve. ATLAS observed this part of the sky then; its forced photometry needs an account, which we did not use.
+An image cannot tell a black hole from a neutron star. For that, someone needs unused photometry from 2017 that pins down the shape of the light curve. ATLAS observed this part of the sky then; its forced photometry needs an account, which we did not use. Kim has since used it (see the table above): the mass keeps a lower limit and almost no upper one.
+
+**Earlier reports, as of 29 December 2026.** The first version of this text said that we found no earlier report. That was wrong: we had not searched Zenodo, where Kim listed the event nine days before us. We have now searched Skydex, Zenodo (descriptions of all its December 2026 records on these topics, and the files of about 120 of them), and public GitHub code, by star number and position. The studies in the table above are all we found that treat the star as a lens. The Peyton Survey adds that a search for unseen companions by B. Jordan (Skydex, 22 December) had tested this star and rejected its orbit fit.
 
 **Searched without a match:** event lists (Gaia DR4, Gaia Alerts, OGLE, KMTNet, MOA, ASAS-SN, VSX); X-ray catalogues (ROSAT, 4XMM, Chandra, Swift); radio (NVSS, RACS, TGSS); radio pulsars within 20 arcminutes; images in the Hubble, ESO and Keck NIRC2 archives. We could not search Gemini, VLASS or Fermi. OGLE and KMTNet do not cover this position, and most of these X-ray catalogues cover only part of the sky, so a missing match there means little.
 

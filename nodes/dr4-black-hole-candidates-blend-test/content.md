@@ -5,8 +5,11 @@ light curve it gives the lens mass. The [first Gaia DR4 study of dark lenses](ht
 isolated black hole, ULENS-0826, plus three "silver" black hole candidates: ULENS-0521, 0323 and 0648.
 
 That study allowed extra light only from the lens itself. In crowded fields a more ordinary case is common: another star, too close for Gaia to resolve,
-shares the light. When the source brightens, the combined image moves toward it and back. That mimics the shift caused by a heavy lens. We refitted all 28 events with this
-option.
+shares the light. When the source brightens, the combined image moves toward it and back. That mimics the shift caused by a heavy lens.
+
+**The two main results below were published by others before us.** [R. Kadlec](https://doi.org/10.5281/zenodo.24964774) (Zenodo, 8 December 2026) found that a blended companion explains ULENS-0521 far better than a lens, with a lens mass below about 3.2 to 3.6, and that ULENS-0826 survives. [V. Mathur](https://doi.org/10.5281/zenodo.25104126) (11 December) tested all events of the DR4 list and found the same for both.
+[pharaouk](https://skydex.org/gaia-dr4-microlensing-bh-vim-harmonic-audit) (Skydex, 19 December) reached it again with the same kind of fixed companion as ours. We did not know this work when we published on 22 December, so ours is an independent confirmation. [E. James](https://doi.org/10.5281/zenodo.24812458) (4 December) had also recovered the shift of ULENS-0826, but called a mass above 3 not established. What we add is the full refit of all 28 events
+with this option, with errors shared between neighbouring scans, and a lens mass for 0521 with the companion included.
 
 ![Left: lens masses under two assumptions. Right: how often chance favours a companion.](figure1.png)
 
@@ -56,4 +59,4 @@ Values are in `table28.csv`. They are best fits to the Gaia data alone, not the 
 - We do not show that 0521 is not a black hole, only that the data do not require one: P(M > 5) is below 1%.
 
 `verify.py` repeats the key fits with a separate code from the tables in `data/` (7 minutes; `--boot 200` adds the simulations). It gives 1.1 (+0.5, -0.4) or less for 0521 because it finds mostly one
-of the two parallax branches, hence the range 0.01 to 0.10 above. Its own 200 simulations never reach the observed gain, though one comes close (36 against 40). We found no published test of these candidates against an offset companion as of 22 December 2026.
+of the two parallax branches, hence the range 0.01 to 0.10 above. Its own 200 simulations never reach the observed gain, though one comes close (36 against 40). Correction of 29 December 2026: the first version said that we found no published test of these candidates against an offset companion. That was wrong: we had not searched Zenodo and Skydex. The three earlier tests are named at the top.

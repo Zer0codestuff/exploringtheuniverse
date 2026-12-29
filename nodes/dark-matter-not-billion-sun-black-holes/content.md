@@ -46,6 +46,7 @@ A stricter version is possible for naked black holes. They have no stars around 
 - We know of no stronger limit from double images between about 1 and 40 billion suns. **Below that the radio search with 13,828 sources is as strong or stronger:** follow-up has ruled out [31](https://arxiv.org/abs/2409.15229) of its 40 candidates and then [8 more](https://arxiv.org/abs/2611.07029); only J0923-3435 is open. A [projection for 5,000 radio sources](https://arxiv.org/abs/2609.20329) reaches 0.12% if none of them is a lens.
 - **Other arguments are of similar strength.** Heavy objects in the Milky Way's halo would stir its disc and sink to its centre. The [2021 review](https://arxiv.org/abs/2002.12778) gives 0.1% at 3 billion suns from the disc and similar numbers from other galaxies, 3% from the survival of star clusters, and 10 to 50% from wide double stars (up to 100 million suns). Those limits depend on the history of galaxies. Ours is independent of that and also holds for objects between the galaxies. Above 10 billion suns a [2026 study of the clustering of matter](https://arxiv.org/abs/2611.07574) is stronger.
 - Black holes in the centres of galaxies are far below this limit and are not affected.
+- **Public work outside journals:** on 29 December 2026 we searched Skydex, Zenodo and public GitHub code by topic and by the names and positions of the pairs. We found no other limit from close pairs of quasars in Gaia's raw images, and no earlier report of the nine pairs there.
 
 ## Limits of this work
 

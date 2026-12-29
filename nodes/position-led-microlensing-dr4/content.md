@@ -3,7 +3,9 @@
 When a dark or faint object passes almost in front of a star, its gravity does two things: it brightens the star and it moves the star's apparent position by a fraction of a milliarcsecond. Event searches so far start from the
 brightening. The Gaia team did the same for its [DR4 event list](https://arxiv.org/abs/2612.04044) of 1,360 candidates, and states that no candidates based on positions alone were considered.
 
-We searched Gaia DR4 for stars that show both effects together. Seven events and one weaker candidate are not in that list, nor in the other event lists we could check. For five of them, images from ground-based surveys, which were not
+**That the DR4 list misses events was known before this node.** Lists of missed events, found by their light, were published by [Roberts](https://doi.org/10.5281/zenodo.25137735) (12 December 2026), [Ajmera](https://doi.org/10.5281/zenodo.25235054) (15 December) and [Flanagan](https://doi.org/10.5281/zenodo.25511465) (22 December), and single events by J. J. Kim (from 13 December). None of these contains one of the eight stars below.
+
+We searched Gaia DR4 for stars that show both effects together. Seven events and one weaker candidate are not in the DR4 list, nor in the other event lists we could check. One of them, 1823388856154896768, was also found and weighed independently by [H. Wasserbaech](https://skydex.org/gaia-dr4-missed-microlensing), published on the same day as this node (22 December 2026). For five of them, images from ground-based surveys, which were not
 used in the search, show the brightening that Gaia alone predicts, at the predicted time.
 
 ![Light curves and position shifts of the eight stars](figure1.png)
@@ -26,7 +28,7 @@ used in the search, show the brightening that Gaia alone predicts, at the predic
 Mass ranges are 68%. The date is the closest approach without the Earth's motion; the peak can fall some months away from it.
 
 - **One event was filed as a variable star.** 1823388856154896768 is in the variable star index as a semiregular star with a period of 282 days (ZTF J195837.12+203304.1). It is a lensing event whose light curve has two bumps, because
-  the Earth's orbit changes our view during the event. It brightened by 60%.
+  the Earth's orbit changes our view during the event. It brightened by 60%. Wasserbaech's independent mass is 0.62 (0.48 to 0.82, 95%); ours is 0.50 (0.46 to 0.54, 68%). The ranges overlap.
 - **Two of the confirmed events brightened by only about 1%.** The shift of the star is what makes them stand out.
 - **One lens is probably dark:** 6054502667204629760, described in our earlier node on that star. For 2934883545734923392 we limit the light of the lens to 1.4% of the star (95%), but a faint ordinary star still fits. For the others our
   light test cannot tell, and ordinary low-mass stars explain them well.
@@ -110,6 +112,8 @@ bluer than that (0.64), 1823388856154896768 has two bumps, and the 1% events are
 
 We compared the eight positions with the Gaia, OGLE and KMTNet alert lists, the DR3 and DR4 event lists, the variable star index, and four ZTF event papers (Mroz et al. 2020, Rodriguez et al. 2022, Medford et al. 2023, Zhai et al. 2023). SIMBAD's search page does not answer at present; its
 name service knows none of the first seven Gaia names. Of the eight, the variable star index lists only 1823388856154896768 (queried again on 2026-12-22).
+
+**Added on 29 December 2026.** The first version had not searched Zenodo, Skydex and GitHub. We have done so now, by star number, survey name and position, with the tables of the lists named at the top. For 1823388856154896768 we found Wasserbaech's entry and an infrared brightening in the [NEOWISE lists of A. Shortz](https://github.com/AlanShortz/oddsky) (30 October 2026), filed there under catalogued variables and not as a lens. For the other seven stars we found no earlier report as of 29 December 2026. A [search of the whole sky by positions alone](https://skydex.org/gaia-dr4-allsky-astrometric-microlensing-acgw-nanograv) by B. Jordan (22 December) recovers six events of the DR4 list; its published list of 100 other stars contains none of our eight. Gaia's automatic classifier labels none of the eight as microlensing.
 
 ## How to test it
 

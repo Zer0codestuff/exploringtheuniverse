@@ -19,12 +19,12 @@ A search for new astronomy in public survey archives, above all the raw epoch da
 | [A dark lens found blind from the motion of a background star](nodes/first-blind-astrometric-microlens/content.md) ([Flywheel](https://flywheel.paradigma.inc/node/bd0117ce-c7c5-4df0-8678-572e19394bf8)) | yes |
 | [Seven microlensing events and one candidate missing from the Gaia DR4 event list](nodes/position-led-microlensing-dr4/content.md) ([Flywheel](https://flywheel.paradigma.inc/node/6990a7bf-2053-49bc-8c4b-9f1453b618bc)) | yes |
 | [Five more missing microlensing events, three of them filed as young stars](nodes/second-pass-microlensing-dr4/content.md) ([Flywheel](https://flywheel.paradigma.inc/node/c161087b-03f8-4ad1-b326-5eeada52a609)) | yes |
-| [Which Gaia DR4 black hole lens candidates survive light from an unseen companion](nodes/dr4-black-hole-candidates-blend-test/content.md) ([Flywheel](https://flywheel.paradigma.inc/node/4ea90085-2db0-4cce-8e5c-e65e623d6563)) | yes |
+| [28 Gaia DR4 dark lens candidates refitted with light from an unseen companion: an independent confirmation of earlier work](nodes/dr4-black-hole-candidates-blend-test/content.md) ([Flywheel](https://flywheel.paradigma.inc/node/4ea90085-2db0-4cce-8e5c-e65e623d6563)) | yes |
 | [Four dark companions near the neutron star limit within 200 pc, and no hidden population of wide black holes](nodes/dark-companions-100pc/content.md) ([Flywheel](https://flywheel.paradigma.inc/node/55d4103c-a2bf-4828-961a-89e25022880d)) | yes |
 | [Infrared light and velocities confirm that most neutron star candidates of Gaia DR4 are dark](nodes/light-test-dark-companions-dr4/content.md) ([Flywheel](https://flywheel.paradigma.inc/node/4c55ac28-57c3-43e6-b918-a554f863b75e)) | yes |
 | [HD 15249: an invisible companion at the mass limit of white dwarfs](nodes/hd15249-dark-companion/content.md) ([Flywheel](https://flywheel.paradigma.inc/node/b0999909-dfe2-420c-8a04-e24674af248f)) | yes |
 | [A heavy white dwarf, 1.1 to 1.3 solar masses, seen in ultraviolet light on an eccentric 5.7-year orbit around a red dwarf](nodes/heavy-white-dwarf-beside-red-dwarf/content.md) | yes |
-| [A dark lens above 1.5 solar masses: black hole or neutron star](nodes/massive-dark-lens-4379/content.md) ([Flywheel](https://flywheel.paradigma.inc/node/a204f445-06af-4070-bf5e-53984cc4282d)) | yes |
+| [A dark lens above 1.5 solar masses weighed with raw Gaia DR4 positions: a black hole or a neutron star](nodes/massive-dark-lens-4379/content.md) ([Flywheel](https://flywheel.paradigma.inc/node/a204f445-06af-4070-bf5e-53984cc4282d)) | yes |
 
 ### The neighbourhood of the Sun
 | Result | Checked |

@@ -3,6 +3,8 @@
 When a compact object passes in front of a star, its gravity shifts the star's apparent position and makes it slightly brighter. To our knowledge, every microlensing event so far was
 noticed through the brightening, or was predicted from the known path of a nearby star. We searched the other way round: through the raw positions of Gaia DR4, for the shift.
 
+B. Jordan published an [independent search of the whole sky by positions alone](https://skydex.org/gaia-dr4-allsky-astrometric-microlensing-acgw-nanograv) on the same day as this node (22 December 2026). It recovers six events of the DR4 list without using their light and names no new certain lens. The star below is not in its published list of 100 candidates.
+
 The first clear hit is Gaia DR4 6054502667204629760, a G = 15 star in the Galactic plane (RA 184.5621, Dec -62.3779).
 
 ![Top: position shift per visit with the lens fit. Bottom: the brightening allowed by the positions and the measured light curve.](figure1.png)
@@ -100,7 +102,7 @@ costs 12.5 in chi2 for three constraints, so it is possible but not favoured by 
 
 ## What we claim, and what we do not
 
-- **Claim:** to our knowledge, the first real microlensing event found blind from the shift of a star's position.
+- **Claim:** to our knowledge, as of 29 December 2026, the first new microlensing event found blind from the shift of a star's position. Jordan's search of the same day found known events this way. We searched Skydex, Zenodo (descriptions of all its December 2026 records on these topics, and the files of about 120 of them), and public GitHub code, by star number and position, and found no other report of this star.
 - **The idea is not ours.** [Chen et al.](https://arxiv.org/abs/2301.00822) and [Jankovic et al.](https://arxiv.org/abs/2412.14844) designed such searches for Gaia and tested them on simulated data.
   [A DR4 simulation](https://arxiv.org/abs/2609.10705) expects about 300 events with a detectable shift.
 - **Not first:** the first shift caused by a star other than the Sun ([Stein 2051 B](https://doi.org/10.1126/science.aal2879), predicted), or the first isolated dark lens
