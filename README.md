@@ -30,6 +30,7 @@ A search for new astronomy in public survey archives, above all the raw epoch da
 | Result | Checked |
 |---|---|
 | [An unknown near-Earth asteroid of about 100 m passed at 9 lunar distances in 2019, found in Gaia and confirmed in TESS, SkyMapper and ZTF](nodes/unknown-near-earth-asteroid-2019/content.md) ([Flywheel](https://flywheel.paradigma.inc/node/0af0e941-1c90-49b9-aae5-2ccd3f6ba853)) | yes |
+| [At least 20 asteroids without a name in Gaia DR4: orbits to find 19 of them again in 2027 (13 linked for the first time)](nodes/unknown-asteroids-seen-by-gaia/content.md) | yes |
 | [HD 7977 did not graze the Solar System](nodes/hd7977-no-close-flyby/content.md) ([Flywheel](https://flywheel.paradigma.inc/node/6e8c912b-7646-48fb-a7b6-ba3bdea754f6)) | yes |
 | [Gliese 710's future flyby holds even with an unseen companion](nodes/gl710-flyby-survives-companions/content.md) ([Flywheel](https://flywheel.paradigma.inc/node/2cadfb2a-721e-46d4-81d1-daabede42058)) | yes |
 | [Only 25 of the 61 known stellar passes within a parsec of the Sun survive](nodes/dr4-stellar-flybys/content.md) ([Flywheel](https://flywheel.paradigma.inc/node/b97f270f-2849-4ac4-86d5-19755f6d048d)) | yes |

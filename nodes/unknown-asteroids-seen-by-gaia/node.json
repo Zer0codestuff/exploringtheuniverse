@@ -1,0 +1,8 @@
+{
+  "parent_ids": [
+    "2a1283d1-0b15-488a-84bf-0670285be93c"
+  ],
+  "title": "19 asteroids without a name, seen by Gaia and joined with loose ground observations (13 for the first time): orbits to find them again in 2027, and how many are still missing",
+  "summary": "Gaia DR4 lists 1,957 Solar System sources without a name. Most are false, as ClaireBookworm first showed on 3 December 2026: 1,274 are stars that stand still. 52 runs of at most 48 bodies are real asteroids that no catalogue has. For 19 of them I found 3 to 12 matching series each in the public file of isolated observations of the Minor Planet Center. Their orbits cover 4 to 21 years and give places for 2027 within 0.2 to 14 arcseconds. A 20th body, linked by GoodBadBitcoin alone, was fitted again and holds. Shifted files gave no such link in 168 searches, and each of 111 series was predicted by the others. The lost asteroids 2010 MQ75 and 2002 PB161 were found again. Six of the 19 were linked before, on 13 and 18 December 2026, by GoodBadBitcoin (Skydex); 13 links are new, as of 29 December 2026. Gaia's own alerts had announced 3 of the 19. The unknown bodies hide in the far south: 820 unknown transits per 100,000 known below declination -60, about one near the equator. Of the main belt asteroids that get brighter than magnitude 20.25 at a right angle to the Sun near perihelion, 375,000 are known and about 200 are missing (107 to 399, 90 percent). A control with names given since 2025, not fully independent, yields 105, true 99. This is not the completeness of the whole belt at a given size. No near-Earth asteroid is among the 19. Nothing was sent to the Minor Planet Center.",
+  "tag_ids": []
+}
