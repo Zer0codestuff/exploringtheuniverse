@@ -21,6 +21,8 @@ astronomers think. Findings target the Flywheel problem "Mapping the Universe" (
 - Run every heavy job through `bin/capped` (`MEM=4G` default, never above 7G). All capped jobs share an 18 GB, 14-core slice; a job over its cap is killed alone. Use at most 3 processes per agent.
 - Python started outside `bin/capped` gets a MemoryError at 4 GB (`etu_guard` in `.venv`): an uncapped job once killed a whole agent session. Start
   long-lived schedulers with `setsid nohup bin/capped ...` so that they survive the session.
+- The machine can stop dead without warning (9, 21 and 29 December 2026, cause unknown). `/tmp` is lost at every restart and files written in the last seconds are left
+  empty: keep everything in `data/`, write to a temporary name and rename, make long jobs resume, and check the newest outputs after a restart.
 - `data/` is git-ignored scratch. Keep at least 60 GB of disk free.
 
 ## Shared code (`gdr4/`)
