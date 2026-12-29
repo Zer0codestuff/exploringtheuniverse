@@ -4,8 +4,8 @@ About a dozen or two objects in the asteroid belt are known to grow tails again 
 Many more could be active without showing it: near the Earth, some asteroids without any visible coma are pushed by forces that sunlight cannot explain ("dark comets",
 [Seligman et al. 2023](https://arxiv.org/abs/2212.08115)). Escaping gas acts like a weak rocket, and the orbit records it even when no telescope sees the gas.
 
-**If a hidden comet leaks from the same share of its surface as the known main-belt comet 238P/Read, and as much to one side, at most 1 in 6,600 asteroids of the outer belt (beyond 2.82 au, where ice should survive) is one, and at most 1 in 52,000 of the
-whole belt (95 percent confidence).** If it leaks only the same few hundredths of a kg/s to one side as 238P, large asteroids hide it, and the outer-belt limit is a weak 1 in 38. We measured the sideways push on 195,239 main-belt asteroids
+**If a hidden comet leaks from the same share of its surface as the known main-belt comet 238P/Read, and as much to one side, at most 1 in 6,000 asteroids of the outer belt (beyond 2.82 au, where ice should survive) is one, and at most 1 in 52,000 of the
+whole belt (95 percent confidence).** If it leaks only the same few hundredths of a kg/s to one side as 238P, large asteroids hide it, and the outer-belt limit is a weak 1 in 28. We measured the sideways push on 195,239 main-belt asteroids
 and found no convincing case: this is a limit, not a detection.
 
 ![Left: strength of the sideways force in the data and in sign-flipped data, with known objects. Right: upper limit on the share of asteroids that lose gas to one side.](figure1.png)
@@ -29,6 +29,9 @@ forces that fall with the square of the solar distance: radial, sideways (A2) an
 
 - 198,604 asteroids pass the quality cuts (at least 12 Gaia transits, noise factor below 3, enough ground positions, few rejected points), 195,239 of them in the main belt. The limits hold for these.
 - 1,067 main-belt asteroids (0.5 percent, the same share in the outer belt) fail the cuts, and five of them have formal values above 6.5 sigma. We tested each one afterwards, and none is real. In (143473), (345022) and (405493) a single false Gaia transit makes the signal. (48718) passed about 90,000 km from Juno in January 2018, and (1764) passed very close to (445) Edna in October 2014; our census computes such close passes only approximately. A full integration from raw data gives 1.5 +/- 0.8 and 0.7 +/- 0.7 in place of -11.7 and 5.9.
+- **Second stage, added on 29 December 2026: a strong push can remove itself from the search.** The first stage cuts outliers before it knows the force. We planted forces in real asteroids and sent them through the whole chain. Above 20 sigma many failed the quality cuts, above 80 sigma nearly all (table below).
+  So we fitted again every asteroid that the first stage had cut (1,067) or could not join with its ground data (71; 31 of them have 12 or more Gaia transits), now with the force in the model before outliers are cut. With this stage all 2,425 planted forces above 20 sigma come back, at 98 to 102 percent of their size.
+  In the real data one asteroid passes: (21839) with 8.7 sigma. It passed 31,000 km from (1952) in August 2020, which our census computes only approximately; the full integration from raw data gives 1.1 +/- 0.7. None of the 71 exceeds 3.5 sigma (`second_stage.csv`).
 - One main-belt asteroid lies above 6.5 sigma: (401878) with 7.5. A single Gaia transit of August 2018 makes it: from raw data A2 is -2.4 +/- 0.7 with it and 0.6 +/- 0.7 without it. The rule that a candidate must survive the loss of any one Gaia visit
   was fixed beforehand, so it is rejected.
 - The next largest value is 5.1 sigma. In data where the signs of whole Gaia visits and station seasons are flipped at random the largest is 5.3.
@@ -58,20 +61,30 @@ have been missed out to about 3 au, and in the inner belt the limit is about 1.5
 
 | Assumed push | Detectable in, whole belt | Limit | Detectable in, outer belt (58,017) | Limit |
 |---|---|---|---|---|
-| like 238P, same active fraction of the surface | 156,722 | 1 in 52,000 | 19,824 | 1 in 6,600 |
-| like 358P, same active fraction | 171,418 | 1 in 57,000 | 34,341 | 1 in 11,000 |
-| like 238P, same gas production | 86,330 | 1 in 28,000 | 114 | 1 in 38 |
+| like 238P, same active fraction of the surface | 154,800 | 1 in 52,000 | 18,000 | 1 in 6,000 |
+| like 358P, same active fraction | 169,200 | 1 in 56,000 | 32,200 | 1 in 11,000 |
+| like 238P, same gas production | 83,900 | 1 in 28,000 | 83 | 1 in 28 |
+
+"Detectable in" is measured with planted forces that pass every step of the real search, not computed from the error bars (`completeness.csv`):
+
+| True force (sigma) | 6 to 6.5 | 7 to 7.5 | 8 to 9 | 10 to 12 | 20 to 30 | 30 to 50 | 50 to 100 | above 100 |
+|---|---|---|---|---|---|---|---|---|
+| found by the first stage alone | 33% | 63% | 81% | 95% | 91% | 57% | 10% | 0% |
+| found with the second stage | 33% | 63% | 81% | 95% | 99% | 100% | 100% | 100% |
+
+The first version of this page took the share from the error bars and gave 1 in 6,600 and 1 in 38 for the outer belt; the other limits change by less than 3 percent. For the last row all 256 asteroids that carry the limit were tested one by one.
+Real objects agree: of 36 asteroids with a force listed by JPL, this curve expects 4 to 10 above 6.5 sigma, and 5 are found. None of them is stronger than 10 sigma, so for the strongest forces only planted ones test the method.
 
 - "Same active fraction" means that a larger asteroid loses gas in proportion to its surface, so the push falls as 1/diameter. "Same gas production" means the same kilograms per second on every body; then the push falls as 1/diameter^3 and large
   outer asteroids hide it easily. The forces of 238P and 358P are those of JPL, with the distance law of water ice.
-- For the median asteroid (3.3 km) the search sees a gas loss to one side of 0.06 kg/s at 500 m/s. One kg/s to one side, averaged over 30 years, would be seen in 181,753 asteroids, 47,379 of them in the outer belt (limit 1 in 15,000).
+- For the median asteroid (3.3 km) the search sees a gas loss to one side of 0.06 kg/s at 500 m/s. One kg/s to one side, averaged over 30 years, would be seen in 180,000 asteroids, 46,000 of them in the outer belt (limit 1 in 15,000).
 - Only part of the gas pushes sideways. For 238P the JPL force corresponds to 0.03 to 0.05 kg/s near 2.4 au, about a tenth of the water that Webb measured.
 - Ice near the surface that keeps leaking like that of 238P is therefore not common among asteroids of a few kilometres. The limit does not say how much ice is buried and quiet, so it does not measure the water content of the belt.
 
 ## Limits, and what could kill it
 
 - Only a lasting sideways push counts. A comet with a spin axis in its orbital plane, or with gas leaving evenly, has little A2. The limits therefore apply to objects with a push like 238P and 358P, not to every icy body. Most known main-belt comets have no measured A2.
-- A comet with a very irregular push could fail the noise cut and stay below 6.5 sigma. It would not be counted. The strongest known comet in the sample, 2001 ME1, passes the cut.
+- A comet with a very irregular push could fail the noise cut in both stages. It would not be counted. The strongest known comet in the sample, 2001 ME1, passes the cut.
 - Activity in short bursts is diluted over the 30 years. The search for single kicks covers this only for strong events.
 - The sample is made of asteroids bright enough for Gaia, median 3.3 km. Known main-belt comets are mostly smaller than 1 to 2 km. If hidden comets exist only below that size, this census would hardly see them.
 - Diameters come from infrared data or from brightness and a typical albedo; densities are assumed (1.7 g/cm3 beyond 2.7 au, 2.3 inside). A 30 percent error in diameter shifts the kg/s scale by a factor of about 2.
@@ -83,4 +96,4 @@ have been missed out to about 3 au, and in the inner belt the limit is about 1.5
 
 ## Files
 
-`verify.py` (about 10 minutes from raw data; `--table` recomputes ranking and limits in seconds), `census.csv.gz` (all 199,698 asteroids: forces, errors, flipped-data values), `check_targets.csv`, `perturbers.csv`.
+`verify.py` (about 10 minutes from raw data; `--table` recomputes ranking and limits in seconds), `census.csv.gz` (all 199,698 asteroids: forces, errors, flipped-data values), `second_stage.csv` (the 1,138 asteroids fitted again), `completeness.csv` (share of planted forces found), `check_targets.csv`, `perturbers.csv`.

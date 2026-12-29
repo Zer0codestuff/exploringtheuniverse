@@ -11,12 +11,12 @@ H = os.path.dirname(os.path.abspath(__file__)) + "/"; K = H + "cache/"; os.maked
 AU, C, DAY, JD0 = 149597870.7, 299792.458, 86400., 2455197.5
 GMSUN = 132712440041.279419
 G = 6.6743e-20
-def get(url, fn, tries=4, **kw):
+def get(url, fn, tries=15, **kw):
     if not os.path.exists(K + fn):
         me = kw.pop("method", "GET")
         for i in range(tries):
             try: r = requests.request(me, url, timeout=300, **kw); r.raise_for_status(); open(K + fn, "wb").write(r.content); time.sleep(.3); break
-            except requests.RequestException as e: err = e; time.sleep(5 * (i + 1))
+            except requests.RequestException as e: err = e; time.sleep(min(60, 5 * (i + 1)))      # the Gaia archive often answers 503 for some minutes
         else: raise err
     return K + fn
 # ---------- ephemerides: km, TDB days from JD0. Everything is tabulated once and interpolated (cubic Hermite)
@@ -177,13 +177,14 @@ def raw():
     d = pd.DataFrame(R, columns=["target", "kind", "m", "e", "A2", "eA2", "JPL", "eJPL", "inj"]); d.to_csv(K + "raw_check.csv", index=False); k = d[d.kind == "known"]; q = d[d.kind == "random"]
     print("known forces: rms difference from JPL %.2f sigma; %d random main-belt asteroids: rms A2 %.2f sigma, largest %.2f; injected force recovered on average %.0f%%" % (np.sqrt(((k.m - k.JPL)**2 / (k.e**2 + k.eJPL**2)).mean()), len(q), np.sqrt(((q.m / q.e)**2).mean()), (q.m / q.e).abs().max(), 100 * d.inj.median()))
 def table():
-    from scipy.stats import norm
     d = pd.read_csv(H + "census.csv.gz") if os.path.exists(H + "census.csv.gz") else pd.concat([pd.read_csv(H + "census_%d.csv.gz" % k) for k in (1, 2)], ignore_index=True); g = d[(d.good == 1)]; m = g[g.main_belt == 1]; mad = lambda x: 1.4826 * np.nanmedian(np.abs(x - np.nanmedian(x))); print("%d asteroids pass the quality cuts, %d of them in the main belt" % (len(g), len(m)))
     s = max(1., mad(m.A2 / m.eA2) / mad(m.null_A2)); z = (g.A2 / g.eA2 / s).abs(); o = z.sort_values(ascending=False).index[:5]; print("largest sideways forces of all: " + ", ".join("(%d) %.1f sigma" % (g.num[i], z[i]) for i in o)); print("main belt: largest |A2| %.2f sigma, largest in the flipped data %.2f sigma (error scale %.2f)" % (z[m.index].max(), m.null_A2.abs().max(), s)); print("main belt above 6.5 sigma: " + (", ".join("(%d) %.1f" % (m.num[i], z[i]) for i in m.index[z[m.index] > 6.5]) or "none") + " (each is tested by leaving out single Gaia transits, see check_targets.csv)")
+    c = pd.read_csv(H + "completeness.csv"); SEEN = lambda z: np.interp(np.asarray(z, float), np.r_[0, 3.5, c.z.values[:-1], 100], np.r_[0, 0, np.maximum.accumulate(c.both.values[:-1]), 1.])      # share of planted forces found by the whole search, second stage included
+    b = pd.read_csv(H + "second_stage.csv"); k = b[b.passes_cuts & (b.sigma.abs() > 6.5)]; print("second stage: %d asteroids that the first stage had cut or could not join; above 6.5 sigma and passing the cuts: %s" % (len(b), ", ".join("(%d) %.1f" % (i.number, i.sigma) for i in k.itertuples())))
     e = m.eA2 * s; f = lambda r: .1112620426 * (r / 2.808)**-2.15 * (1 + (r / 2.808)**5.093)**-4.6142; E_ = (np.arange(256) + .5) * 2 * np.pi / 256; r = m.a.to_numpy()[:, None] * (1 - m.e.to_numpy()[:, None] * np.cos(E_)); w = f(r).mean(1) / (r**-2.).mean(1)
     for nm, A, D0 in (("238P", 1000., .8), ("358P", 2300., .64)):
-        for lab, k in (("all main belt", m.a > 0), ("outer belt (a > 2.82 au)", m.a > 2.82)): x = norm.cdf(A * w * D0 / m.D / e - 6.5)[k].sum(); print("a push like comet %s (same active fraction of the surface) would be seen in %.0f of %d asteroids, %s: at most 1 in %.0f has one (95%%)" % (nm, x, k.sum(), lab, x / 3))
-    rho = np.where(m.a > 2.7, 1700., 2300.); Q = e * 1e-13 * AU * 1e3 / DAY**2 / (m.a**2 * np.sqrt(1 - m.e**2)) * np.pi / 6 * (m.D * 1e3)**3 * rho / 500.; print("sideways gas loss (500 m/s) that gives 6.5 sigma, median asteroid of %.1f km: %.3f kg/s; 1 kg/s would be seen in %.0f asteroids" % (m.D.median(), 6.5 * Q.median(), norm.cdf(1 / Q - 6.5).sum()))
+        for lab, k in (("all main belt", m.a > 0), ("outer belt (a > 2.82 au)", m.a > 2.82)): x = SEEN(A * w * D0 / m.D / e)[k].sum(); print("a push like comet %s (same active fraction of the surface) would be seen in %.0f of %d asteroids, %s: at most 1 in %.0f has one (95%%)" % (nm, x, k.sum(), lab, x / 3))
+    rho = np.where(m.a > 2.7, 1700., 2300.); Q = e * 1e-13 * AU * 1e3 / DAY**2 / (m.a**2 * np.sqrt(1 - m.e**2)) * np.pi / 6 * (m.D * 1e3)**3 * rho / 500.; print("sideways gas loss (500 m/s) that gives 6.5 sigma, median asteroid of %.1f km: %.3f kg/s; 1 kg/s would be seen in %.0f asteroids" % (m.D.median(), 6.5 * Q.median(), SEEN(1 / Q).sum())); print("   of these in the outer belt: %.0f; same gas production as 238P: whole belt %.0f, outer belt %.0f" % (SEEN(1 / Q)[m.a > 2.82].sum(), *[SEEN(1000. * w * (.8 / m.D)**3 / e)[q].sum() for q in (m.a > 0, m.a > 2.82)]))
 
 TT = time.time()
 if __name__ == "__main__":
