@@ -30,6 +30,25 @@ for nm, h0, h1, n_ in (("all hosts", 0, 9, NF), ("hosts below 1.05 Msun", 0, 1.0
 z = c[c.M2_if_dark.between(.5, .85) & c.P.between(3, 20) & c.p_dark_A.notna()]; print("   mean eccentricity, weighted by the new probabilities (A | B): hosts below 1.05 Msun %.2f | %.2f, above %.2f | %.2f" % tuple(np.average(y.e, weights=y[k]) for y in (z[z.M1 < 1.05], z[z.M1 >= 1.05]) for k in ("p_dark_A", "p_dark_B")))
 z = c[c.M2_if_dark.between(.5, .85) & (c.M1 < 1.05)]
 for p, q_ in ((3, 5), (5, 10), (10, 20)): y = z[z.P.between(p, q_)]; print("   hosts below 1.05 Msun, 0.50 to 0.85 Msun, %2d to %2d yr, per star and decade:" % (p, q_), " | ".join("%.1e +- %.1e" % (v.sum() / NC / np.log10(q_ / p), (v**2).sum()**.5 / NC / np.log10(q_ / p)) for v in ((y[k].fillna(y.p_dark_rate) / y.efficiency).values for k in ("p_dark_A", "p_dark_B"))))
+print("4b. check of the completeness with real binaries (spectroscopic orbits of the SB9 catalogue, companion below 0.6 of the host for a mean tilt; planted = the published orbit put on the star's own scans 9 times)"); Y = pd.read_csv(H + "/real_binaries.csv"); Y4 = Y[Y.period_yr.between(4, 30)]
+for lo, hi in ((0, .6), (.6, 9)): y = Y4[Y4.mass_ratio_mean_tilt.between(lo, hi)]; print("   companion / host %.1f to %.1f, 4 to 30 yr: %d stars, measured %d, expected from planted ones of like orbit %.1f" % (lo, hi, len(y), y.measured.sum(), y.similar_measured.sum()))
+Y = Y[Y.planted_measured.notna()]; FX = np.linspace(.02, 1.6, 159)
+def pbin(p):     # exact distribution of a sum of unequal chances
+    o = np.ones(1)
+    for x in p: o = np.convolve(o, [1 - x, x])
+    return o
+POST = {}
+for lo, hi in ((4, 10), (10, 40)):
+    y = Y[Y.period_yr.between(lo, hi)]; k = int(y.measured.sum()); q = (9 * y.planted_measured.values + .2) / 9.4; L = np.array([pbin(np.minimum(q * x, .999))[k] for x in FX]); L /= L.sum(); POST[lo] = L; c_ = np.cumsum(L)
+    print("   %2d to %2d yr: %d stars, measured %d, planted %.1f (in real noise of quiet stars %.1f, with the scatter of the binary itself %.1f); chance of so few %.3f; completeness times %.2f (95%% %.2f to %.2f)" % (lo, hi, len(y), k, y.planted_measured.sum(), y.planted_in_real_noise_measured.sum(), y.planted_own_scatter_measured.sum(), pbin(q)[:k + 1].sum(), FX[L.argmax()], *np.interp([.025, .975], c_, FX)))
+F_ = FX[POST[10].argmax()]; Fr = g.choice(FX, 4000, p=POST[10]); print("   corrected with it: hosts below 1.05 Msun, 0.50 to 0.85 Msun (A | B)"); z = c[c.M2_if_dark.between(.5, .85) & (c.M1 < 1.05)]
+for lo, hi in ((10, 20), (3, 20)):
+    o = []
+    for k in ("p_dark_A", "p_dark_B"):
+        y = z[z.P.between(lo, hi)]; v = (y[k].fillna(y.p_dark_rate) / y.efficiency).values; far = (y.P > 10).values; r = []
+        for f_ in Fr: i = g.integers(len(v), size=g.poisson(len(v))); r.append((v[i] / np.where(far[i], f_, 1)).sum())
+        w_ = NC * np.log10(hi / lo); b_ = (v / np.where(far, F_, 1)).sum(); lo_, hi_ = np.percentile(r, [2.5, 97.5]); o.append("%.1e (%.1e to %.1e) per star and decade, 1 star in %.0f (%.0f to %.0f)" % (b_ / w_, lo_ / w_, hi_ / w_, NC / b_, NC / hi_, NC / lo_))
+    print("      %2d to %2d yr: %s" % (lo, hi, " | ".join(o)))
 print("5. light of the companions once called dark"); T = pd.read_csv(H + "/orbits_200pc.csv"); u = pd.concat([d, T]); u = u[u.dark & u.P.between(3, 30) & u.K_light.notna()]
 for lo, hi in ((.55, .7), (.7, .85), (.85, 1.2), (1.2, 2.3)): z = u[u.M2_if_dark.between(lo, hi)]; x = z[["K_light", "K_light_B"]].clip(-.3, .3); print("   %.2f to %.2f Msun: %3d stars, extra light in Ks %+.3f +- %.3f mag | %+.3f +- %.3f; mean probability of being dark %.2f | %.2f" % (lo, hi, len(z), *[t for k in x for t in (x[k].mean(), x[k].std() / len(x)**.5)], z.p_dark_A.mean(), z.p_dark_B.mean()))
 S = pd.read_csv(H + "/heavy_light.csv.gz"); D = pd.read_csv(H + "/dwarfs.csv"); X = lambda s: np.c_[(s.BP - s.RP - .42 * s.A0.clip(0)) / .03, (s.G + 5 * np.log10(s.parallax) - 10 - .83 * s.A0.clip(0)) / .25, s.A0.clip(0) / .15]; mg = lambda b, m_: np.interp(m_, D.mass, D[b])
@@ -50,6 +69,13 @@ b["det"] = (b.dl > 15) & (b.jit < .5) & (b.e < .93) & (b.red < 2) & ((b.Amin / b
 for nm, lo, hi, ks in (("neutron stars, 1.25 to 2.3 Msun", 1.25, 2.3, (1, 4)), ("mass gap, 2.3 to 5 Msun", 2.3, 5, (0,))):
     e1, e2 = (q.det[q.P0.between(5, 20) & q.M2.between(lo, hi)].mean() for q in (a1, b)); w1, w2 = NF * e1, N2 * C2 * e2; W[nm[0]] = w1, w2; print("   %s: efficiency %.2f and %.2f x %.1f, effective stars %.0f + %.0f" % (nm, e1, e2, C2, w1, w2))
     for k in ks: l_, h_ = pois(k) if k else (0, 3.); print("      %d found: %.2f per 100,000 (95%%: %.2f to %.2f); chance that all lie within 100 pc %.3f" % (k, *[1e5 * x / (w1 + w2) for x in (k, l_, h_)], (w1 / (w1 + w2))**k))
+print("   the same with the completeness of real binaries: beyond 10 yr times %.2f, except for companions with A_min > 1, which do not need the cut A_min / A > 0.8" % F_); WC = {}
+for nm, lo, hi, ks in (("neutron stars", 1.25, 2.3, (1, 4)), ("mass gap", 2.3, 5, (0,))):
+    U = []
+    for q in (a1, b): k = q[q.P0.between(5, 20) & q.M2.between(lo, hi)]; cut = k.det & ~(k.Amin > 1) & (k.P0 > 10); U.append(((k.det & ~cut).mean(), cut.mean()))
+    we = lambda f_: (NF * (U[0][0] + U[0][1] * f_), N2 * C2 * (U[1][0] + U[1][1] * f_)); WC[nm[0]] = we(F_); tot = sum(we(Fr)); print("   %s: effective stars %.0f (95%% %.0f to %.0f)" % (nm, sum(we(F_)), *np.percentile(tot, [2.5, 97.5])))
+    for k in ks: lo_, hi_ = pois(k) if k else (0, 3.); print("      %d found: %.2f per 100,000 (95%% %.2f to %.2f with the best factor, %.2f to %.2f at its extremes)" % (k, 1e5 * k / sum(we(F_)), *[1e5 * x_ / sum(we(F_)) for x_ in (lo_, hi_)], 1e5 * lo_ / sum(we(np.interp(.975, np.cumsum(POST[10]), FX))), 1e5 * hi_ / sum(we(np.interp(.025, np.cumsum(POST[10]), FX)))))
+W["n"] = WC["n"]     # from here on the corrected numbers
 w1, w2 = W["n"]; z = g.uniform(-1, 1, (400000, 3)); r = np.linalg.norm(z, axis=1); z = z[r < 1]; V = lambda R: 4 / 3 * np.pi * R**3 * np.exp(-np.abs(z[:, 2]) * R / .3).mean(); V1, V2 = V(.1), V(.2) - V(.1); n_ = 119 * np.exp(g.normal(size=100000) * .33); al = g.normal(-.75, .35, 100000); I_ = lambda p, x, y: (y**(p + 1) - x**(p + 1)) / (p + 1); P5, P20 = 5 * 365.25, 20 * 365.25; print("   DR3 neutron stars (Shariat et al. 2026: 119 per kpc3 at 100 to 1,600 d, slope -0.75 in P): %.1f binaries in these volumes, %.1f per 100,000 of these stars" % (119 * (V1 + V2), 1e5 * 119 * (V1 + V2) / (NF + N2)))
 for nm, q in (("same slope", None), ("flat", 0.), ("slope 0.5", .5), ("slope 1", 1.)): t = (I_(al, P5, P20) if q is None else 1600**(al - q) * I_(q, P5, P20)) / I_(al, 100, 1600); x = n_ * t * (V1 * w1 / NF + V2 * w2 / N2); print("      beyond 1,600 d %-10s: %.1f per 100,000 at 5 to 20 yr, expected detections %.1f (68%% %.1f to %.1f); chance of at most 1: %.3f, at most 4: %.3f, at least 4: %.3f" % (nm, 1e5 * np.median(n_ * t) * (V1 + V2) / (NF + N2), np.median(x), *np.percentile(x, [16, 84]), poisson.cdf(1, x).mean(), poisson.cdf(4, x).mean(), poisson.sf(3, x).mean()))
 if "tables" not in sys.argv:
