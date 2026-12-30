@@ -1,0 +1,15 @@
+"""After opening: which light share does a PUBLISHED limit for calm transfer predict beside red dwarfs? Temmink et al. 2023 (2209.12707), CDS table B.2: critical accretor/donor mass against donor mass and radius (conservative transfer).
+Births, sizes and orbits: own open Monte Carlo of 24 December (cut_exp.py). Pairs below the limit leave the range (common envelope). cut_stable.py"""
+import sys, numpy as np, pandas as pd; sys.argv = sys.argv[:1] + [".18"]; sys.path.insert(0, "programs/dynamics"); import cut_exp as E
+T = pd.read_csv("nodes/stars-cut-short-missing-at-1-au/temmink_2023_limits.csv"); G = {m: g.sort_values("log_radius") for m, g in T.groupby("donor_mass")}; MS = np.array(sorted(G))
+def qcrit(m1, lr): V = np.array([np.interp(lr, G[m].log_radius, G[m].critical_accretor_over_donor) for m in MS]); j = np.clip(np.searchsorted(MS, m1) - 1, 0, len(MS) - 2); f = np.clip((m1 - MS[j]) / (MS[j + 1] - MS[j]), 0, 1); i = np.arange(len(m1)); return V[j, i] * (1 - f) + V[j + 1, i] * f
+for z, R0 in (("p0.00", 5500.), ("m0.50", 4400.)):
+    m1, m2, P, w = E.births(); mm, age, Rr, Ra, Re, mw, Lt = E.grid(z); i = lambda y: np.interp(m1, mm, y); w = w * np.clip(10 - np.exp(np.interp(m1, mm, np.log(age))), 0, None); rr, ra, wd = i(Rr), i(Ra), i(np.where(np.isfinite(mw), mw, np.nanmin(mw))); a = (P**2 * (m1 + m2))**(1 / 3); RL = a * E.egg(m1 / m2) * 215.03
+    mc = np.linspace(.16, .47, 300); core = np.interp(RL, R0 * mc**4.5 / (1 + 4 * mc**4) + .5, mc); first, second = (RL < rr) & (RL > 8), (RL >= rr) & (RL < ra); m = np.where(first, np.where(m1 < 2.1, core, np.interp(m1, [2.1, 3, 4, 6], [.33, .42, .56, .9])), np.where(second, np.clip(wd - .06 * np.clip(np.log(ra / RL), 0, 1), .5, None), wd)); wide = a * (m1 + m2) / (m + m2); touch = first | second
+    qi, qf = m1 / m2, m / m2; O = {"lobe filled to the end": np.where(touch, RL / 215.03 / E.egg(m / m2), wide), "loss from the red dwarf": np.where(touch, a * (qi / qf)**2 * (1 + qi) / (1 + qf) * np.exp(2 * (qf - qi)), wide)}
+    c = qcrit(m1, np.log10(np.maximum(RL, 1.))); calm = m2 / m1 > c; print(f"\n[Fe/H] {z}: first-time giants above the limit {w[first & calm].sum() / w[first].sum():.3f}, second-time {w[second & calm].sum() / w[second].sum():.3f}"); k = first & calm; o = np.argsort(m[k]); cu = np.cumsum(w[k][o]) / w[k].sum(); print("  core masses of the calm first-time ones, 5/50/95%:", np.round(np.interp([.05, .5, .95], cu, m[k][o]), 3), "radii", np.round(np.interp([.05, .5, .95], np.linspace(0, 1, k.sum()), np.sort(RL[k]))))
+    for nm, keep in (("Temmink, second-time giants all calm", (first & calm) | second), ("Temmink for both", touch & calm)):
+        for on, x in O.items():
+            p = E.KEP(x, m + m2); r = []
+            for lo, hi in ((.3, 1), (1, 2), (2, 3), (3, 5.5), (.3, 5.5)): j = (keep | ~touch) & (RL > 8) & (p > lo) & (p < hi); u, v = w[j & (m > .30) & (m < .47)].sum(), w[j & (m > .52) & (m < .75)].sum(); r.append("%.3f" % (u / (u + v)) if u + v > 0 else "none")
+            print(f"  {nm:38s} {on:24s}", r)

@@ -1,0 +1,12 @@
+"""Round 11, POST HOC, test 3: how much do errors of the centre move the result? For each cluster: my centre against the one of Hunt and Reffert (six coordinates, axes out/along/up);
+(a) an EVEN artificial tail around my centre, seen with their centre; (b) the REAL counts with my centre moved by its bootstrap errors (12 draws). usage: occen.py PART(0..2)"""
+import sys, json, os; sys.path[:0] = ["programs/clusters/src", "."]; A0 = sys.argv[1]; sys.argv = ["ocnull.py"]; import ocnull as Q, occ, ocsky as S, ocnb as B, ocinj as I, ocopen as Z, numpy as np
+D0 = Q.D0
+for n in S.NAMES[int(A0)::3]:
+    rng = np.random.default_rng(7); ml = Z.ML[n]; c, v, ec, ev = Q.boot(D0, n); T = occ.tube(n, "newton", "c"); ch, vh = B.cat(n); vh = vh / occ.KM; A = occ.axes(c, v); d = D0[((D0[["x", "y", "z"]].values - c)**2).sum(1) < 240**2]; dq = d[(d.MG < ml) & (d.G < 15.5) & (d.radial_velocity_error < 8)]
+    f = I.fakes(Q.At(d, T, c, v, 0, 60), n, "newton", "c", D0); X0, U0 = f.X.copy(), f.U.copy(); far = (f.d.G.values < 15.5) & (f.d.MG.values < ml); tr = far & (f.d.R0 > 50).values & (f.d.R0 < 200).values; t = f.d.true.values
+    def seen(dc, dv):
+        f.X, f.U = X0 - A @ dc, U0 - A @ dv; f.R = np.linalg.norm(f.X, axis=1); f.tubevals(); g = far & (f.R > 50) & (f.R < 200) & (f.sp < 9.21) & (f.vel() < 11.34); return [float(sum((g & (np.sign(f.X[:, 1]) == q) & (t == z)).sum() / (tr & (t == z)).sum() for z in (1, -1))) for q in (1, -1)]
+    def real(cc, vv): s = Q.At(dq, T, cc, vv); k = s.sp < 9.21; F = s.field(k); return [int(x) for x in s.count(None, opened=True, mask=k)] + [float(F[1][0]), float(F[-1][0])]
+    h = c - B.SX; los = h / np.linalg.norm(h); R = dict(dc=(A @ (ch - c)).tolist(), dv=(A @ (vh - v)).tolist(), dvlos=float((vh - v) @ los), own=seen(0 * c, 0 * v), hr=seen(ch - c, vh - v), real=real(c, v), realhr=real(ch, vh), draws=[real(c + rng.normal(0, 1, 3) * ec + los * rng.normal() * .005 * np.linalg.norm(h), v + rng.normal(0, 1, 3) * ev + los * rng.normal() * .3) for _ in range(12)])
+    json.dump(R, open("data/clusters/r12/cen_%s.tmp" % n, "w")); os.replace("data/clusters/r12/cen_%s.tmp" % n, "data/clusters/r12/cen_%s.json" % n); print("%-12s theirs minus mine: place %s pc, velocity %s km/s (sight %.1f) | even tail seen mine %.2f %.2f, theirs %.2f %.2f | real mine %d/%d, theirs %d/%d" % (n, np.round(R["dc"], 1), np.round(R["dv"], 1), R["dvlos"], *R["own"], *R["hr"], *R["real"][:2], *R["realhr"][:2]), flush=True)

@@ -1,17 +1,17 @@
-"""Round 11, POST HOC: member lists of others (Kos 2024; Jerabkova 2021 Hyades; Roeser & Schilbach 2019 Hyades and Praesepe) checked with DR4 speeds. For list stars 50 to 200 pc from the centre: does the speed along the line of sight fit the cluster's motion? Leading and trailing tail apart."""
+"""Round 11, POST HOC, test 4: member lists of others (Kos 2024; Jerabkova 2021 Hyades; Roeser & Schilbach 2019 Hyades and Praesepe) checked with DR4 speeds. For list stars 50 to 200 pc from the centre: does the speed along the line of sight fit the motion of the model tail (within 3 errors, error with 1 km/s added)?
+Field: a list star that is no member fits by chance. The chance is measured on the same list stars with the expected speed moved by +-12, 16, 20, 24 km/s, scaled by the share of non-members: fit = T + (list - T) p, so T = (fit - p list) / (1 - p)."""
 import sys, io; sys.path[:0] = ["programs/clusters/src", "."]; import occ, ocsky as S, ocnb as B, numpy as np, pandas as pd; L = "data/clusters/r12/lists/"
 def tsv(f): t = [l for l in open(f) if not l.startswith("#") and l.strip()]; d = pd.read_csv(io.StringIO("".join([t[0]] + t[3:])), sep="\t", low_memory=False); d.columns = [c.strip() for c in d.columns]; return d
 d = pd.read_parquet("data/clusters/r12/cat.parquet", columns="source_id x y z vx vy vz ux uy uz dist G MG radial_velocity radial_velocity_error double".split()); d = d[d.radial_velocity_error < 8].reset_index(drop=True); J = np.argsort(d.source_id.values); I = d.source_id.values[J]
-def run(name, n, ids, extra=""):
-    ids = pd.to_numeric(pd.Series(ids), errors="coerce").dropna().astype("int64").unique(); p = np.clip(np.searchsorted(I, ids), 0, len(I) - 1); q = d.iloc[J[p[I[p] == ids]]]; c, v, _ = occ.center(d, n); A = occ.axes(c, v); T = occ.tube(n, "newton", "c"); X = (q[["x", "y", "z"]].values - c) @ A.T; R = np.linalg.norm(X, axis=1); y = np.clip(X[:, 1], -330, 330); t = T["H"](y) @ T["W"]; V = (t[:, 2:]) @ A + v; u = q[["ux", "uy", "uz"]].values; dr = ((q[["vx", "vy", "vz"]].values - V) * u).sum(1); e = np.hypot(q.radial_velocity_error.values, 1.); ok = np.abs(dr) < 3 * e; far = np.abs(dr) > np.maximum(3 * e, 10); w = (R > 50) & (R < 200); o = []
-    for s in (1, -1): k = w & (X[:, 1] * s > 0); o.append((k.sum(), (k & ok).sum()))
-    core = R < 10; (a, b), (a2, b2) = o; r = lambda x, z: "%.2f+-%.2f" % (x / z, x / z * np.sqrt(1 / x + 1 / z)) if x and z else "-"
-    print("%-11s %-13s stars %5d with speed %4d | core fits %3d/%3d | lead %3d of %3d fit (%.2f), trail %3d of %3d (%.2f) | ratio list %s, proven %s %s" % (name, n, len(ids), len(q), (core & ok).sum(), core.sum(), b, a, b / max(a, 1), b2, a2, b2 / max(a2, 1), r(a, a2), r(b, b2), extra), flush=True); return [a, b, a2, b2]
-Z = {}
+def run(name, n, ids):
+    ids = pd.to_numeric(pd.Series(ids), errors="coerce").dropna().astype("int64").unique(); p = np.clip(np.searchsorted(I, ids), 0, len(I) - 1); q = d.iloc[J[p[I[p] == ids]]]; c, v, _ = occ.center(d, n); A = occ.axes(c, v); T = occ.tube(n, "newton", "c"); X = (q[["x", "y", "z"]].values - c) @ A.T; R = np.linalg.norm(X, axis=1); y = np.clip(X[:, 1], -330, 330); t = T["H"](y) @ T["W"]; V = (t[:, 2:]) @ A + v; u = q[["ux", "uy", "uz"]].values; dr = ((q[["vx", "vy", "vz"]].values - V) * u).sum(1); e = np.hypot(q.radial_velocity_error.values, 1.); w = (R > 50) & (R < 200); o = []
+    for s in (1, -1):
+        k = w & (X[:, 1] * s > 0); a, b = k.sum(), (k & (np.abs(dr) < 3 * e)).sum(); pr = np.mean([(k & (np.abs(dr - z) < 3 * e)).sum() for z in (-24, -20, -16, -12, 12, 16, 20, 24)]) / max(1, (k & (np.abs(dr) >= 3 * e)).sum()); pr = min(pr, .8); m = (b - pr * a) / (1 - pr); se = np.sqrt(max(b, 1) + pr**2 * max(a - b, 0)) / (1 - pr); o += [a, b, pr, m, se, np.median(q.dist.values[k]) if a else 0]
+    a, b, p1, m1, s1, d1, a2, b2, p2, m2, s2, d2 = o; ln = lambda x, z: np.log(x / z) if x > 0 and z > 0 else np.nan
+    print("%-10s %-12s | %4d %3d %.2f %5.1f+-%4.1f | %4d %3d %.2f %5.1f+-%4.1f | list %+.2f proven %+.2f +- %.2f | distance %+.0f pc" % (name, n, a, b, p1, m1, s1, a2, b2, p2, m2, s2, ln(a, a2), ln(m1, m2), np.hypot(s1 / max(m1, 1), s2 / max(m2, 1)), d1 - d2), flush=True); return o
+print("list, cluster | LEAD: listed with a speed, fitting, chance to fit, proven members | TRAIL the same | ln(lead/trail) listed and proven | median distance lead minus trail"); Z = {}
 for n in S.NAMES:
-    f = L + "kos_%s.tsv" % B.CL[n][0]
-    try: t = tsv(f)
-    except Exception as e: print("Kos", n, "missing", str(e)[:60]); continue
-    pc = [c for c in t.columns if c.lower().startswith(("pmemb", "prob", "memb"))]; P = pd.to_numeric(t[pc[0]], errors="coerce") if pc else None; k = P > .5 if pc else slice(None); Z[n] = run("Kos p>0.5", n, t.GaiaDR3[k], str(pc[:2]))
+    if n == "Alessi96": continue
+    Z[n] = run("Kos", n, tsv(L + "kos_%s.tsv" % B.CL[n][0]).GaiaDR3)
 run("Jerabkova", "Hyades", tsv(L + "jera.tsv").GaiaEDR3); run("Roeser", "Hyades", tsv(L + "roeh.tsv").Source); run("Roeser", "Praesepe", tsv(L + "roep.tsv").Source)
-a = np.array(list(Z.values())); print("Kos, all: list %d/%d, proven %d/%d" % (a[:, 0].sum(), a[:, 2].sum(), a[:, 1].sum(), a[:, 3].sum()))
+z = np.array(list(Z.values())); print("Kos, sum: listed %d/%d, proven %.0f+-%.0f / %.0f+-%.0f; impostors %.0f and %.0f percent" % (z[:, 0].sum(), z[:, 6].sum(), z[:, 3].sum(), np.hypot.reduce(z[:, 4]), z[:, 9].sum(), np.hypot.reduce(z[:, 10]), 100 * (1 - z[:, 3].sum() / z[:, 0].sum()), 100 * (1 - z[:, 9].sum() / z[:, 6].sum())))

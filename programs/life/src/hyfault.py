@@ -41,6 +41,6 @@ def main(k,n):
         for j,g in enumerate(gas):
             m,ok,H=F.spectra(pl,*F.draws(pl,N,1,g),a,b); L[:,j]=E.lnZ(E.prep(m,H,ok,F.P[pl][0],F.P[pl][2],e),Y)[0]-z0
         L=L.reshape(len(names),NS,-1); safe.savez(fn,L=L,gas=gas,case=names,ess=ess.reshape(len(names),NS),rms=[C[x].std() for x in C],err=np.median(e)); print(pl,red,"%.0f s"%(time.time()-t),flush=True)
-        for j,x in enumerate(names): s=x.split()[1]; print("   %-16s any %.2f  own %.2f  n %.1f  ess 5%% %.0f"%(x,(L[j]>=2).any(1).mean(),(L[j][:,gas.index(s if s in gas else "DMS")]>=2).mean(),(L[j]>=2).sum(1).mean(),np.percentile(ess.reshape(len(names),NS)[j],5)),flush=True)
+        for j,x in enumerate(names): s=(x.split()+[""])[1]; print("   %-16s any %.2f  own %.2f  n %.1f  ess 5%% %.0f"%(x,(L[j]>=2).any(1).mean(),(L[j][:,gas.index(s if s in gas else "DMS")]>=2).mean(),(L[j]>=2).sum(1).mean(),np.percentile(ess.reshape(len(names),NS)[j],5)),flush=True)
     print("DONE",flush=True)
 if __name__=="__main__": main(int(sys.argv[1]),int(sys.argv[2]))

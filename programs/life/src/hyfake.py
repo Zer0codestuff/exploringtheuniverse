@@ -24,14 +24,32 @@ if __name__=="__main__" and sys.argv[1]=="control":
     print(round(time.time()-t),"s")
 V=None
 def events(p,t,cut0):
-    "columns of the known eclipses (box with short sides) from the list of hyvisits.py; 1846 is too short for that list"
-    q=pd.read_parquet("data/life/jw/visits.parquet"); q=q[q.pre==p]; s=q.events.iloc[0] if len(q) else ""; o=[]; h=(t-cut0)*24
-    if not len(q):
-        e=pd.read_parquet("data/life/jw/eph.parquet"); e=e[e.pl_name=="LHS 3844 b"].iloc[0]; x=((cut0+2400000.5-e.pl_tranmid)/e.pl_orbper-.5)%1; c=(1-x)*e.pl_orbper*24; s="LHS_3844_b eclipse %.2f %.2f"%(c,e.pl_trandur)
-    for v in [x.split() for x in s.split("; ") if x]:
-        c,D=float(v[2]),float(v[3]); g=np.interp(abs(h-c),[D/2*.94,D/2],[1,0])
-        if g.sum()>5: o.append((v[0]+" "+v[1],c,D,g))
+    "columns of the known eclipses (box with short sides), from the exoplanet archive for the true time range"
+    q=pd.read_parquet("data/life/jw/visits.parquet"); q=q[q.pre==p]; host=q.host.iloc[0] if len(q) else "LHS 3844"; E_=pd.read_parquet("data/life/jw/eph.parquet"); E_=E_[E_.hostname==host]; o=[]; h=(t-cut0)*24; b0,b1=cut0+2400000.5,t[-1]+2400000.5
+    for _,e in E_.iterrows():
+        ec=0 if not np.isfinite(e.pl_orbeccen) or not np.isfinite(e.pl_orblper) else e.pl_orbeccen*np.cos(np.radians(e.pl_orblper)); D=e.pl_trandur if np.isfinite(e.pl_trandur) else 2
+        k=e.pl_ratror if np.isfinite(e.pl_ratror) else .02; im=min(e.pl_imppar if np.isfinite(e.pl_imppar) else .3,.95-k); f=np.sqrt(((1-k)**2-im**2)/((1+k)**2-im**2))  # flat part over full length
+        for kind,ph in(("transit",0),("eclipse",.5+2/np.pi*ec)):
+            T=e.pl_tranmid+ph*e.pl_orbper; T+=np.ceil((b0-D/48-T)/e.pl_orbper)*e.pl_orbper
+            while T<b1+D/48:
+                c=(T-b0)*24; g=box(h,c,D,f)
+                if g.sum()>5: o.append((e.pl_name.replace(" ","_")+" "+kind,c,D,g,f))
+                T+=e.pl_orbper
     return o
+def box(h,c,D,f=.94): return np.interp(abs(h-c),[D/2*f,D/2],[1,0])
+def refine(ev,T,W,h):
+    "rule 2a: centre of an eclipse from the white light if it is seen with more than 10 sigma, at most 1 hour from the ephemeris"
+    out=[]; m=max(1,int(1/60/np.median(np.diff(h)))); N=len(h)//m*m; av=lambda v:v[:N].reshape(-1,m).mean(1); hh,TT,WW=av(h),av(T),av(W)     # 1 minute means, for speed
+    for n,(name,c,D,g,f) in enumerate(ev):
+        rest=[av(q[3]) for i,q in enumerate(ev) if i!=n]; best=None
+        for tau in np.geomspace(.004,.2,8):
+            for x in c+np.arange(-1,1.001,.025):
+                q=box(hh,x,D,f)
+                if q.sum()<5 or q.sum()>len(q)-5: continue
+                d,s,r,_,_=lsq(design(TT,q,tau,rest),WW[:,None]); k=(r**2).sum()
+                if best is None or k<best[0]: best=(k,x,d[0]/s[0])
+        out.append((name,best[1],D,box(h,best[1],D,f),best[2]) if best and best[2]>10 else (name,c,D,g,0))
+    return out
 def design(T,g,tau,ev): x=T-T[0]; return np.c_[np.ones_like(x),x-x.mean(),np.exp(-x/tau),-g,*[-q for q in ev]]
 def lsq(A,Y): C=np.linalg.pinv(A.T@A); p=C@(A.T@Y); r=Y-A@p; s=np.sqrt(C[3,3]*(r**2).sum(0)/(len(A)-A.shape[1])); return p[3]/p[0],s/p[0],r,p,np.sqrt(C[3,3])
 def visit(p,rep=40):
@@ -42,12 +60,13 @@ def visit(p,rep=40):
         if red=="R1":
             n=max(1,int(round(1/1440/dt))); z=uniform_filter1d(W,n); z=z-median_filter(z,max(41,41*n)|1,mode="nearest"); s=1.4826*np.median(abs(z)); fl=np.zeros(len(t),bool)
             for i in np.where(z>5*s)[0]: fl[i:i+int(10/1440/dt)]=True
-            keep&=~fl; o["flare_cut"]=fl.mean()
-        T=t[keep]; W=W[keep]; g0=[q[3][keep] for q in ev]; t1,L_=T[0],T[-1]-T[0]; sc=.48*L_/(2.682/24)
+            o["flare_cut"]=(fl&keep).sum()/keep.sum()
+        keep&=~fl
+        T=t[keep]; W=W[keep]; ev=refine([q[:3]+(q[3][keep],q[4]) for q in ev],T,W,(T-t[0])*24) if red=="R1" else evR; evR=ev; g0=[q[3] for q in ev]; t1,L_=T[0],T[-1]-T[0]; sc=.48*L_/(2.682/24)
         sh=lambda f: H.shape((T-(t1+f*L_))/sc,0,32.94,79.9,89.55,.0535)
         if red=="R1":
-            taus=np.geomspace(.004,.2,24); chi=[(lsq(design(T,sh(.62),q,g0),W[:,None])[2]**2).sum() for q in taus]; tau=taus[int(np.argmin(chi))]; v=[lsq(design(T,sh(f),tau,g0),W[:,None])[4] for f in(.62,.5,.38)]; v0=[lsq(design(T,sh(f),tau,[]),W[:,None])[4] for f in(.62,.5,.38)]; i=int(np.argmin(v)) if v[0]/v0[0]>1.05 else 0; pos=(.62,.5,.38)[i]; o.update(tau_h=tau*24,pos=pos,inflate=v[i]/v0[i],events=[f"{q[0]} {q[1]:.2f} {q[2]:.2f}" for q in ev],hours=L_*24)
-            A=design(T,sh(pos)*0+1,tau,g0); A=np.delete(A,3,1); r=W-A@(np.linalg.pinv(A)@W); d=[]                         # blind search for an unlisted transit: boxes of 1 to 2.5 hours
+            taus=np.geomspace(.004,.2,24); chi=[(lsq(design(T,sh(.62),q,g0),W[:,None])[2]**2).sum() for q in taus]; tau=taus[int(np.argmin(chi))]; v=[lsq(design(T,sh(f),tau,g0),W[:,None])[4] for f in(.62,.5,.38)]; v0=[lsq(design(T,sh(f),tau,[]),W[:,None])[4] for f in(.62,.5,.38)]; i=int(np.argmin(v)) if v[0]/v0[0]>1.05 else 0; pos=(.62,.5,.38)[i]; o.update(tau_h=tau*24,pos=pos,inflate=v[i]/v0[i],events=[f"{q[0]} {q[1]:.2f} {q[2]:.2f} {q[4]:.0f}" for q in ev],transit=any("transit" in q[0] for q in ev),hours=L_*24)
+            A=design(T,sh(pos)*0+1,tau,g0); A=np.delete(A,3,1); r=W-A@(np.linalg.pinv(A)@W); nb=int(5/1440/dt); m5=r[:len(r)//nb*nb].reshape(-1,nb).mean(1); o.update(rms5=m5.std()*1e6,rms5_fore=1.4826*np.median(abs(np.diff(r)))/2**.5/nb**.5*1e6); d=[]                         # blind search for an unlisted transit: boxes of 1 to 2.5 hours
             for D in(1,1.5,2,2.5):
                 for c in np.arange(T[0]+D/48,T[-1]-D/48,.1/24):
                     g=(abs(T-c)<D/48).astype(float); gg=g-A@(np.linalg.pinv(A)@g); q=gg@gg
@@ -84,4 +103,5 @@ if __name__=="__main__" and sys.argv[1]=="test":
     print(templates().std(2).round(0))
 if __name__=="__main__" and sys.argv[1]=="visit":
     for p in sys.argv[2:]:
-        if os.path.exists("data/life/jw/lc/"+p+".npz"): evidence(p)
+        try: evidence(p)
+        except Exception as x: print(p,"Error",repr(x)[:200],flush=True)

@@ -255,3 +255,40 @@ Sentences:
 - Table row "What the colour of the star needs". Old: "A_V of about 0.9 mag, almost three times the whole cloud". New: "A_V of 0.5 mag (temperature from LAMOST, 4,200 K) to 0.9 mag (temperature from Gaia, 4,500 K), 1.5 to 3 times the whole cloud".
 - "What kind of star?" Old: "This one is odd in one point: a star of a few million years would be more than a magnitude brighter. It may be older, or partly hidden by its own disc." New: "This one is not newborn: a star of a few million years would be more than a magnitude brighter, and two LAMOST spectra (2013, 2016) show no lithium (below 0.1 A, where such young stars have about 0.5) and H-alpha in absorption. So it is probably older than about 20 million years, when most discs are gone."
 - Checks. Old: "are found in 81% or more of cases, for 100 to 600 kelvin and R from 3% to 100%". New: "are found with at least 90% of their true heat in 74% or more of cases for R of 10% or more, and in 48% or more at 3%".
+
+---
+
+# Cross-audit of second-black-hole-does-not-light-up (2026-12-29, 21:15): FIX (title, main case, one point about the law itself)
+
+Own script: `audit_2bh.py` (written before `laws.py` was opened; `verify.py` not read). Papers read: 2512.16844, 2208.04979, 2208.04970, 2403.17076, 2405.14980, 2512.11960, 2305.11850, 2305.07396, 2610.27086, 1203.1087, 1005.5570, 2206.07714. Nothing in `nodes/` was changed.
+
+**(1) The numbers repeat.** Range 0.3 to 1.5 arcsec, 36 pairs, 6.6 by chance, share 6 of 17:
+
+| Law | Own expected (68%) | Own chance of 4 or fewer | Node |
+|---|---|---|---|
+| r^-1.2 | 25 (17 to 37) | 0.3% | 24, 0.4% |
+| r^-1 | 18 (12 to 26) | 1.4% | 18, 1.5% |
+| equal | 2.8 (1.9 to 4.1) | 79% | 3.2, 73% |
+
+The law is what the node says it is: the share of pairs whose second hole is active, against the distance between the holes (figure 7), put into their equation 2 as a function of the TRUE distance.
+
+**(2) NEW: the law as printed cannot be carried to 0.5 kpc.** It was fitted between 3 and 14 kpc. Table 1 gives not only slopes but shares at 3 kpc: 0.49 (r/3 kpc)^-1.2 for a second hole at least 1/10 as bright. This passes **100% at 1.7 kpc** and would be 420% at 0.5 kpc. With 0.49/r it passes 100% at 1.5 kpc. About 85% of the expected close pairs come from true distances below 1.7 kpc, so from the part where the law is impossible. Stopped at 100% (range 0.3 to 0.9 arcsec): 10 expected (chance 11%) for r^-1.2, 9 (16%) for 1/r. Neither is excluded. In the wide range: 15 (2.6%) and 13 (5.0%).
+ Caution in the other direction: 0.49 holds for their faint sample. Bright second holes are rarer, and then the limit of 100% is not reached. **The same table has a fit for bright ones: above 10^44 erg/s, 0.015 (r/3 kpc)^-1.8.** It stays possible (38% at 0.5 kpc), is nearer to our quasars, and fails clearly: 45 expected in the range 0.3 to 0.9, chance below 0.1%; 0.4% if only 15% are physical, 3% if 10%; with full efficiency at 0.3 to 0.5 arcsec 0.1%, 1.6%, 9%. This is a better main result than 1/r and much less open to the weak point of the page. It was picked after the count was known: say so.
+
+**(3) Right main range: 0.3 to 0.9 arcsec.** All 17 pairs with spectra lie at 0.30 to 0.81. Own numbers there (17 pairs, 2.7 by chance): r^-1.2 17 (11 to 26), 2.3%; 1/r 12 (8 to 19), **6.6%**. By the written rule (3 and 4 pairs both below 5%) 1/r is not excluded. Lensing found the same (3.0% and 7.8%).
+ Proof that one share does not hold for the whole range: 12 pairs of the wide list have a published identity. Below 0.9 arcsec 2 of 5 are physical (J0749+2255, J1613+1708; lenses J1059+0622, J1335+0527, J1334+3315). **From 0.9 to 1.5 arcsec 1 of 7** (J0805+3550; lenses J1008+0046, J0116+4052, J1021+4913, J1353+1138, J0806+2006, J1216+3529). Few, and lens searches found most of them, but it goes against the wide range. So the wide range may only be a variant.
+
+**(4) Are the 17 a fair sample? Acceptable, direction of the error not settled.** Two of the programmes chose by position on the sky, brightness in J (tip-tilt star) and redshift, not by lens or pair looks. (a) Scialpi et al. (2512.11960) write that lenses sit at the bright end and true pairs at fainter magnitudes; these programmes ask for J < 17.5, so the true share among our fainter quasars may be higher, which would help the exclusion (not measured). (b) Two of the 17 are not settled by spectra: J0950+4329 is "most likely" a lens from its brightness and colours, and J2228-3047 (physical) "could be a lensed AGN" with microlensing. Without these two: 5 of 15, the same share. J1335+0527 is "AGN+AGN" in the target table of 2610.27086 but a lens after MUSE: correctly counted.
+
+**(5) Completeness 72%: right.** 363 artificial pairs at 60 to 200 mas with share above 0.2: raw 78%; weighted to the brightness of the real quasars and the light shares of the real wide pairs, even in log separation, 76 +- 3%, before the loss above 150 mas where Gaia may list two sources. By share: 61% at 0.20 to 0.25, 75% at 0.25 to 0.30, 84% above. By separation: 47% at 60 to 80 mas, 79 to 89% above. No survey loss that favours the claim: below 0.2 arcsec no ground survey can split, flag or see the pair as extended; both points have the same colours. A lens galaxy can change the colour and drop a lens (Shen et al.), which does not touch physical pairs. Dust in one of the two can.
+
+**(6) Quotes.** Chen et al.: the sentence on r below 2 kpc is right; add the range of the fit. Shen et al. 2023: right; they say the share of lenses is unconstrained below 1 arcsec. Romulus25 and ASTRID (2208.04970): peak near 2 kpc, right. Two facts to add: in projection ASTRID has its peak near 1 kpc, and Romulus25 resolves 0.25 kpc and finds pairs down to 0.5 kpc, so "below the resolution of the simulation, about 1 to 1.5 kpc" is true only for ASTRID (it merges holes at about 1.5 kpc at z = 2). COSMOS-Web: right, no pair below 2 kpc; they name faster sinking as a second reason.
+
+**Sentences**
+- Title. New: "Pairs of bright quasars do not pile up below 2 kpc: Gaia's raw images show at most 4 where the steepest law from a simulation expects about 45". Safe version without a number: "Pairs of bright quasars do not pile up steeply below 2 kpc in Gaia's raw images".
+- Lead. Old: "The law expects 18 to 24 close pairs; there are at most 4." New: "Its law for bright second holes (r^-1.8), carried on to these distances, expects about 45 close pairs; there are at most 4. Its flatter laws for fainter ones (1/r to 1/r^1.2) expect 9 to 17 and are not excluded."
+- Main table: range 0.3 to 0.9 arcsec; rows r^-1.8, r^-1.2, r^-1, the last two also stopped at 100%.
+- Caption. Old: "Orange: the law fitted to ASTRID. It fails." New: "Orange: laws fitted to ASTRID at 3 to 14 kpc and carried on. Only the steepest one fails."
+- "What fails is the fitted law ..." New: "What fails is the steep law for bright second holes when it is carried from 3 kpc, where the fit ends, down to 0.5 kpc. The flatter laws would pass 100% at about 1.7 kpc, so they must bend there in any case."
+- "Our reading": "does not make the second hole shine much more often" becomes "does not raise its chance to shine as steeply as r^-1.8".
+- Weak point: write the 15% and 10% cases for r^-1.8 beside it.

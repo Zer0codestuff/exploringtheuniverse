@@ -769,3 +769,81 @@ Pan-STARRS 1.19 +- 0.06; LINEAR 1.26 +- 0.10; Catalina 0.62 +- 0.09; ATLAS -0.17
 - Diameters (`dens_dget.py`, `dens_diam.py`, SsODNet): five independent experiments. Real scatter 6 to 7 percent for each of IRAS, AKARI, WISE and occultations, 10 percent for resolved shapes; offsets below 1 percent and no change with size (slopes 0.01 to 0.02 +/- 0.02 per e-fold). Median error of the mean diameter 3.3 percent.
 - Bayraktar (Zenodo 25572628): along-scan offset of 20 to 53 ms times the motion, growing with faintness. It moves almost no single orbit; for sums over many targets the twins must show it.
 - First bin only: injected masses come back at 0.916. To be repeated with all bins (the prior plays a part there). No density looked at.
+
+### 2026-12-29 20:15 Audit of unknown-asteroids-seen-by-gaia worked in; why series were missed
+- **Cause:** the last search window reached 2,500 to 2,600 days beyond the dates already used. 5R5C867 (E12, 2005; 2,802 d away), IUe9566 (F52, 2026; 2,670 d) and SN9D479 (G96, 2011; 2,929 d) lay outside it. Place and motion fitted well (chi2 of place 1.0, 0.9, 1.5).
+- Added to I and J: chi2 13.6/64 and 14.9/52, arcs 20.6 and 13.0 years, error in 2027 0.6 and 0.8 arcsec (before 18.2 and 12.7). All other bodies unchanged. Leave-one-out: 111 series, all predicted inside 60 x 3 arcsec, worst chi2 8.1 for 2 numbers.
+- `data/solarsystem/regrow.py`: whole file 2002 to 2026 again (windows to 9,000 d, ellipses to 3,000 arcsec) for A to U: no other series; file moved by 9 and -13 days: none. `wide9k.py`: the 27 runs without a link with the same wide windows: no new link (-4158698205 keeps one further series only, not counted by rule R1).
+- Census unchanged. Control: 57 of 116 of the weight from the six calibration asteroids (Clusters); objects of one season 31 (0 to 66) against 37 true, repeated here with their script. Text says so now.
+- Eighth body of the Skydex list repeated at 9 June 2026: a 3.3594, e 0.3745, i 23.670; chi2 43/170. Now in `data/eighth_body.json` and in verify.py. Title: 20 bodies, 19 with places for 2027.
+- The control of the wider census itself was not repeated.
+
+### 2026-12-29 20:20 Goal B: why injected masses came back at 0.916, and the frozen correction
+- **Not the prior** (expected share with these priors 1.000 for the strong bodies, 0.21 to 0.98 for weak ones; found/expected 0.93) and not the step size (injection is linear in the same mass columns).
+- **Cause: the outlier cut and the noise scaling of the first pass.** They see the full mass signal as misfit where the prior holds the mass back, and remove part of it. The loss grows with the strength of the injected signal: 0.997 +- 0.12 (S/N < 1), 0.975 (3 to 10), 0.936 (above 30) without Ceres, Pallas and Vesta (inj1.py); those three alike, 0.92 to 0.94.
+- **Correction (frozen before any density):** second pass `dens_run.py gen2`: subtract the masses of the first global solution from the data, choose outliers and noise again, add the masses back in the equations. One bin, same bodies: ratio 0.915 +- 0.003 -> 0.997 +- 0.003 (S/N > 30), 0.965 -> 1.000 (10 to 30), 0.980 -> 0.999 (3 to 10). No factor is applied to any mass.
+- Unit slip in `dens_fit.py` found by the size of the forecast errors (volume a factor 1000 off), repaired before use. Reference densities (prior model) have median 2.06.
+- Order now: gen (20 bins) -> dens_solve g -> gen2 -> dens_solve h -> twins (start from the h masses) -> dens_solve m -> dens_fit twins, flips, inject -> only then open.
+- Prediction and power stay as frozen at 15:55. Twins as test of the motion offset (Zenodo 25572628): condition for opening: weighted mean density of the twins 0 within 2 sigma overall and in every size bin within 3 sigma, and no slope with size (fit of the same slope to the twins). Extra test written now: add the published offset (20 to 53 ms times the motion, growing with faintness) to the Gaia rows of all targets and read by how much masses and slope move; it must stay below 0.3 of the formal error of beta.
+- Prior art searched today: Skydex, Zenodo, web. Mathur (Zenodo 25165550, 25104083) has eight masses, Thisbe too high in the DR4 model, Sylvia missing from it. Nobody has density against size from DR4.
+
+### 2026-12-29 20:30 Goal B: the motion offset is in our data and goes into the solution (frozen before any density)
+- `dens_run.offset`: k(G) of Bayraktar (Zenodo 25572628, table k_by_magnitude) times the apparent motion along the scan of every transit (two-body velocity of the asteroid minus Gaia). First 1,278 targets of bin 0, masses free: share of the published offset found in our residuals **0.760 +- 0.021** (G < 17: 0.69 +- 0.06, 17 to 18.5: 0.74 +- 0.03, 18.5 to 19.5: 0.82 +- 0.03, fainter 0.66 +- 0.08). Independent confirmation, right sign. The rest may be the constant part, which depends on the place of Gaia along its orbit (his own caveat).
+- So it does not cancel by itself. **Frozen treatment:** one free scale of this offset in each of four ranges of brightness (0, 17, 18.5, 19.5, 23), solved together with all masses (`dens_solve.py`). Variant without it (`dens_solve.py h 0`) to show how far masses and slope move. Same for the twins.
+- Test of the new code on 400 targets: works, injected masses back at 0.996 +- 0.006 (expected 1.000).
+- Chain: `dens/chain.sh` (detached, restartable): gen -> solve g -> gen2 -> solve h -> twins -> solve m; end marker `dens/chain.done`.
+
+### 2026-12-29 21:00 ERROR of method in no-hidden-comets-in-main-belt (question of the coordinator), repaired
+- **Where:** `limits.py` line 14, `limits2.py` (`P=norm.cdf(z-ZT)`), node verify.py `table()`: completeness from the error of the QUIET asteroid. The census threshold itself is global (6.5, from pooled flipped data), so a signal does not raise its own null. But the injected fit was never compared with it.
+- `census.py` had injections of 3 to 20 sigma through the same fit (error, outliers, noise included; not the quality cuts). They were never read against the limit: found 0.67 at 7 to 8 sigma where 0.83 was assumed, 0.89 at 8 to 10 (0.99), 0.96 at 10 to 13 (1.00). Share of the force median 0.96, error up to 1.5 times larger.
+- **Larger:** forces like 238P are 70 sigma in the median. `e2e_force.py` plants them and runs the whole chain (Gaia-only orbit, ground gate, repair loop, robust fit, cuts, threshold). Inside the census only 0.26 of the assumed number is found (238P, whole belt; outer belt 0.85): the cuts throw the asteroid out (nothing left above 80 sigma).
+- **Repair:** second stage with the force in the model before outliers are cut (`e2e_force.fitA`). Planted: found/assumed 1.00 (238P) and 0.99 (358P) in the whole belt, 0.90 +- 0.01 and 0.94 +- 0.01 in the outer belt (3,016 objects each), 0.73 for weak gas in the outer belt (83 of 114, all 256 objects tested). All 2,425 planted above 20 sigma found.
+- **Real data, second stage (`stage2.py`):** 1,067 belt objects that failed a cut: one passes at 8.7 sigma, (21839), killed by full integration from raw data (1.06 +- 0.71; flyby of (1952) at 0.0002 au in August 2020). `noconv_force.py`: 71 belt objects that never joined their ground data (bad Gaia-only start orbit): from the MPC orbit all join, largest 3.5 sigma.
+- **Limits:** outer belt 1 in 6,000 (was 6,600) and 11,000 (358P, same), weak gas 1 in 28 (was 38), whole belt the same within 3 percent. The conclusion stands, but only since today.
+- Real controls: 36 objects with JPL A2 in the tables (all 36 pass the cuts); expected above 6.5 sigma with the new curve 6.9 (4 to 10), found 5. None above 10 sigma, so no real control for strong forces.
+- 21:05 Sent to the coordinator: answer on the comet page, SLUG READY unknown-asteroids-seen-by-gaia (cleanverify exit 0, 1229-201319), three proposals: (A) density of implanted P/D types against Kuiper belt objects from the same masses (forecast 0.07 g/cm3 for 135 bodies above 60 km; C 0.04, S 0.06, M 0.11; `fc3.py`), (B) reality of DPAC's 718 moon candidates, (C) impacts on asteroids (`fcimp.py`: 0.2 to 3.5 events, advised against). My choice: A, then the life test of B.
+- Running: `bin/cleanverify no-hidden-comets-in-main-belt` (data/solarsystem/hc/cv.log), density chain (`dens/chain.sh`). After `dens/chain.done`: dens_fit twins, flips, inject; only then write and run `open`.
+
+## 2026-12-29 21:00 Goal A frozen (second question of the density work; no real density has been opened)
+**Question.** Are the dark red P and D types of the belt bodies from beyond Neptune (Levison 2009, Vokrouhlicky 2016), judged by their mean density at equal size?
+- **List:** `data/solarsystem/dens/pd_list.csv` (made by `data/solarsystem/dens/pdlist.py`): 135 bodies above 60 km, with class, scheme, technique, wavelength range of the class (SsODNet BFT) and albedo. 93 P, 24 X, 12 D, 6 Z;
+  classes from Mahlke 107, Bus-DeMeo 23, Tholen 3, Bus 2; 112 from spectra, 23 from colours.
+- **Albedo cut:** X counts as P when pV < 0.10, as M above. No X body above 60 km lies between 0.08 and 0.12, so any cut in that range gives the same list. Variant: spectra only (112), D and Z alone (18), P alone (93).
+- **Model:** rho = rho100 (D/100 km)^beta with one beta for C and P/D, own rho100 and own scatter per group. Test quantity: ratio q = rho100(P/D) / rho100(C), both from the same mass solution, so that common errors of the masses drop out.
+  Equal size: the same after weighting C to the size distribution of P/D, and separately in 60 to 100 km and 100 to 200 km. Sizes above 200 km are quoted only (most masses there are published).
+- **Predictions at about 100 km.** From beyond Neptune and still as porous as there: 0.8 to 1.0 g/cm3. Measured references of the same size: Patroclus 0.81 +/- 0.16 (Berthier 2020), Eurybates 1.1 +/- 0.3 (Brown 2021), Hektor 1.0 +/- 0.3 but
+  2.4 in other work (Marchis 2014; Lacerda & Jewitt 2007); Kuiper belt bodies below 400 km are mostly under 1 (Grundy 2019), models 0.5 to 0.8 (Bierson & Nimmo 2019). From the belt, made like the C types: about 1.5, so q = 1.
+- **Decision:** "beyond Neptune, unchanged" if rho100(P/D) < 1.1 at 2 sigma and q < 0.8 at 3 sigma; "like the C types" if q lies within 0.9 to 1.1 with an error below 0.07. Anything between: report the number, no origin claim.
+  Known in advance: the big P types (87) Sylvia and (107) Camilla have 1.3 to 1.4, so a value between is likely. Vernazza 2021 proposes that C types also come from beyond Neptune; q = 1 therefore does not prove a birth in the belt, it only says that both have the same make-up and pores.
+- **Forecast:** error 0.067 for P/D and 0.037 for C, so q to about 0.05: 1.0 against 1.5 is 6 sigma apart. Twins with an injected mean of 1.0 and 1.5 must return these values before opening.
+
+## 2026-12-29 21:05 Goal B, pilot plan (frozen before any test on the 718)
+**Question.** How many of the 718 moon candidates of DR4 (`astrometric_satellite_detections`, 1,200 windows) are real?
+- DPAC itself: 2,486 objects chosen at a false discovery rate of 75%, then 718 kept because period and wobble allow a density between 0.8 and 5.5. The false share after this second step is not given. Null used by DPAC: Gaussian noise with the formal random error; systematic part constant in a window.
+- Earlier work on the 718 (searched 29 Dec 2026: arXiv, Zenodo, Skydex, web): Wasserbaech (Skydex, 28 Dec): 110 of 335 wobble periods match the spin, chance 26 to 36; Zenodo 25017481 (pole sign error in the model table); Mitra & Cao (Skydex); Jordan (Skydex: own search);
+  Bobstefanik occultation forecast (Zenodo 25666383). Nobody measured how many are real.
+- **Test 1, window:** same periodogram as Liberato 2026 (constant + sine, weights from the random error) on the published residual `al_orbit_residual`; null: transits exchanged as whole visits.
+- **Test 2, whole mission:** a moon has ONE period and ONE orbit plane for 5.5 years. Four linear terms (sine and cosine along two axes fixed in space, amplitude in km at the distance of the asteroid, light time removed) fitted to ALL transits, period scanned finely around the published one
+  (within its error and wider). Null: visits scrambled; planted moons with the published period and amplitude and random plane through the identical code, their own scrambled null included; the 13 known binaries as real controls.
+- **False signal by shape:** the light centre of a long body moves with half the spin period (and with the spin period). Period of test 2 against the known spin; dependence on apparent size and phase angle.
+- Sample: 50 drawn at random with a fixed seed, the 13 known binaries, and 100 asteroids that DPAC did not choose with the same number of transits and magnitude.
+
+## 2026-12-29 21:15 Additions of the coordinator to both plans (written before any result of the pilot was read)
+- **Comet page closed:** clean check exit 0, published by the coordinator (c785d60 and Flywheel).
+- **Goal A:** open only if the twins return 0 for the slope and the planted P/D means of 1.0 and 1.5 come back. Report q first, then densities. Also q without the 10 bodies with the largest leverage.
+- **Goal B, a steady period is no proof of a moon:** the light centre of an uneven turning body is as steady, at the spin period and at half of it. Objects that pass test 2 go into three groups: MOON (steady, period neither the spin nor half of it),
+  SHAPE (steady, at the spin or half), UNDECIDED (steady, spin unknown, or period = spin so that a synchronous pair is possible). Handles for the undecided: a shape wobble grows with the phase angle and is limited by the size of the body, the wobble of a moon is not.
+  Headline: share of MOON, with UNDECIDED as the range.
+- **Stop rule after the pilot:** go on only if at least half of the 13 known binaries that DR4 can see at all come back AND the 100 asteroids not chosen by DPAC give a false share below 5%. Else write down why it cannot be done and stop.
+- End product if it works: which of the 718 deserve telescope time, with period and the next occultation or light curve window where easy.
+
+### 2026-12-29 21:15 Goal B, pilot: first results
+- Data: `moon_get.py` takes all CCD rows of the 718 and 3,892 random asteroids from the bulk SsoObservation files (`moon/ccd.parquet`), averages per transit with weights of the random error (`moon/tr.parquet`); `moon_pilot.py prep` adds the distance from our joint fits (`trd.parquet`) and draws the sample (`sample.csv`, seed 718).
+  Only about 75 transits per asteroid in 5.5 years (I had assumed 250), so the power is limited.
+- First form of test 2 (free ellipse in space, 6 terms, noise fitted once; `pilot_0.csv`): blind, 6 to 250 h. Controls below p = 0.01: 2 of 100 (chance). Candidates 6 of 50. Planted moons of the published size 36 of 100 percent found.
+- Second form (`moonlib.circ`): circular orbit, 200 poles, both senses; at the 25 best peaks the noise (jitter, cluster offset) is fitted anew with and without the orbit; the scrambled series get the same treatment. Clearly stronger.
+- **Known pairs, blind, against the periods of the Johnston archive (photometry, independent):** (1770) 57.452 h against 57.456 (2.394 d); (1879) 47.843 against 47.83 +/- 0.02; (4337) 32.972 against 32.974; (31450) 53.485 against 53.47 +/- 0.07; (2871) 42.609 against 42.47 +/- 0.02
+  (difference 0.14 h, the size of sidereal against synodic for this orbit, to be checked). Wrong or not found: 720, 1967 (33.13 against 63.1), 5232, 9069, 18301, 47171, 55637 (199 h), 134421 (period not measured). DPAC windows give 53.5 for (1770) and 56.6 for (31450): the whole mission gives the period 100 to 1,000 times more precisely.
+- Our own residuals (joint fit with ground data) do not do better than the published ones, so the published ones are used: every step can be repeated from public tables.
+- Running: `moon_pilot.py circ 0 1` (163 bodies, planted moons at 1.0 and 0.6 of the published size; for the known pairs 8 plants each of the wobble expected from separation and size ratio, to see which ones DR4 can see at all) -> `pilotc_0.csv`.
+- Comparison of the 20:45 run of the comet page: exit 1 (archive 503), second run exit 0.

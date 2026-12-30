@@ -181,3 +181,42 @@ Reason: the pointing is a function of time only, and the fit removes every smoot
 - Circularity. Old: "The assumption is that Gaia's pointing solution works as documented (30 s nodes in earlier releases, the same model in DR4)." New: "The DR4 paper confirms the model with 30 s nodes: its 20.2 million pointing parameters make one node per 34 seconds."
 - What is new, add the three earlier experiments above.
 - GAREQ paragraph, add: "Other stars within 60 arcsec of Jupiter are pulled the same way."
+
+## 29 Dec 2026, 20:45: audit of stars-cut-short-missing-at-1-au (dynamics). VERDICT: FIX (wording only; every number stands)
+Own code: `audcut.py` (orbits by archive query, 2MASS through Gaia's own cross-match), `audblue.py` (true masses), `audhost.py` (host masses). Not read before the count: their verify.py beyond the selection.
+
+**(i) Recount. PASS.** Main solution only, one row per star. With their blue cut 11 light and 196 ordinary, with my own colour estimate (60 nearest quiet dwarfs) 10 and 191 (node: 11 and 198). Masses agree to 0.0005 suns for the 356 stars in common, 3 stars of theirs are missing in mine (2MASS match), 16 of mine in theirs (their contamination flag).
+
+**(ii) Masses. PASS, and one new argument for the node.**
+- *The blue cut carries the result*: it removes 42 of 53 light-looking stars, but only 49 of 245 ordinary ones. So I tested it in another way: true mass and age of every white dwarf solved from two numbers, pull and blue excess, with NO star dropped (377 stars). Share of true masses below 0.47: **1.5% (0.4 to 4.1)**; the same for the stars that survive the cut 1.2% (0.3 to 4.2). The dropped ones are mostly ordinary white dwarfs younger than 1 billion years; 4 or 5 of the 42 are probably truly light (5465335649255374592, 1456415026297476992, 1650793808618592384, 2104739381855140480, less surely 872895173121916672).
+- *Host masses*: hosts x 0.90 / 0.95 / 1 / 1.05 / 1.10 give 33 / 14 / 10 / 5 / 3 light and 285 / 222 / 191 / 151 / 117 ordinary. A shift of 0.04 suns (10%) downwards would raise the raw share to 10%. But the peak of the ordinary white dwarfs moves with it: 0.544 / 0.560 / 0.566 / 0.580. At the nominal masses it is already below the 0.59 to 0.60 of single white dwarfs, so lighter hosts make it worse. The direction that would hurt the node is the unlikely one.
+- *Third stars*: 5% assumed, 0 to 15% tested by the node; the share only falls. Fine.
+
+**(iii) Models: is it a straw man? For "about 60", yes. A weaker prediction is really held, and the count tests it.** (`audmodel.py`: births and radii as in the node, stability limits as published; unstable pairs leave the window.)
+Donors were heavier than 0.9 suns, hosts have 0.30 to 0.48, so the donor is about 2 to 3 times heavier or more.
+
+| Published limit for calm transfer from a giant | First-time giants that stay calm | Light share at 0.3 to 1 / 1 to 2 / 0.3 to 5.5 years |
+|---|---|---|
+| [Chen and Han 2008](https://arxiv.org/abs/0804.2294): donor at most 1.1 to 1.25 times heavier | none | 0 / 0 / 0 |
+| [Pavlovskii and Ivanova 2015](https://arxiv.org/abs/1410.5109): at most 1.5 to 2.2 times | almost none | 0 to 2% everywhere |
+| [Temmink et al. 2023](https://arxiv.org/abs/2209.12707), table B.2: 1.1 to 1.7 times on most of the first swelling, but 2.4 to 8 times near its top (1 sun, radius above about 65 suns) | 9% (6% with a third of the metals), cores 0.42 to 0.47 | 0 to 2 / **27 to 33** / 8 to 14% |
+| every transfer calm (the node's number) | 100% | 63 to 67 / 54 to 59 / 38 to 44% |
+| **measured** | | **below 11.9 / 6.2 / 6.1%** |
+
+The rows take a giant that fills its lobe to the end and let all second-time giants transfer calmly; with Temmink's own limit for those too, the predicted light share is higher still. If the matter is lost from the red dwarf, orbits shrink out of the 1 to 2 year range and nothing is tested there. [Ge et al. 2020](https://arxiv.org/abs/2007.09848) also find giants more stable than older work did; I did not run their table.
+So: (a) "stable mass transfer predicts about 60" is held by nobody for such partners: remove it from the title. (b) The usual expectation (unstable, common envelope) is CONFIRMED. (c) TESTED and disfavoured is one recent claim, that giants near the top of the first swelling transfer calmly even to partners 2.4 to 8 times lighter while keeping their lobe filled. [Yamaguchi et al. 2025](https://arxiv.org/abs/2505.14786) used the same limits for Sun-like partners and also found the light strip missing; they suspect the limits are too generous. That is prior work and must be named here.
+
+**(iv) Selection. PASS.** The scaled significance does not contain the measured mass. Periods 0.9 to 1.1 years: 0 light, 5 ordinary, too few to matter. Leaving out that year changes nothing.
+
+**(v) Summary.** "Their orbits shrank by more than a factor of 2.3 to 2.8" follows only if they were calm or in contact at the start: keep it inside "in the model". "before the data were opened" is placed so that the data seem to predict: reorder.
+
+**(vi) Credit. PASS.** Opened both. Fung: 37% light among circular dark companions, 0.382 suns, hosts 1.149 against 0.787: quoted correctly. Logsdon: old-moving subgiants 8.3 times more often on the relation: quoted correctly. Worth one more clause: Fung infers calm, nearly conservative transfer (57% kept) for the light ones beside heavy stars, so the two results together show where calm transfer stops.
+
+**Sentences**
+1. Title, new: "White dwarfs from stars cut short on their first swelling are rare at 1 au from red dwarfs: at most 7 percent, against a third in close pairs"
+2. Summary, old: "Three of four simple models predict 49 to 82% below 2 years, before the data were opened." New: "This confirms the usual expectation that a giant more than twice as heavy as its partner cannot hand over its envelope calmly. If all did, 49 to 82% would be light below 2 years. It also tests a recent claim: published limits (Temmink et al. 2023) let giants near the top of the first swelling transfer calmly even to such small partners, which would make about 30% light at 1 to 2 years if they fill their lobe to the end; the count allows at most 6.2%."
+3. Summary, old: "their orbits shrank by more than a factor of 2.3 to 2.8". New: "in the model their orbits must have shrunk by more than a factor of 2.3 to 2.8". Old: "If the transfer is calm, theory puts these at periods of 0.2 to 2 years." Keep.
+4. Result 2, new: "**Result 2. What this confirms and what it tests.** If every giant handed over its envelope calmly, 49 to 82% would be light below 2 years. Nobody expects that for partners this small; the number only shows that Gaia would have seen it. Most published limits forbid calm transfer here and predict almost no light ones: confirmed. The limits of Temmink et al. (2023) allow it near the top of the first swelling and give about 30% at 1 to 2 years: not seen (below 6.2%). Yamaguchi et al. (2025) found the same problem with these limits beside Sun-like stars." Reading 2, last sentence, "It fails by a factor of more than ten": add "but it was not expected to hold for such pairs".
+5. "The one leak", add: "A second way drops no star: from the pull and the blue excess together the true mass of all 377 white dwarfs can be estimated. It gives a share of 1.5% (0.4 to 4.1) (independent audit). Four or five of the stars dropped as too blue are probably light ones."
+6. "Attempts to break it", after the table: "If the red dwarfs were lighter than assumed, the share would rise, but the ordinary white dwarfs would then peak at 0.54 to 0.56 suns, further below the 0.6 of single ones. The data do not ask for lighter hosts."
+7. "Who saw what before", Fung, add: "Fung concludes that beside heavier stars the transfer was calm and that about half of the matter was kept. Beside red dwarfs we find the opposite."

@@ -5,7 +5,7 @@ D='data/solarsystem/dens/'; G=6.6743e-20; AU=149597870.7; U=AU**3/86400**2/G; TW
 def data(k='g',dia=None):
     z=np.load(f'{D}sol_{k}.npz'); r=pd.read_csv(D+'diam.csv').set_index('num')
     if dia: r['lnD']=r[dia].mean(axis=1); r['D']=np.exp(r.lnD); r=r[r.lnD.notna()]; r['s']=np.maximum(r.s,.065/np.sqrt(len(dia)))
-    r=r[r.grp.isin(GR)&~r.index.isin([1,2,4])]; i=np.array([j for j,a in enumerate(z['keep']) if (a>=TW)==(k=='m') and a%TW in r.index]); r=r.loc[z['keep'][i]%TW]; V=np.pi/6*r.D.values**3*1e-6*np.exp(4.5*r.s.values**2)   # 1e18 cm3, so that mass (1e18 g=1e15 kg)
+    r=r[r.grp.isin(GR)&~r.index.isin([1,2,4])]; i=np.array([j for j,a in enumerate(z['keep']) if (a>=TW)==(k=='m') and a%TW in r.index]); r=r.loc[z['keep'][i]%TW]; V=np.pi/6*r.D.values**3*1e-3*np.exp(4.5*r.s.values**2)   # 1e18 cm3, so that mass (1e18 g=1e15 kg)
     M0=z['gm'][i]*U/1e15; f=M0/V; return r.assign(M0=M0,V=V,num=r.index),z['x'][i],z['C'][np.ix_(i,i)]*np.outer(f,f),f,z,i   # f: density of the reference mass, g/cm3
 def fit(rho,C,r,beta=True,groups=GR,full=False):
     g=np.array([groups.index(a) for a in r.grp]); L=np.log(r.D.values/100); s3=3*r.s.values; ng=len(groups); I=np.arange(len(L))

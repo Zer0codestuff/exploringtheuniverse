@@ -4,7 +4,7 @@ D='data/planets/cj/'; h=pd.read_parquet(D+'mh_fgk.parquet').drop_duplicates('sou
 s=pd.read_csv(D+'cls/stellar_parameters.csv',dtype={'name':str}); s['plx']=s.parallax*1000; s=s[s.plx>24]; bv=s.bvcolor; R=[]
 m=pd.DataFrame(dict(sid=g.index,plx=g.Plx.values,G=g.Gmag.values,C=g.C.values))
 for r in s.itertuples():
-    k=m[(abs(m.plx-r.plx)<.25)&(abs(m.G-(r.mv-.02-.05*r.bvcolor-.22*r.bvcolor**2))<.25)&(abs(m.C-(.08+1.12*r.bvcolor))<.15)]
+    k=m[(abs(m.plx-r.plx)<.25)&(abs(m.G+5*np.log10(m.plx)-10-(r.mv-.02-.05*r.bvcolor-.22*r.bvcolor**2))<.25)&(abs(m.C-(.08+1.12*r.bvcolor))<.15)]
     if len(k): R.append((r.name if hasattr(r,'name') else r[2],k.sid.iloc[abs(k.plx-r.plx).values.argmin()],len(k),r.fe_c,r.mass_c,r.teff_c))
 x=pd.DataFrame(R,columns='name sid nmatch fe Mcls teff'.split()); x=x[x.nmatch==1].drop_duplicates('sid'); x['mh']=x.sid.map(h.mh_gspspec_calib); x['raw']=x.sid.map(h.mh_gspspec); x['tg']=x.sid.map(h.teff_gspspec); x['M']=x.sid.map(g.M); x=x[(abs(x.tg-x.teff)<400)]
 print('CLS stars within 40 pc',len(s),'matched',len(x)); x=x.dropna(subset=['mh','fe'])

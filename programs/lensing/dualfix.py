@@ -1,0 +1,13 @@
+"""Quasar pairs after the audit: main case 0.3 to 0.9 arcsec, laws with their share at 3 kpc, stopped at 100%."""
+import sys; sys.path.insert(0, "nodes/second-black-hole-does-not-light-up"); import numpy as np, pandas as pd, laws as L; rng = np.random.default_rng(11); D = L.DATA
+w = pd.read_csv(D + "wide_pairs.csv"); q = pd.read_csv(D + "quasars.csv.gz"); n = len(q) + len(w); v = w[w.still & w.sep.between(.5, 1.9)]; f = 10 ** (-.4 * v.dG); f = (f / (1 + f)).values; eff = L.curve(L.Efficiency(pd.read_csv(D + "injected_pairs.csv")), f, np.percentile(q.G, np.arange(5, 100, 10)))
+def law(al, f0, stop, wide, k=-.55, m=2000000):
+    a = np.exp(rng.uniform(np.log(.1), np.log(30), m)); s = f0 * (a / 3) ** al; s = np.minimum(s, 1) if stop else s; W = a ** (1 + k) * s; p = a * np.sqrt(1 - rng.uniform(0, 1, m) ** 2) / L.KPC; t = (p > .06) & (p < .2); u = (p > wide[0]) & (p < wide[1]); return (W[t] * np.interp(p[t] * 1000, eff[0], eff[1] / eff[1].mean())).sum() / np.log10(.2 / .06) / (W[u].sum() / np.log10(wide[1] / wide[0]))
+h = L.share(6, 11, rng); C = dict(L.Rates.COMP)
+for wide in ((.3, .9), (.3, 1.5)):
+    R = L.Rates(w, n, eff[1].mean(), rng, *wide); print(wide, "pairs", R.n, "stars %.1f" % R.stars, "wide rate", np.percentile(R.wide, [2.5, 50, 97.5]).round(1), "limits", [np.percentile(rng.gamma(c + .5, 1, L.M) / R.tight / (R.wide * h), [50, 95]).round(2) for c in (3, 4)], "all doubles, no share:", np.percentile(rng.gamma(4.5, 1, L.M) / R.tight / R.wide, [2.5, 50, 95, 97.5]).round(2))
+    for nm, al, f0, st in (("r^-1.8 bright", -1.8, .015, 1), ("r^-1.5", -1.5, .25, 1), ("r^-1.5 free", -1.5, .25, 0), ("r^-1.2 free", -1.2, .49, 0), ("r^-1.2 stop", -1.2, .49, 1), ("r^-1.1 stop", -1.1, .66, 1), ("r^-1 free", -1, .49, 0), ("r^-1 stop", -1, .49, 1), ("equal", 0, .1, 1)):
+        B = law(al, f0, st, wide); e = np.percentile(R.wide * R.tight * h * B, [2.5, 16, 50, 84, 97.5]); print(f"  {nm:14s} B {B:5.2f} expected {e[2]:.1f} ({e[1]:.1f}-{e[3]:.1f}; {e[0]:.1f}-{e[4]:.1f}) P4 {L.chance(R, h, B, 4):.4f} P3 {L.chance(R, h, B, 3):.4f}  h.15 {L.chance(R, .15, B, 4):.4f} h.10 {L.chance(R, .10, B, 4):.4f} | 100% at {3 * f0 ** (-1 / al) if al else 0:.2f} kpc")
+    for nm, c in (("ASTRID", L.ASTRID2), ("Romulus", L.ROMULUS)): B = L.histogram(c, hi=(wide[0] * L.KPC, wide[1] * L.KPC)); print("  ", nm, round(B, 2), np.median(R.wide * R.tight * h * B).round(1), "P4 %.2f" % L.chance(R, h, B, 4))
+for em in (.26, 1.):
+    L.Rates.COMP = {**C, .3: em}; R = L.Rates(w, n, eff[1].mean(), rng, .3, .9); B = law(-1.8, .015, 1, (.3, .9)); print("completeness 0.3 to 0.5:", em, "limit", [np.percentile(rng.gamma(c + .5, 1, L.M) / R.tight / (R.wide * h), 95).round(2) for c in (3, 4)], "r^-1.8 P4", [L.chance(R, x, B, 4).round(4) for x in (h, .15, .10)])

@@ -1,0 +1,17 @@
+"""Goal M step b, repaired: the same rate with the stars that have no parallax in gaia_source (their single-star solution from all_source_astrometry) and with inflated errors allowed, as strongly accelerating pairs have them."""
+import glob, sys, numpy as np, pandas as pd; from scipy.spatial import cKDTree; from scipy.stats import gamma
+O = "data/lensing/wd/"; u = lambda r, d: np.c_[np.cos(np.radians(d)) * np.cos(np.radians(r)), np.cos(np.radians(d)) * np.sin(np.radians(r)), np.sin(np.radians(d))]
+GG = [13, 14, 15, 16, 17, 17.5, 18, 18.5, 19, 19.5, 20, 20.5, 21]; EE = [.011, .014, .020, .031, .050, .065, .089, .119, .163, .228, .341, .5, .8]
+a = pd.read_parquet(O + "near.parquet"); a["null"] = False; n = pd.concat([pd.read_parquet(f) for f in glob.glob(O + "null/*.parquet")]); n["null"] = True; s = pd.concat([a, n], ignore_index=True).drop_duplicates("source_id"); s["MG"] = s.phot_g_mean_mag + 5 * np.log10(s.parallax / 100); s = s[s.MG > np.where(s.bp_rp.notna(), 8.6 + 3.2 * s.bp_rp.fillna(0), 9.5)]; s["x"] = s.parallax_error / np.interp(s.phot_g_mean_mag, GG, EE); s["snr"] = s.parallax / s.parallax_error
+G = s.phot_g_mean_mag; print("rows without parallax in gaia_source:", s.null.sum(), "white dwarf region, G < 19, > 10 mas, snr > 10:", (s.null & (G < 19) & (s.parallax > 10) & (s.snr > 10)).sum())
+S = s[(s.parallax > 10) & (G < 19) & (s.snr > 12) & ((s.x < 2.2) | s.null | (s.x < 30))].reset_index(drop=True); C = s[(G < 20.7) & (s.snr > 6)].reset_index(drop=True)
+def pairs(off=0.):
+    t = cKDTree(u(C.ra, C.dec)); I = t.query_ball_point(u(S.ra, S.dec + off), np.radians(.3 * S.parallax.values / 3600)); i = np.repeat(np.arange(len(S)), [len(q) for q in I]); j = np.concatenate([np.array(q, int) for q in I]); p, c = S.iloc[i].reset_index(drop=True), C.iloc[j].reset_index(drop=True)
+    th = 2 * np.degrees(np.arcsin(np.linalg.norm(u(p.ra, p.dec + off) - u(c.ra, c.dec), axis=1) / 2)) * 3600; sep = th / p.parallax * 1000; dv = np.hypot(p.pmra - c.pmra, p.pmdec - c.pmdec) * 4.74 / p.parallax; e = np.hypot(c.pmra_error, p.pmra_error) * 4.74 / p.parallax
+    k = (p.source_id != c.source_id) & ((c.phot_g_mean_mag > p.phot_g_mean_mag) | ((c.phot_g_mean_mag == p.phot_g_mean_mag) & (c.source_id > p.source_id))) & (np.abs(p.parallax - c.parallax) < 5 * np.hypot(p.parallax_error, c.parallax_error) + .1 * p.parallax) & (dv < 2 * 42 * np.sqrt(1.6 / sep) + 4 * e + .5)
+    return pd.DataFrame(dict(id1=p.source_id, id2=c.source_id, sep=sep, th=th, plx=p.parallax, plx2=c.parallax, G1=p.phot_g_mean_mag, dG=c.phot_g_mean_mag - p.phot_g_mean_mag, col1=p.bp_rp, col=c.bp_rp, MG1=p.MG, MG2=c.MG, dv=dv, x1=p.x, x2=c.x, null1=p.null, null2=c.null))[k]
+P = pairs(); Q = pd.concat([pairs(.3), pairs(-.3)]); P.to_csv(O + "wide2.csv", index=False); N = pd.read_parquet(O + "stars.parquet"); print("pairs", len(P), "chance", len(Q) / 2)
+for lo, hi, t in ((20, 40, .2), (20, 40, .3), (20, 40, .4), (30, 60, .3), (40, 80, .4), (40, 80, .6), (60, 120, .6), (120, 240, 1.2)):
+    st = (1000 / N.parallax * t < lo).sum()
+    for dm in (9, 1.5): q = lambda p: len(p[(p.dG < dm) & p.sep.between(lo, hi) & (1000 / p.plx * t < lo)]); x, y = q(P), q(Q) / 2; g = gamma.ppf([.16, .5, .84], x - y + .5) / st / np.log10(hi / lo) * 100; print(f"{lo}-{hi} au th>{t} dG<{dm}: stars {st}, pairs {x}, chance {y:.1f}: {g[1]:.2f} ({g[0]:.2f} to {g[2]:.2f})%")
+v = P[P.sep.between(15, 60)]; print(v.round(2).sort_values("sep").drop(columns=["id2"]).to_string()[:6000])
